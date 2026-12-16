@@ -250,3 +250,104 @@ class TestTeslimBelgesi:
         """Yapılmayanları yazmayan bir teslim belgesi eksiktir."""
         metin = (KOK / "TESLIM.md").read_text(encoding="utf-8")
         assert "neler yapılmadı" in metin.lower()
+
+
+class TestSayilarGuncel:
+    """Belgedeki test sayısı bayatlamasın.
+
+    NEDEN: TESLIM.md'deki "N test geçiyor" satırı üç kez bayat yakalandı
+    ve hiçbiri fark edilmedi, çünkü hiçbir şey onu sorgulamıyordu. Hocaya
+    verilen bir belgedeki yanlış sayı, belgesizlikten kötüdür.
+
+    Sayıyı pytest'in KENDİ oturumundan okur: `testscollected`, bu koşuda
+    toplanan test sayısıdır. Alt küme koşulduğunda anlamsız olacağı için
+    yalnızca tam süit koşusunda sorulur.
+
+    "Tam koşu"yu sayıya bakarak anlamak YETMEZ: `--ignore=tests/ollama`
+    ile koşulduğunda da 2000'in üzerinde test toplanır, ama belgedeki
+    sayı tutmaz ve denetim yanlış yere patlar. Bu yüzden toplama
+    daraltan bir argüman verilmiş mi, ona da bakılır.
+    """
+
+    _ESIK = 1000  # altında "tam süit koşulmuyor" demektir
+
+    def test_teslim_belgesindeki_sayi_gercek_sayiyla_uyusur(self, request):
+        toplanan = request.session.testscollected
+        yapilandirma = request.session.config
+        daraltan = [
+            a for a in (yapilandirma.getoption("ignore") or [])
+        ] + [
+            a for a in yapilandirma.invocation_params.args
+            if not a.startswith("-")
+        ]
+        if daraltan:
+            pytest.skip(
+                f"toplama daraltılmış ({daraltan}); bu denetim yalnızca "
+                "argümansız tam koşuda anlamlıdır"
+            )
+        if toplanan < self._ESIK:
+            pytest.skip(
+                f"tam süit koşulmuyor ({toplanan} test toplandı); "
+                "bu denetim yalnızca tam koşuda anlamlıdır"
+            )
+        metin = (KOK / "TESLIM.md").read_text(encoding="utf-8")
+        eslesme = re.search(
+            r"\*\*(\d+) geçiyor\*\*, (\d+) atlanıyor(?:, (\d+) bilinen kusur)?",
+            metin,
+        )
+        assert eslesme, "TESLIM.md'de test sonucu satırı bulunamadı"
+        gecen = int(eslesme.group(1))
+        atlanan = int(eslesme.group(2))
+        # xfail: bilerek tutulan bilinen kusur (model kalitesi, sözleşme değil)
+        bilinen = int(eslesme.group(3) or 0)
+        assert gecen + atlanan + bilinen == toplanan, (
+            f"TESLIM.md {gecen} geçen + {atlanan} atlanan + {bilinen} "
+            f"bilinen kusur = {gecen + atlanan + bilinen} diyor; gerçek "
+            f"toplanan sayı {toplanan}. Belgeyi güncelleyin."
+        )
+
+
+class TestSatirSayilariGuncel:
+    """TESLIM.md'deki satır/dosya sayıları bayatlamasın.
+
+    NEDEN: "Belgelerdeki satır sayıları bayattı" bir kez yakalanıp elle
+    düzeltilmiş, ama teste bağlanmamıştı — ve yeniden bayatladı
+    (3941 → 4021). Test sayısı için `TestSayilarGuncel` yazıldığında
+    öğrenilen ders buydu: elle düzeltilen sayı yine bayatlar, denetime
+    bağlanan sayı bayatlayamaz.
+
+    Satır sayısı her commit'te oynayacağı için **tolerans** tanınır:
+    küçük sapma kabul, belirgin sapma kırılma sebebidir.
+    """
+
+    _TOLERANS = 0.02  # %2
+
+    @staticmethod
+    def _say(klasor: str) -> tuple[int, int]:
+        dosyalar = sorted((KOK / klasor).rglob("*.py"))
+        satir = sum(
+            len(d.read_text(encoding="utf-8").splitlines()) for d in dosyalar
+        )
+        return satir, len(dosyalar)
+
+    @pytest.mark.parametrize(
+        ("etiket", "klasor"), [("Kaynak kod", "src"), ("Test kodu", "tests")]
+    )
+    def test_belgedeki_sayi_gercege_yakin(self, etiket: str, klasor: str):
+        metin = (KOK / "TESLIM.md").read_text(encoding="utf-8")
+        eslesme = re.search(
+            rf"\| {re.escape(etiket)} \| (\d+) satır, (\d+) dosya \|", metin
+        )
+        assert eslesme, f"TESLIM.md'de '{etiket}' satırı bulunamadı"
+        yazan_satir, yazan_dosya = int(eslesme.group(1)), int(eslesme.group(2))
+        gercek_satir, gercek_dosya = self._say(klasor)
+
+        assert yazan_dosya == gercek_dosya, (
+            f"TESLIM.md {etiket} için {yazan_dosya} dosya diyor; "
+            f"gerçek {gercek_dosya}. Belgeyi güncelleyin."
+        )
+        sapma = abs(yazan_satir - gercek_satir) / gercek_satir
+        assert sapma <= self._TOLERANS, (
+            f"TESLIM.md {etiket} için {yazan_satir} satır diyor; gerçek "
+            f"{gercek_satir} (%{sapma * 100:.1f} sapma). Belgeyi güncelleyin."
+        )

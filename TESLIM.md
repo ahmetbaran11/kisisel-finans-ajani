@@ -12,9 +12,9 @@ komutla doğrulanabilir.
 
 | | |
 |---|---|
-| Kaynak kod | 6105 satır, 72 dosya |
-| Test kodu | 3458 satır, 32 dosya |
-| **Test sonucu** | **1872 geçiyor**, 112 atlanıyor (Ollama modeli inmemiş) |
+| Kaynak kod | 6173 satır, 72 dosya |
+| Test kodu | 3817 satır, 33 dosya |
+| **Test sonucu** | **2058 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu |
 | Statik denetim | `pyflakes` temiz |
 | Harici bağımlılık | **Yok** (yalnızca standart kütüphane) |
 | ADR sayısı | 17 (hocanın alt sınırı 4) |
@@ -155,13 +155,51 @@ sınıflandırma hiç çalışmaz — idempotentliğin görünür kazancı.
 66 elle etiketlenmiş işlem, beş zorluk bandı, **katmanlı** geliştirme/
 değerlendirme ayrımı (23/43).
 
-Değerlendirme bölümü (n=43), sahte istemciyle:
+Değerlendirme bölümü (n=43), **gerçek model** (`qwen2.5:7b`, Ollama):
 
-| Dizilim | Kapsam | İsabet | Doğruluk | Tesadüf |
-|---|---|---|---|---|
-| yalnız kural | 60% | **100%** | 72% | 5 |
-| yalnız llm (sahte) | 51% | 91% | 56% | 4 |
-| hibrit | **65%** | 93% | 70% | 4 |
+| Dizilim | Kapsam | İsabet | Doğruluk | Tesadüf | Süre |
+|---|---|---|---|---|---|
+| yalnız kural | 60% | **100%** | 72% | 5 | 0,01 s |
+| yalnız llm | **100%** | 65% | 65% | 0 | 127,8 s |
+| **hibrit** | **100%** | 79% | **79%** | 0 | 50,7 s |
+
+Bant kırılımı:
+
+| Dizilim | kolay | kural-kör | ikisi-kör | tuzak | kesik |
+|---|---|---|---|---|---|
+| yalnız kural | 16/16 | 3/10 | 3/8 | **5/5** | 4/4 |
+| yalnız llm | 14/16 | 6/10 | 5/8 | 2/5 | 1/4 |
+| hibrit | 16/16 | 6/10 | 6/8 | 2/5 | 4/4 |
+
+**Hibrit kazanıyor:** kuralın kesinliğini (kolay bant 16/16) LLM'in
+kapsamıyla (kural-kör bant 3/10 → 6/10) birleştiriyor. Kapsam %60'tan
+%100'e çıkarken doğruluk %72'den %79'a yükseliyor.
+
+**Ama bu farkın büyüklüğüne güvenilmemeli.** n=43'te 7 puan ≈ **3
+işlem** demektir; bu örneklemde üç işlemlik oynama gürültü sayılır.
+Veriden okunabilecek güvenilir sonuç fark*ın yönü* değil, **kapsam**
+farkıdır: %60 → %100, yani 17 işlem. Kapsam sayma işidir, tahmin değil.
+Doğruluk sıralamasını iddia etmek için birkaç yüz satırlık ve gerçek
+veriden gelen bir küme gerekir.
+
+### Tuzak bandı: ölçümün kendi tezini doğruladığı yer
+
+Kural tabanlı tuzak bandında **5/5** görünüyor, hibrit **2/5**. LLM
+eklemek bu bantta *zarar* vermiş gibi duruyor. Gerçek şu:
+
+Tuzak bandının doğru cevabı `DIGER`'dir — boş açıklama, `XXXXXXXX`,
+"MARKET ALISVERISI **IADE**" (iade, harcama değil). Kural bunların
+hepsinde **devrediyor**; `VARSAYILAN` halkası `DIGER` döndürüyor ve
+tesadüfen tutturuyor. `TESADÜF` sütunu bunu zaten söylüyor: kuralın
+5 tesadüfi isabeti var, hibritin 0.
+
+LLM ise gerçekten cevap veriyor ve yanılıyor: boş açıklamaya `YEMEK`,
+`XXXXXXXX`'e `TRANSFER`, iadeye `MARKET`.
+
+Yani kuralın tuzak bandındaki "%100"ü **şanstır**. Tek bir doğruluk
+sayısına bakılsaydı bu görülmezdi — dört ölçüyü birlikte raporlama
+kararının ([ADR-0012](docs/adr/0012-dogruluk-olcumu.md)) somut kazancı
+budur.
 
 **Tek bir "doğruluk" sayısı yanıltıcıdır.** Kural tabanlı cevap
 verdiğinde hiç yanılmıyor ama işlemlerin %40'ına cevap vermiyor. Dört
@@ -191,6 +229,30 @@ EFT GONDERIM <IBAN> <KISI> <TELEFON>
 | Alan kapsamı elle değil | `dataclasses.fields` ile denetleniyor |
 | **Depoya da kişisel veri girmez** | `tests/gizlilik/test_depoya_kisisel_veri_sizmaz.py` — git'in izleyeceği her dosyayı (PDF'ler dâhil) tarar |
 
+### T-1 ölçüldü: maskelemenin doğruluk bedeli
+
+Plan "ölçülecek, varsayılmayacak" diyordu. Ölçüldü:
+
+| Kol | Kapsam | İsabet | Doğruluk |
+|---|---|---|---|
+| llm — maskeli | 100% | 65% | 65% |
+| llm — MASKESİZ | 100% | 65% | 65% |
+
+Bant kırılımları da birebir aynı. **Ölçülen bedel: 0 puan.**
+
+**Bu sonucun sınırı.** Altın kümenin 43 satırından maskelemenin metnini
+değiştirdiği satır sayısı **2**: `EFT GONDERIM TR33…` ve
+`HAVALE MEHMET DEMIR`. Diğer 41 satırda maskelenecek bir şey yok, yani
+onlarda iki kol zaten aynı girdiyi görüyor. Dürüst okuma şudur:
+*maskelemenin gerçekten devreye girdiği iki satırda modelin cevabı
+değişmedi.* "Maskelemenin hiçbir bedeli yoktur" demek bu veriyle
+desteklenmez; bunu söylemek için IBAN ve kişi adı taşıyan satırların
+ağırlıklı olduğu bir küme gerekir.
+
+```powershell
+python araclar/dogruluk_olc.py --bolum degerlendirme --istemci ollama --maskeleme-bedeli
+```
+
 **Karar:** [ADR-0010](docs/adr/0010-maskeleme.md)
 
 ---
@@ -219,23 +281,23 @@ kötüdür.
 
 Bir teslim belgesinin en değerli kısmı budur.
 
-**Gerçek LLM ile ölçüm yapılamadı.** `qwen2.5:7b` modelinin 4,7 GB'lık
-indirmesi bağlantı hızı (≈600 KB/s) nedeniyle tamamlanamadı. Yukarıdaki
-LLM sütunu **sahte istemciyle** üretildi; sahte istemci gerçek bir
-modelin iki huyunu (her şeye cevap verme, güveni kendi uydurma) taklit
-eder, ama gerçek dil anlayışı yoktur. `tests/ollama/` hazır bekliyor ve
-model inince kendiliğinden koşar:
+**Model bir "kolay" işyerini tanımıyor.** `qwen2.5:7b`,
+`MIGROS MMM ALISVERIS` için `GIYIM` diyor. Bu bir sistem kusuru değil:
+sözleşme sağlanıyor (kapalı sözlük, kaynak damgası, güven aralığı),
+yalnızca cevap yanlış. Bilgi süitte `xfail` olarak **tutuluyor**;
+silinseydi kaybolurdu. Model değişip doğru cevap verirse `xpass` ile
+haber verir.
 
-```powershell
-ollama serve
-```
-```powershell
-ollama pull qwen2.5:7b
-```
+**Ölçüm aracı bir süre sessizce yanlış ölçtü.** `--model` varsayılanı
+`llama3.2` olarak sabitlenmişti; bileşim kökü `qwen2.5:7b`'ye geçince
+araç inmemiş bir modeli istemeye devam etti ve her işlem `VARSAYILAN`'a
+düştü. Tablo LLM'i **%0 kapsamla** gösterdi — yani araç "ölçemedim"
+demedi, yanlış ölçtü. Sabit artık bileşim kökünden okunuyor. Aynı hata
+daha önce `ana.py`'de iki kez yakalanmıştı; üçüncüsü buydu.
 
-**Maskelemenin doğruluk bedeli ölçülemedi.** Plan "ölçülecek,
-varsayılmayacak" diyordu. Maskeli/maskesiz karşılaştırma gerçek model
-olmadan anlamlı değil (T-1).
+**Ollama testleri süiti yavaşlatıyor.** Model inikken `tests/ollama/`
+yaklaşık 6,5 dakika sürüyor (96 test, her biri gerçek çıkarım). Model
+yoksa kendiliğinden atlanır. Hızlı koşu için: `pytest --ignore=tests/ollama`.
 
 **Veri sentetiktir.** Elde gerçek banka *ekstresi* yok; ekstreler
 `araclar/ekstre_uret.py` ile sabit tohumla üretiliyor. Ayrıştırıcılar
@@ -284,6 +346,8 @@ Bunlar testlerin ne işe yaradığının kanıtı.
 | **`HatGecmisi` toplanıyor ama hiç gösterilmiyordu** | ADR-0011'in "hafifletir" iddiası sınandı | `izle` artık her dosyanın hattan geçişini yazıyor |
 | **Belgelerdeki satır sayıları bayattı** | Sayılar yeniden sayıldı | 5103→6105 kaynak, 2579→3458 test satırı |
 | **İzlenen klasör sürüm kontrolüne dâhildi** | Depoya girecek dosyalar tarandı | Belgeler "ekstreni `veri/gelen/`'e bırak" diyor; gerçek ekstre commit'lenebilirdi. `.gitignore` düzeltildi ve `tests/gizlilik/test_depoya_kisisel_veri_sizmaz.py` ile teste bağlandı |
+| **Ölçüm aracı sessizce YANLIŞ ölçtü** | Gerçek model inince tablo LLM'i %0 kapsamla gösterdi | `--model` varsayılanı `llama3.2`'de donmuştu; araç inmemiş modeli isteyip her işlemi `VARSAYILAN`'a düşürdü. Sabit bileşim kökünden okunuyor. Bir aracın "ölçemedim" demek yerine yanlış sayı üretmesi en tehlikeli kusur sınıfıdır |
+| **Belge sayı denetimi alt küme koşusunda yanlış patlıyordu** | `--ignore=tests/ollama` ile koşuldu | Guard yalnızca test sayısına bakıyordu; 2000+ test toplanınca "tam koşu" sanıyordu. Artık toplamayı daraltan argümanlara da bakıyor |
 
 ---
 

@@ -68,6 +68,21 @@ eklenip maskeleme unutulursa test kırılır.
 `<KISI>` gören model, kişiye özel bir kalıbı öğrenemez. Bedeli ölçülecek,
 varsayılmayacak — ADR-0012.
 
+> **Ek not — 2026-12-16: ölçüldü.** Gerçek modelle (`qwen2.5:7b`) maskeli
+> ve maskesiz kol aynı veriyle koşuldu: **65% / 65%**, bant kırılımları
+> dahil birebir aynı. Ölçülen bedel **0 puan**.
+>
+> **Sonucun sınırı dürüstçe yazılmalı:** altın kümenin 43 satırından
+> maskelemenin metni gerçekten değiştirdiği satır sayısı **2**
+> (`EFT GONDERIM TR33…` ve `HAVALE MEHMET DEMIR`). Kalan 41 satırda iki
+> kol zaten aynı girdiyi görüyor. Desteklenen iddia şudur:
+> *maskelemenin devreye girdiği iki satırda modelin cevabı değişmedi.*
+> "Maskelemenin bedeli yoktur" demek için IBAN ve kişi adı taşıyan
+> satırların ağırlıklı olduğu bir küme gerekir.
+>
+> Ölçüm: `python araclar/dogruluk_olc.py --bolum degerlendirme
+> --istemci ollama --maskeleme-bedeli`
+
 **Kötü.** Desen tabanlı maskeleme eksiksiz değildir. Alışılmadık biçimde
 yazılmış bir kimlik bilgisi kaçabilir. Denetim adımı bunu azaltır,
 sıfırlamaz.

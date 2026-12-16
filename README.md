@@ -20,8 +20,8 @@ Planın kendisi ve kararların gerekçesi: **[PROJE-PLANI.md](PROJE-PLANI.md)**
 ## Durum
 
 **Beş günün beşi de tamam.** Çalışan bir sistem, 12 tasarım kalıbı, 17 ADR,
-C4 ve 4+1 belgeleri. **1960 test geçiyor** (Ollama testleri model inmemişken
-atlanır); `pyflakes` temiz.
+C4 ve 4+1 belgeleri. **2058 test geçiyor** (Ollama testleri gerçek
+modelle koşuyor; model inmemişse atlanır); `pyflakes` temiz.
 
 Gerçek banka dekontları incelendi; dördü tasarımı değiştiren dört bulgu
 için bkz. [docs/calisma-notlari/07-gercek-dekont-bulgulari.md](docs/calisma-notlari/07-gercek-dekont-bulgulari.md).
@@ -84,6 +84,19 @@ durumdayken `--istemci ollama`.
 
 ```powershell
 python araclar/dogruluk_olc.py --bolum degerlendirme --yanlislari-goster
+```
+
+Gerçek modelle (`ollama serve` ayakta olmalı; ~2 dakika sürer):
+
+```powershell
+python araclar/dogruluk_olc.py --bolum degerlendirme --istemci ollama --yanlislari-goster
+```
+
+Maskelemenin doğruluğa bedelini ölçmek (T-1) — maskeli ve maskesiz kolu
+aynı veriyle koşar:
+
+```powershell
+python araclar/dogruluk_olc.py --bolum degerlendirme --istemci ollama --maskeleme-bedeli
 ```
 
 ```powershell

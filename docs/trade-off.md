@@ -5,8 +5,8 @@ karar, bedeli henüz görülmemiş karardır.
 
 | # | Takas | KAZANÇ | BEDEL | Nerede |
 |---|---|---|---|---|
-| **T-1** | LLM'e maskeli veri gönderme | Kişisel veri port sınırını geçmez; adaptör değişse de güvence kalır | Maskelenmiş metin bilgi kaybeder; modelin kişiye özel kalıbı öğrenmesi engellenir | [ADR-0010](adr/0010-maskeleme.md) |
-| **T-2** | Kural → LLM zinciri | Ucuz durumlar bedavaya çözülür; kapsam %60 → %65 | Sonuç iki kaynaklı; hata ayıklaması zorlaşır (bu yüzden her sonuç `kaynak` ve `gerekce` taşır) | [ADR-0004](adr/0004-hibrit-zincir.md) |
+| **T-1** | LLM'e maskeli veri gönderme | Kişisel veri port sınırını geçmez; adaptör değişse de güvence kalır. **Ölçülen doğruluk bedeli: 0 puan** (65% / 65%) | Maskelenmiş metin bilgi kaybeder. Ölçümün tabanı dar: 43 satırın yalnızca 2'sinde maskeleme metni değiştiriyor | [ADR-0010](adr/0010-maskeleme.md) |
+| **T-2** | Kural → LLM zinciri | Ucuz durumlar bedavaya çözülür. Gerçek modelle ölçüldü: kapsam %60 → **%100**, doğruluk %72 → **%79** | Sonuç iki kaynaklı; hata ayıklaması zorlaşır (bu yüzden her sonuç `kaynak` ve `gerekce` taşır) | [ADR-0004](adr/0004-hibrit-zincir.md) |
 | **T-3** | Çok kümeli fark ile idempotentlik | Gerçek mükerrer harcama (iki kahve) kaybolmaz | Düzeltilmiş ekstrede değişen satır yakalanmaz; dönem mutabakatı bunu *görünür* kılar ama *çözmez* | [ADR-0009](adr/0009-idempotentlik.md) |
 | **T-4** | SQLite + elle eşleyici (ORM yok) | Alan modeli kalıcılıktan bağımsız; harici bağımlılık yok | Eşleyici elle yazılır, şema değişince güncellenmeli | [ADR-0006](adr/0006-repository.md) |
 | **T-5** | Program içi Observer (dış kuyruk yok) | Adımlar gevşek bağlı; yeni dinleyici eklemek bir satır | Akışı uçtan uca izlemek zorlaşır (`izle` sonunda hat geçmişi basılarak hafifletildi); yoklama anlıktan yavaş (1 sn + 2 sn durulma) | [ADR-0011](adr/0011-hat-ve-observer.md) |
@@ -31,7 +31,8 @@ birinde "yeterince iyi" ile yetinmek demekti. En görünür sonucu: gerçek
 model (Ollama) ile doğruluk ölçümü tamamlanamadı; LLM sütunu sahte
 istemciyle üretildi.
 
-**T-1 — maskelemenin doğruluk bedeli ölçülemedi.** Planda "ölçülecek,
-varsayılmayacak" yazıyordu. Maskeli ve maskesiz koşunun karşılaştırması
-gerçek model olmadan anlamlı olmadığı için yapılamadı. Bu, bilinen ve
-kayıtlı bir eksiktir.
+**T-1 — maskelemenin bedeli ölçüldü: 0 puan.** Maskeli ve maskesiz kol
+aynı doğruluğu verdi (65%), bant kırılımları bile aynı. Ama sonucun
+tabanı dar: altın kümenin 43 satırından yalnızca **2'sinde** maskeleme
+metni değiştiriyor. Doğru okuma "maskelemenin bedeli yoktur" değil,
+*"maskelemenin devreye girdiği iki satırda model fikrini değiştirmedi"*.

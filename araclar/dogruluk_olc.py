@@ -44,6 +44,8 @@ from finans_ajani.alan.deger_nesneleri.kategori_kodu import (  # noqa: E402
 )
 from finans_ajani.kurulum.konteyner import (  # noqa: E402
     VARSAYILAN_KURALLAR,
+    VARSAYILAN_MODEL,
+    llm_halkasi_kur,
     Dizilim,
     IstemciTuru,
     siniflandirici_kur,
@@ -206,7 +208,16 @@ def main() -> int:
         "--istemci", choices=[t.value for t in IstemciTuru],
         default=IstemciTuru.SAHTE.value,
     )
-    ayristirici.add_argument("--model", default="llama3.2")
+    # Varsayılan model BİLEŞİM KÖKÜNDEN gelir, burada tekrar yazılmaz.
+    # Yazıldığında ne oldu: kök qwen2.5:7b'ye geçti, bu dosya llama3.2'de
+    # kaldı ve ölçüm sessizce "model yok" hatası alıp her işlemi
+    # VARSAYILAN'a düşürdü — tablo LLM'i %0 kapsamla gösterdi. Ölçüm
+    # aracının sessizce yanlış ölçmesi, ölçmemekten kötüdür.
+    ayristirici.add_argument("--model", default=VARSAYILAN_MODEL)
+    ayristirici.add_argument(
+        "--maskeleme-bedeli", action="store_true",
+        help="LLM kolunu maskeli ve MASKESİZ koşar; farkı T-1 olarak raporlar",
+    )
     ayristirici.add_argument(
         "--yanlislari-goster", action="store_true",
         help="Her dizilimin ilk 12 hatasını listeler",
@@ -242,6 +253,16 @@ def main() -> int:
             dizilim, VARSAYILAN_KURALLAR, istemci_turu=tur, model=argumanlar.model
         )
         olcumler.append(olc(ad, siniflandirici, satirlar))
+
+    if argumanlar.maskeleme_bedeli:
+        # T-1: maskelemenin doğruluğa bedeli VARSAYILMAZ, ölçülür.
+        # maskele=False YALNIZCA burada kullanılır; üretim yolunda
+        # (CLI, konteyner_kur) maskeleme her zaman açıktır.
+        for etiket, maskeli in (("maskeli", True), ("MASKESİZ", False)):
+            halka = llm_halkasi_kur(
+                tur, argumanlar.model, maskele=maskeli, sure_butcesi_sn=20.0
+            )
+            olcumler.append(olc(f"llm — {etiket}", halka, satirlar))
 
     tabloyu_yaz(olcumler)
     bant_tablosu(olcumler)

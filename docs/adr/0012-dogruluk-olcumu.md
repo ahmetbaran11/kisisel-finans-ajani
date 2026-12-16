@@ -79,11 +79,44 @@ varsayılan dizilim `kural`.
 genellenemez. Ölçümün amacı mutlak doğruluğu ilan etmek değil, iki
 gerçeklemeyi aynı koşulda karşılaştıran bir yöntem kurmaktır.
 
-**Kötü.** Gerçek model (Ollama) ile ölçüm yapılamadı: 4,7 GB'lık model
-indirmesi bağlantı hızı nedeniyle tamamlanamadı. LLM sütunu sahte
-istemciyle üretildi; sahte istemci gerçek bir modelin iki huyunu
-(her şeye cevap verme, güveni kendi uydurma) taklit eder ama gerçek dil
-anlayışı yoktur. `tests/ollama/` hazır ve model inince koşar.
+**Kötü.** Kararın alındığı sırada gerçek model (Ollama) ile ölçüm
+yapılamamıştı: 4,7 GB'lık model indirmesi tamamlanamadı ve LLM sütunu
+sahte istemciyle üretildi.
+
+---
+
+## Ek not — 2026-12-16: gerçek modelle ölçüldü
+
+`qwen2.5:7b` indi ve ölçüm gerçek modelle tekrarlandı. Karar
+değişmedi; yukarıdaki iki tahmin **doğrulandı**.
+
+| Dizilim | Kapsam | İsabet | Doğruluk | Tesadüf |
+|---|---|---|---|---|
+| yalnız kural | 60% | 100% | 72% | 5 |
+| yalnız llm | 100% | 65% | 65% | 0 |
+| hibrit | 100% | 79% | 79% | 0 |
+
+**Tahmin 1 doğrulandı.** Bu ADR, LLM'in "kuralın devredip tesadüfen
+`DIGER` tutturduğu satırlarda yanlış tahmin yapacağını" yazmıştı.
+Tuzak bandı tam olarak bunu gösterdi: kural 5/5, hibrit 2/5 — ve
+`TESADÜF` sütunu kuralın 5 isabetinin **tamamının** tesadüfi olduğunu
+söylüyor. Tek bir doğruluk sayısı bu ayrımı gizlerdi; dört ölçüyü
+birlikte raporlama kararının somut kazancı budur.
+
+**Tahmin 2 doğrulandı.** "Hangisi daha iyi" sorusunun tek cevabı
+olmadığı doğrulandı, ama **varsayılanın `kural` kalması** kararı artık
+daha güçlü bir temele oturuyor: hibrit daha doğru (79% > 72%) olsa da
+işlem başına ~1,2 saniye ve çalışan bir Ollama sunucusu istiyor; kural
+0,01 saniyede ve bağımlılıksız çalışıyor. Varsayılanın bağımlılıksız
+yol olması bilinçli bir tercihtir — hibrit `--dizilim hibrit` ile bir
+bayrak uzaklıkta.
+
+**Ölçümün kendisinde yakalanan kusur.** `araclar/dogruluk_olc.py`
+içindeki `--model` varsayılanı `llama3.2` olarak sabitlenmişti; bileşim
+kökü `qwen2.5:7b`'ye geçince araç inmemiş bir modeli istedi ve her
+işlem `VARSAYILAN`'a düştü. Tablo LLM'i %0 kapsamla gösterdi — araç
+"ölçemedim" demek yerine **yanlış ölçtü**. Sabit artık bileşim
+kökünden okunuyor.
 
 ## Kanıt
 
