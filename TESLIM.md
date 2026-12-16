@@ -12,12 +12,12 @@ komutla doğrulanabilir.
 
 | | |
 |---|---|
-| Kaynak kod | 6173 satır, 72 dosya |
-| Test kodu | 3817 satır, 33 dosya |
-| **Test sonucu** | **2058 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu |
+| Kaynak kod | 6545 satır, 73 dosya |
+| Test kodu | 4067 satır, 35 dosya |
+| **Test sonucu** | **2094 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu |
 | Statik denetim | `pyflakes` temiz |
 | Harici bağımlılık | **Yok** (yalnızca standart kütüphane) |
-| ADR sayısı | 17 (hocanın alt sınırı 4) |
+| ADR sayısı | 18 (hocanın alt sınırı 4) |
 | Tasarım kalıbı | 12 (hocanın istediği 4 dâhil) |
 
 ### Tek komutla doğrulama
@@ -257,6 +257,47 @@ python araclar/dogruluk_olc.py --bolum degerlendirme --istemci ollama --maskelem
 
 ---
 
+## Ek — Kişi profilleri (ADR-0018)
+
+İsterlerin dışında, teslimden sonra eklendi. Her kişi kendi
+veritabanıyla izlenir; izolasyon **bağlantı düzeyinde**dir.
+
+```powershell
+$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana profil olustur ahmet --klasor C:/ekstreler/ahmet
+```
+
+```powershell
+$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana analiz-et ahmet
+```
+
+**Neden ayrı veritabanı, tek veritabanında `profil_id` yerine?** Karar
+ölçümle alındı: çok kullanıcılı kullanım denendi ve mantıksal ayrımın
+iki kaçağı gözlendi — aynı içerikli ekstreyi ikinci kişi yüklediğinde
+sessizce sıfır işlem alıyordu, ve `rapor` hesap verilmediğinde bütün
+hesapları birleştiriyordu. Ayrı veritabanında ikisi de yok olur.
+
+Bu, projenin kendi ilkesinin tekrarıdır: bağımlılık yönünü yoruma değil
+teste bıraktık, çünkü kural olarak yazılan şey ihlal edilir. İzolasyonu
+da "her sorgunun hatırlaması gereken bir şey" olmaktan çıkardık.
+
+| Değişmez | Test |
+|---|---|
+| Bir profil diğerinin işlemlerini göremez | `test_bir_profil_digerinin_islemlerini_GOREMEZ` |
+| Aynı dosya iki profile de yüklenebilir | `test_AYNI_dosya_iki_profile_de_yuklenebilir` (gerileme) |
+| Profil içi idempotentlik korunur | `test_profil_ICINDE_idempotentlik_korunur` |
+| Profil silinince diğeri sağlam | `test_bir_profil_silinince_digeri_saglam_kalir` |
+| `..` gibi ad klasör dışına çıkamaz | `TestProfilAdi` |
+| Listeleme IBAN/ad basmaz | `test_ozet_IBAN_basmaz` |
+| `veri/profiller/` sürüm kontrolü dışında | `test_profiller_koku_surum_kontrolu_disinda` |
+
+**Alan modeli değişmedi.** Profil `kurulum/` katmanında yaşar; bir
+dağıtım kavramıdır, iş kuralı değil. `alan/` ve `uygulama/` profilden
+habersizdir.
+
+**Bedeli:** profiller arası (hane halkı) toplam mümkün değil (T-13).
+
+---
+
 ## İster 5 — Dokümantasyon
 
 > *"C4, 4+1 görünümleri, trade-off tablosu, en az 4 ADR."*
@@ -265,8 +306,8 @@ python araclar/dogruluk_olc.py --bolum degerlendirme --istemci ollama --maskelem
 |---|---|---|
 | **C4** | [docs/c4/](docs/c4/README.md) | C1, C2, C3 · C4 (Code) bilinçli dışarıda ([ADR-0016](docs/adr/0016-c4-kod-duzeyi.md)) |
 | **4+1 görünümleri** | [docs/gorunumler/](docs/gorunumler/README.md) | Beşi de + durum diyagramları |
-| **Trade-off tablosu** | [docs/trade-off.md](docs/trade-off.md) | 12 takas, her birinde bedel |
-| **ADR (≥4)** | [docs/adr/](docs/adr/README.md) | **17** (6'sı tam metin, 2'si red kaydı) |
+| **Trade-off tablosu** | [docs/trade-off.md](docs/trade-off.md) | 13 takas, her birinde bedel |
+| **ADR (≥4)** | [docs/adr/](docs/adr/README.md) | **18** (7'si tam metin, 2'si red kaydı) |
 | Kalıp fişleri | [docs/kaliplar/](docs/kaliplar/README.md) | 12 kalıp |
 | Sözlükçe | [docs/sozlukce.md](docs/sozlukce.md) | TR↔EN eşlemesi dâhil |
 
@@ -362,7 +403,7 @@ docs/c4/              C1, C2, C3 + Structurizr DSL + PlantUML kaynakları
 docs/gorunumler/      4+1 görünümleri + durum diyagramları
 docs/kaliplar/        12 kalıp fişi
 docs/sozlukce.md      TR↔EN terim eşlemesi
-docs/trade-off.md     12 takas ve bedelleri
+docs/trade-off.md     13 takas ve bedelleri
 docs/calisma-notlari/ tasarım taslakları, denetim raporları, dekont bulguları
 src/finans_ajani/     kaynak kod (4 katman + bileşim kökü)
 tests/                9 klasör, her ister için ayrı

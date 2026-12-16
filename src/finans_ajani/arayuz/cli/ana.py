@@ -15,6 +15,14 @@ from finans_ajani.uygulama.kullanim_durumlari.butce_raporu_uret import (
     donemi_coz,
 )
 from finans_ajani.arayuz.izleyici.klasor_izleyici import KlasorIzleyici
+from finans_ajani.kurulum.profil import (
+    ProfilHatasi,
+    profil_konteyneri,
+    profil_listele,
+    profil_olustur,
+    profil_sil,
+    profil_yukle,
+)
 from finans_ajani.kurulum.konteyner import (
     VARSAYILAN_KURALLAR,
     VARSAYILAN_VERITABANI,
@@ -57,6 +65,11 @@ def _ayristirici() -> argparse.ArgumentParser:
     )
     ayristirici.add_argument(
         "--veritabani", type=Path, default=VARSAYILAN_VERITABANI
+    )
+    ayristirici.add_argument(
+        "--profil",
+        metavar="AD",
+        help="Bu profilin veritabanıyla çalış (veri/profiller/<AD>/)",
     )
     altlar = ayristirici.add_subparsers(dest="komut", required=True)
 
@@ -138,8 +151,38 @@ def _ayristirici() -> argparse.ArgumentParser:
         action="store_true",
         help="Klasörde hâlihazırda olan dosyaları da işle",
     )
-    altlar.add_parser("profiller", help="Tanınan ekstre biçimlerini gösterir")
+    # "bicimler": EKSTRE BİÇİMLERİNİ listeler. Eski adı "profiller"di;
+    # kişi profilleri eklenince "profil" ile "profiller" yan yana
+    # okunamaz hâle geldi. Eski ad takma ad olarak korunuyor.
+    altlar.add_parser("bicimler", help="Tanınan ekstre biçimlerini gösterir")
+    altlar.add_parser("profiller", help=argparse.SUPPRESS)
     altlar.add_parser("kurallar", help="Yüklü sınıflandırma kurallarını gösterir")
+
+    pr = altlar.add_parser("profil", help="Kişi profillerini yönetir")
+    pralt = pr.add_subparsers(dest="altkomut", required=True)
+    pro = pralt.add_parser("olustur", help="Yeni profil oluşturur")
+    pro.add_argument("ad")
+    pro.add_argument(
+        "--klasor", type=Path, default=None,
+        help="İzlenecek klasör (varsayılan: profilin içinde gelen/)",
+    )
+    pralt.add_parser("listele", help="Profilleri listeler")
+    prg = pralt.add_parser("goster", help="Bir profilin ayrıntısı")
+    prg.add_argument("ad")
+    prs = pralt.add_parser("sil", help="Profili ve BÜTÜN verisini siler")
+    prs.add_argument("ad")
+    prs.add_argument(
+        "--onayla", action="store_true",
+        help="Gerekli: silme geri alınamaz",
+    )
+
+    an = altlar.add_parser(
+        "analiz-et",
+        help="Profilin klasöründeki ekstreleri işler ve raporlar",
+    )
+    an.add_argument("ad", help="Profil adı")
+    an.add_argument("--hesap", default="ev")
+    an.add_argument("--donem", default=None, help="YYYY-AA")
     return ayristirici
 
 
@@ -430,6 +473,79 @@ def _izle(konteyner, argumanlar) -> int:
     return 0
 
 
+def _profil_komutu(argumanlar) -> int:
+    """Profil YÖNETİMİ — konteyner kurmadan çalışır.
+
+    Hangi veritabanıyla çalışılacağına karar veren komut budur; o karar
+    verilmeden konteyner kurmak tavuk-yumurta olurdu.
+    """
+    alt = argumanlar.altkomut
+    if alt == "listele":
+        adlar = profil_listele()
+        if not adlar:
+            print("Hiç profil yok. 'profil olustur <ad>' ile başlayın.")
+            return 0
+        print(f"{len(adlar)} profil:")
+        for ad in adlar:
+            print("  " + profil_yukle(ad).ozet())
+        return 0
+
+    if alt == "olustur":
+        profil = profil_olustur(argumanlar.ad, argumanlar.klasor)
+        print(f"[+] profil oluşturuldu: {profil.ad}")
+        print(f"    klasör      : {profil.izlenen_klasor}")
+        print(f"    veritabanı  : {profil.veritabani}")
+        print(f"    profil dosyası: {profil.profil_dosyasi}")
+        print("    Kendi IBAN'larınızı profil dosyasına yazarsanız "
+              "kendi-hesabına transferler giderden ayıklanır.")
+        return 0
+
+    if alt == "goster":
+        profil = profil_yukle(argumanlar.ad)
+        print(f"Profil: {profil.ad}")
+        print(f"  klasör     : {profil.izlenen_klasor}")
+        print(f"  veritabanı : {profil.veritabani}")
+        # IBAN ve ad BASILMAZ; yalnızca tanımlı olup olmadığı söylenir.
+        print(f"  kendi IBAN sayısı : {len(profil.kendi_ibanlarim)}")
+        print(f"  hesap sahibi adı  : {'tanımlı' if profil.hesap_sahibi else 'yok'}")
+        return 0
+
+    if alt == "sil":
+        if not argumanlar.onayla:
+            print(f"[!] '{argumanlar.ad}' profilinin BÜTÜN verisi silinecek "
+                  "ve bu geri alınamaz.")
+            print("    Onaylıyorsanız: profil sil "
+                  f"{argumanlar.ad} --onayla")
+            return 2
+        kok = profil_sil(argumanlar.ad)
+        print(f"[+] silindi: {kok}")
+        return 0
+    return 2
+
+
+def _analiz_et(konteyner, argumanlar) -> int:
+    """Profilin klasöründeki ekstreleri işler, sonra raporlar (Facade)."""
+    profil = profil_yukle(argumanlar.ad)
+    klasor = profil.izlenen_klasor
+    if not klasor.is_dir():
+        print(f"[!] klasör yok: {klasor}")
+        return 2
+
+    dosyalar = sorted(
+        y for y in klasor.iterdir()
+        if y.is_file() and y.suffix.lower() in (".csv", ".pdf")
+    )
+    if not dosyalar:
+        print(f"[i] {klasor} içinde ekstre yok (.csv / .pdf).")
+        return 0
+
+    print(f"Profil: {profil.ad} — {len(dosyalar)} dosya")
+    for yol in dosyalar:
+        konteyner.ajan.dosyayi_isle(yol, hesap_id=argumanlar.hesap)
+    _hat_gecmisini_yaz(konteyner.ajan.gecmis.sonuclar)
+    return 0
+
+
 def _hat_gecmisini_yaz(sonuclar) -> None:
     """İzleme bitince her dosyanın hattan geçişini özetler.
 
@@ -510,20 +626,49 @@ def _ciktiyi_utf8_yap() -> None:
             pass
 
 
+def _hangi_profil(argumanlar) -> str | None:
+    """Hangi profille çalışılacak?
+
+    `analiz-et <ad>` profil adını KONUM olarak alır (kullanıcının beklediği
+    yazım bu); diğer komutlar `--profil <ad>` bayrağıyla. İkisi de yoksa
+    profilsiz kip: bugünkü tekil veritabanı. Geriye uyumluluk böyle korunur.
+    """
+    if getattr(argumanlar, "komut", None) == "analiz-et":
+        return argumanlar.ad
+    return getattr(argumanlar, "profil", None)
+
+
+def _konteyner_coz(argumanlar):
+    ortak = dict(
+        dizilim=Dizilim(getattr(argumanlar, "dizilim", Dizilim.KURAL.value)),
+        kurallar=VARSAYILAN_KURALLAR,
+        istemci_turu=IstemciTuru(
+            getattr(argumanlar, "istemci", IstemciTuru.OLLAMA.value)
+        ),
+        model=getattr(argumanlar, "model", None) or VARSAYILAN_MODEL,
+    )
+    ad = _hangi_profil(argumanlar)
+    if ad:
+        return profil_konteyneri(ad, **ortak)
+    return konteyner_kur(argumanlar.veritabani, **ortak)
+
+
 def main(argv: list[str] | None = None) -> int:
     _ciktiyi_utf8_yap()
     argumanlar = _ayristirici().parse_args(argv)
+
+    # Profil yönetimi veritabanı açmaz: hangi veritabanıyla çalışılacağına
+    # karar veren komut zaten budur.
+    if argumanlar.komut == "profil":
+        try:
+            return _profil_komutu(argumanlar)
+        except ProfilHatasi as hata:
+            print(f"[!] {hata}")
+            return 2
+
     try:
-        konteyner = konteyner_kur(
-            argumanlar.veritabani,
-            dizilim=Dizilim(getattr(argumanlar, "dizilim", Dizilim.KURAL.value)),
-            kurallar=VARSAYILAN_KURALLAR,
-            istemci_turu=IstemciTuru(
-                getattr(argumanlar, "istemci", IstemciTuru.OLLAMA.value)
-            ),
-            model=getattr(argumanlar, "model", None) or VARSAYILAN_MODEL,
-        )
-    except (NotImplementedError, ValueError) as hata:
+        konteyner = _konteyner_coz(argumanlar)
+    except (NotImplementedError, ValueError, ProfilHatasi) as hata:
         print(f"[!] {hata}")
         return 2
 
@@ -539,14 +684,21 @@ def main(argv: list[str] | None = None) -> int:
         "rapor": _rapor,
         "butce": _butce,
         "izle": _izle,
+        "analiz-et": _analiz_et,
     }
     try:
-        if argumanlar.komut == "profiller":
+        if argumanlar.komut in ("bicimler", "profiller"):
             for profil in konteyner.secici.profiller:
                 print(f"  {profil}")
             return 0
         isleyici = isleyiciler.get(argumanlar.komut)
-        return isleyici(konteyner, argumanlar) if isleyici else 2
+        if isleyici is None:
+            return 2
+        try:
+            return isleyici(konteyner, argumanlar)
+        except ProfilHatasi as hata:
+            print(f"[!] {hata}")
+            return 2
     finally:
         konteyner.kapat()
 

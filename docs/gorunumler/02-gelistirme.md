@@ -77,6 +77,7 @@ tests/
 ├── gizlilik/        maskelenmemiş veri modele ulaşmaz     (İster 4)
 ├── butce/           bütçe kuralları ve raporun dürüstlüğü (İster 2/4)
 ├── dogruluk/        ölçüm hattının kendisi                (İster 4)
+├── profil/          profil izolasyonu değişmezleri        (ADR-0018)
 ├── belgeler/        belge ↔ kod tutarlılığı               (İster 5)
 └── ollama/          gerçek modelle isteğe bağlı koşu
 ```

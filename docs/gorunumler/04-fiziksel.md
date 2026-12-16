@@ -10,7 +10,7 @@ graph TB
             model["qwen2.5:7b<br/><i>GPU: RTX 4060</i>"]
         end
         subgraph fs ["Dosya sistemi"]
-            db[("veri/finans.db<br/><i>SQLite</i>")]
+            db[("veri/finans.db<br/><i>SQLite</i><br/>profil başına bir tane")]
             gelen["veri/gelen/<br/><i>izlenen klasör</i>"]
             ayar["veri/*.json<br/><i>kurallar, bütçe, profil</i>"]
         end
@@ -39,6 +39,11 @@ port sınırıdır.
 
 **Ollama zorunlu değil.** `--dizilim kural` ile sistem LLM'siz tam
 çalışır; `tests/ollama/` model inmemişse kendini atlar.
+
+**Profiller diskte ayrı klasörlerde.** `veri/profiller/<ad>/` altında
+her kişinin kendi `finans.db` ve `profil.json` dosyası durur. Bu klasör
+tamamen `.gitignore`'dadır: gerçek kişilerin banka verisi sürüm
+kontrolüne girmez.
 
 **Kurulum = dosya kopyalama.** Harici bağımlılık yok
 ([ADR-0002](../adr/0002-dil-ve-bagimlilik-denetimi.md)); Python 3.12

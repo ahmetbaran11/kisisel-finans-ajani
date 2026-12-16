@@ -13,7 +13,7 @@ graph TB
 
     subgraph sistem ["Kişisel Finans Otomasyon Ajanı"]
         cli["<b>CLI uygulaması</b><br/><i>[Konteyner: Python 3.12, tek süreç]</i><br/>İçe aktarma, sınıflandırma, bütçe raporu,<br/>klasör izleme — hepsi aynı süreçte"]
-        db[("<b>finans.db</b><br/><i>[Konteyner: SQLite dosyası]</i><br/>İşlemler, ekstreler, komut günlüğü")]
+        db[("<b>finans.db</b><br/><i>[Konteyner: SQLite dosyası]</i><br/>İşlemler, ekstreler, komut günlüğü<br/><b>PROFİL BAŞINA BİR TANE</b>")]
         klasor["<b>İzlenen klasör</b><br/><i>[Konteyner: Dosya sistemi]</i><br/>Gelen ekstreler (CSV, PDF)"]
         ayar["<b>Yapılandırma</b><br/><i>[Konteyner: JSON dosyaları]</i><br/>kurallar.json · butce.json<br/>profil.json (kişisel, git dışı)"]
     end
@@ -41,6 +41,17 @@ graph TB
 işlem. Mikroservis bölünmesi bu iş yükü için bedelini çıkarmaz. Modüllerin
 ayrılığı **dizin ve import kuralıyla** sağlanıyor, ağ ile değil — ve
 `tests/mimari/` bu ayrımı her koşuda denetliyor.
+
+## Profil başına bir veritabanı
+
+Birden çok kişi izleniyorsa her profilin **kendi** `finans.db` dosyası
+vardır (`veri/profiller/<ad>/`). Diyagramdaki tek silindir, profil
+sayısı kadar çoğalır. İzolasyon bu çoğalmadan gelir: bir profilin
+bağlantısı diğerinin verisini göremez, çünkü o veri o dosyada değildir
+([ADR-0018](../adr/0018-profil-izolasyonu.md)).
+
+Bütçe ve kural dosyaları **ortak kalır** — bunlar kişisel veri değil,
+yapılandırmadır.
 
 ## Yapılandırma neden ayrı konteyner?
 

@@ -20,7 +20,7 @@ Planın kendisi ve kararların gerekçesi: **[PROJE-PLANI.md](PROJE-PLANI.md)**
 ## Durum
 
 **Beş günün beşi de tamam.** Çalışan bir sistem, 12 tasarım kalıbı, 17 ADR,
-C4 ve 4+1 belgeleri. **2058 test geçiyor** (Ollama testleri gerçek
+C4 ve 4+1 belgeleri. **2094 test geçiyor** (Ollama testleri gerçek
 modelle koşuyor; model inmemişse atlanır); `pyflakes` temiz.
 
 Gerçek banka dekontları incelendi; dördü tasarımı değiştiren dört bulgu
@@ -36,6 +36,26 @@ için bkz. [docs/calisma-notlari/07-gercek-dekont-bulgulari.md](docs/calisma-not
 
 Kararlar: Python 3.12 · yalnızca CLI · beş isterin beşi de · yerel LLM (Ollama)
 · tamamen sentetik veri.
+
+## Kişi profilleri
+
+Birden çok kişiyi (ya da bütçeyi) ayrı ayrı izlemek için. Her profilin
+**kendi veritabanı** vardır; biri diğerinin verisini göremez
+([ADR-0018](docs/adr/0018-profil-izolasyonu.md)).
+
+```powershell
+$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana profil olustur ahmet --klasor C:/ekstreler/ahmet
+```
+
+```powershell
+$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana analiz-et ahmet
+```
+
+`profil listele` · `profil goster <ad>` · `profil sil <ad> --onayla`
+Diğer komutlar `--profil <ad>` bayrağını alır. Bayrak verilmezse
+tekil kip çalışır (`veri/finans.db`).
+
+`veri/profiller/` tamamen `.gitignore`'dadır.
 
 ## Belgeler
 

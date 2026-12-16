@@ -18,6 +18,8 @@ karar, bedeli henüz görülmemiş karardır.
 | **T-11** | Tek yönlü maskeleme (geri eşleme tablosu yok) | Maskelenen veri hiçbir yerde yeniden toplanmaz | Maskelenmiş bir raporda "bu kimdi?" sorusu cevaplanamaz | [ADR-0010](adr/0010-maskeleme.md) |
 | **T-12** | Diyagramlarda karma araç | Her diyagram GitHub'da görünür; hocanın araçlarının kaynağı da depoda | Aynı içerik iki yerde; elle tutarlı tutulmalı; üretilmiş görsel yok | [ADR-0015](adr/0015-diyagram-araclari.md) |
 
+| **T-13** | Profil başına ayrı veritabanı | İzolasyon bağlantı düzeyinde; filtre unutma riski yok, şema göçü yok | Profiller arası (hane halkı) toplam **mümkün değil**; bütçe ve kural dosyaları hâlâ ortak | [ADR-0018](adr/0018-profil-izolasyonu.md) |
+
 ## En pahalı üç bedel
 
 **T-3 — düzeltilmiş ekstre.** Banka bir tutarı düzeltip aynı dosyayı

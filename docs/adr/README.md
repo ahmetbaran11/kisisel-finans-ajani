@@ -1,6 +1,6 @@
 # Mimari Karar Kayıtları (ADR)
 
-Hocanın alt sınırı 4 ADR'dir; burada **17** var. Altısı tam metin
+Hocanın alt sınırı 4 ADR'dir; burada **18** var. Altısı tam metin
 (bağlam, değerlendirilen seçenekler, karar, sonuçlar, kanıt), gerisi
 özettir — hepsinde **bedel** bölümü vardır. "Bedeli yok" yazan bir ADR
 eksik yazılmış sayılır.
@@ -24,6 +24,7 @@ eksik yazılmış sayılır.
 | [0015](0015-diyagram-araclari.md) | Diyagram araçları: karma yaklaşım | Kabul | Özet |
 | [0016](0016-c4-kod-duzeyi.md) | C4 Code düzeyi modellenmiyor | Kabul | Özet |
 | [0017](0017-varsayilan-yanliligi.md) | Varsayılan yanlılığı taşıyan alanlar | Kabul | **Tam** |
+| [0018](0018-profil-izolasyonu.md) | Kişi profilleri: profil başına ayrı veritabanı | Kabul | **Tam** |
 
 ## Neden iki "red" kaydı var?
 

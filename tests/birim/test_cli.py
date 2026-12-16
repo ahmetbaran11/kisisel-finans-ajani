@@ -222,3 +222,59 @@ class TestGun4Komutlari:
         cikti = capsys.readouterr().out
         assert "mevcut dosya atlandı" in cikti
         assert "0 dosya işlendi" in cikti
+
+
+class TestProfilKomutlari:
+    """Kişi profili komutları (ADR-0018)."""
+
+    def test_bicimler_komutu_calisir(self, capsys):
+        assert main(["bicimler"]) == 0
+        assert "csv" in capsys.readouterr().out.lower()
+
+    def test_profiller_eski_adi_hala_calisir(self, capsys):
+        """Geriye uyumluluk: eski ad takma ad olarak korundu."""
+        assert main(["profiller"]) == 0
+
+    def test_profil_listele_bos_kokte_cokmez(self, tmp_path, monkeypatch, capsys):
+        import finans_ajani.kurulum.profil as pm
+        monkeypatch.setattr(pm, "PROFILLER_KOKU", tmp_path / "yok")
+        assert main(["profil", "listele"]) == 0
+        assert "Hiç profil yok" in capsys.readouterr().out
+
+    def test_profil_olustur_ve_listele(self, tmp_path, monkeypatch, capsys):
+        import finans_ajani.kurulum.profil as pm
+        monkeypatch.setattr(pm, "PROFILLER_KOKU", tmp_path / "p")
+        assert main(["profil", "olustur", "ahmet"]) == 0
+        capsys.readouterr()
+        assert main(["profil", "listele"]) == 0
+        assert "ahmet" in capsys.readouterr().out
+
+    def test_gecersiz_profil_adi_cokmez_hata_doner(self, tmp_path, monkeypatch, capsys):
+        import finans_ajani.kurulum.profil as pm
+        monkeypatch.setattr(pm, "PROFILLER_KOKU", tmp_path / "p")
+        assert main(["profil", "olustur", "../kacis"]) == 2
+        assert "Geçersiz profil adı" in capsys.readouterr().out
+
+    def test_silme_onay_olmadan_yapilmaz(self, tmp_path, monkeypatch, capsys):
+        """Geri alınamaz işlem, açık onay ister."""
+        import finans_ajani.kurulum.profil as pm
+        monkeypatch.setattr(pm, "PROFILLER_KOKU", tmp_path / "p")
+        main(["profil", "olustur", "ahmet"])
+        capsys.readouterr()
+        assert main(["profil", "sil", "ahmet"]) == 2
+        assert "geri alınamaz" in capsys.readouterr().out
+        assert (tmp_path / "p" / "ahmet").exists()
+
+    def test_onayla_ile_silinir(self, tmp_path, monkeypatch, capsys):
+        import finans_ajani.kurulum.profil as pm
+        monkeypatch.setattr(pm, "PROFILLER_KOKU", tmp_path / "p")
+        main(["profil", "olustur", "ahmet"])
+        capsys.readouterr()
+        assert main(["profil", "sil", "ahmet", "--onayla"]) == 0
+        assert not (tmp_path / "p" / "ahmet").exists()
+
+    def test_olmayan_profille_analiz_hata_doner(self, tmp_path, monkeypatch, capsys):
+        import finans_ajani.kurulum.profil as pm
+        monkeypatch.setattr(pm, "PROFILLER_KOKU", tmp_path / "p")
+        assert main(["analiz-et", "yok"]) == 2
+        assert "Profil bulunamadı" in capsys.readouterr().out
