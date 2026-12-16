@@ -1,0 +1,156 @@
+# Kişisel Finans Otomasyon Ajanı
+
+Yazılım Tasarımı ve Mimarisi dersi final projesi.
+Ekstre dosyalarını izleyen, işlemleri kategorilendiren, bütçe aşımında rapor
+üreten bir ajan.
+
+Projenin mimari tezi şudur: **use-case katmanı tek bir sınıflandırıcı portuna
+bağlıdır; kural tabanlı ve LLM tabanlı sınıflandırıcılar aynı sözleşme testini
+geçer.** Use-case tarafında hangisinin takılı olduğunu söyleyen tek bir satır
+yoktur (DIP).
+
+**Değerlendirme için başlangıç noktası: [TESLIM.md](TESLIM.md)** — hocanın
+beş isterinin her birini kodda ve testte nerede karşılandığına bağlar, ve
+neyin yapılmadığını açıkça yazar.
+
+Planın kendisi ve kararların gerekçesi: **[PROJE-PLANI.md](PROJE-PLANI.md)**
+
+---
+
+## Durum
+
+**Beş günün beşi de tamam.** Çalışan bir sistem, 12 tasarım kalıbı, 17 ADR,
+C4 ve 4+1 belgeleri. **1960 test geçiyor** (Ollama testleri model inmemişken
+atlanır); `pyflakes` temiz.
+
+Gerçek banka dekontları incelendi; dördü tasarımı değiştiren dört bulgu
+için bkz. [docs/calisma-notlari/07-gercek-dekont-bulgulari.md](docs/calisma-notlari/07-gercek-dekont-bulgulari.md).
+
+| Gün | Kapsam | Durum |
+|---|---|---|
+| 1 | A0 üreteç · A1 iskelet + alan modeli · A2 içe aktarma + idempotentlik | **bitti** |
+| 2 | A3 sınıflandırıcı portu + sözleşme testi · A4 kural tabanlı + Specification/Command | **bitti** |
+| 3 | A5 LLM sınıflandırıcı + maskeleme · A6 doğruluk ölçümü | **bitti** |
+| 4 | A7a bütçe/rapor · A7b PDF adaptörü · A8 dosya izleyici + Facade | **bitti** |
+| 5 | A9 dokümantasyon: ADR, C4, 4+1, kalıp fişleri, teslim belgesi | **bitti** |
+
+Kararlar: Python 3.12 · yalnızca CLI · beş isterin beşi de · yerel LLM (Ollama)
+· tamamen sentetik veri.
+
+## Belgeler
+
+| Belge | İçerik |
+|---|---|
+| **[TESLIM.md](TESLIM.md)** | **İster → kanıt eşlemesi; yapılmayanlar** |
+| [docs/adr/](docs/adr/README.md) | 17 mimari karar kaydı (2'si red kaydı) |
+| [docs/c4/](docs/c4/README.md) | C1, C2, C3 + Structurizr DSL + PlantUML |
+| [docs/gorunumler/](docs/gorunumler/README.md) | 4+1 görünümleri + durum diyagramları |
+| [docs/kaliplar/](docs/kaliplar/README.md) | 12 kalıp fişi |
+| [docs/trade-off.md](docs/trade-off.md) | 12 takas ve bedelleri |
+| [docs/sozlukce.md](docs/sozlukce.md) | Terimler, TR↔EN eşlemesi |
+
+Belgeler testle denetleniyor: `tests/belgeler/` adı geçen dosyaların var
+olduğunu, bağlantıların çözüldüğünü ve C3 diyagramında use-case'ten altyapıya
+doğrudan ok çizilmediğini doğrular.
+
+## Çalıştırma
+
+Harici bağımlılık yok; yalnızca standart kütüphane. Test için `pytest`.
+
+```powershell
+$env:PYTHONPATH="src"; python araclar/ekstre_uret.py
+```
+
+```powershell
+$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana iceaktar veri/ornek/vakif_2026_03.csv --hesap ev
+```
+
+```powershell
+$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana siniflandir --dizilim hibrit --istemci sahte
+```
+
+Dizilim bir parametredir; use-case katmanı hangisinin takıldığını bilmez:
+
+| `--dizilim` | zincir |
+|---|---|
+| `kural` | kural → varsayılan |
+| `llm` | maskeleyen(llm) → varsayılan |
+| `hibrit` | kural → maskeleyen(llm) → varsayılan |
+
+`--istemci sahte` ağ gerektirmez. Gerçek model için `ollama serve` çalışır
+durumdayken `--istemci ollama`.
+
+İki sınıflandırıcıyı aynı etiketli veriyle karşılaştırmak (İster 4):
+
+```powershell
+python araclar/dogruluk_olc.py --bolum degerlendirme --yanlislari-goster
+```
+
+```powershell
+$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana listele --siniflandirilmamis
+```
+
+Dönem raporu ve bütçe durumu:
+
+```powershell
+$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana rapor --donem 2026-03
+```
+
+Klasörü izle; yeni ekstre düşünce hat kendiliğinden çalışsın (Observer):
+
+```powershell
+$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana izle veri/gelen
+```
+
+Bütçe kalemleri `veri/butce.json` dosyasındadır; limit değiştirmek kod
+değişikliği değildir. Kapsam alanı sınıflandırma kurallarıyla **aynı**
+Belirtim sözdizimini kullanır, örneğin "EGLENCE ama abonelikler hariç".
+
+Kategori düzeltme ve geri alma (Command kalıbı; geçmiş diskte kalıcıdır):
+
+```powershell
+$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana duzelt 8cc07a64 YEMEK
+```
+
+```powershell
+$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana geri-al
+```
+
+```powershell
+python -m pytest -q
+```
+
+## Klasör düzeni
+
+```
+src/finans_ajani/
+├── alan/        iş kuralları — hiçbir katmanı tanımaz
+├── uygulama/    portlar ve kullanım durumları
+├── altyapi/     portların gerçeklemeleri (SQLite, CSV, PDF, LLM)
+├── arayuz/      CLI ve dosya izleyici
+└── kurulum/     bileşim kökü — bağımlılıkların birleştiği tek yer
+araclar/         sentetik ekstre üreteci
+tests/mimari/         bağımlılık kuralını zorlayan test
+tests/sozlesme/       İKİ gerçeklemenin AYNI testten geçtiği yer (İster 1)
+tests/idempotentlik/  "aynı ekstre iki kez işlenmez" kanıtı
+tests/gizlilik/       maskelenmemiş veri modele ulaşmaz (İster 4)
+tests/dogruluk/       ölçüm hattının kendisinin testleri
+tests/ollama/         gerçek modelle isteğe bağlı koşu (model yoksa atlanır)
+tests/butce/          bütçe kuralları ve raporun dürüstlüğü
+tests/hat/            Observer ve Facade: adımların ayrı kaldığının kanıtı
+```
+
+> **Veri uyarısı.** Elde gerçek banka ekstresi yoktur; bütün ekstreler
+> `araclar/ekstre_uret.py` tarafından sabit tohumla üretilir. Ayrıştırıcılar
+> kendi ürettiğimiz biçimi okuduğu için doğruluk sonuçları gerçek veriye
+> genellenemez. Ölçümün amacı mutlak doğruluğu ilan etmek değil, iki
+> gerçeklemeyi aynı koşulda karşılaştıran bir yöntemi kurmaktır.
+>
+> `veri/profil.json` (kendi IBAN ve adınız) sürüm kontrolünde DEĞİLDİR;
+> örneği `veri/ornek-profil.json`. Olmadan da çalışır, ama kendi
+> hesaplarınız arasındaki transferler gider sayılır ve rapor bunu söyler.
+>
+> Altın kümedeki **kesik** bandı gerçek dekontların BİÇİMİNİ taklit eder
+> (36 karaktere kırpılmış işyeri adı, ödeme yolu öneki); kişi adı, IBAN
+> veya hesap bilgisi içermez. Dekontların kendisi `dekont_ornekleri/`
+> altındadır ve `.gitignore` ile sürüm kontrolünün dışındadır.

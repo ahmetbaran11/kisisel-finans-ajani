@@ -1,0 +1,55 @@
+@startuml bilesen
+' UML bilesen diyagrami — port ve arayuz notasyonu Mermaid'de YOKTUR,
+' bu yuzden Ister 1'in gorsel kaniti icin PlantUML kullanildi (ADR-0015).
+skinparam componentStyle uml2
+skinparam backgroundColor #FEFEFE
+title Siniflandirici portu ve iki gerceklemesi (Ister 1)
+
+package "uygulama (use-case katmani)" #E3F2FD {
+  [IslemleriSiniflandir] as UC
+  note right of UC
+    Kaynaginda "kural" ve "LLM"
+    kelimeleri HIC GECMEZ.
+  end note
+}
+
+interface "Siniflandirici" as PORT
+
+package "altyapi (gerceklemeler)" #FCE4EC {
+  [KuralTabanliSiniflandirici] as KURAL
+  [LlmSiniflandirici] as LLM
+  [MaskeleyenSiniflandirici] as MASKE
+  [SiniflandiriciZinciri] as ZINCIR
+  [VarsayilanSiniflandirici] as NULLOBJ
+}
+
+package "kurulum" #FFE4B5 {
+  [Konteyner] as KOK
+}
+
+UC -( PORT : gerekli arayuz
+
+PORT <|.. KURAL   : gerceklestirir
+PORT <|.. LLM     : gerceklestirir
+PORT <|.. MASKE   : gerceklestirir
+PORT <|.. ZINCIR  : gerceklestirir
+PORT <|.. NULLOBJ : gerceklestirir
+
+MASKE  --( PORT : sarar (Decorator)
+ZINCIR --( PORT : halkalar (CoR)
+
+KOK ..> ZINCIR : olusturur
+KOK ..> UC     : enjekte eder
+
+note bottom of ZINCIR
+  Dizilim bir CLI parametresidir:
+  --dizilim kural | llm | hibrit
+  Use-case degismez.
+end note
+
+note bottom of NULLOBJ
+  Null Object: daima DIGER doner.
+  Cagirani "karar cikmadi" kontrolunden kurtarir.
+end note
+
+@enduml

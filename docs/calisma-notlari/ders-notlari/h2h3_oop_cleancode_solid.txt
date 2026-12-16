@@ -1,0 +1,2005 @@
+[toplam 55 sayfa]
+
+===== SAYFA 1 =====
+YAZILIM MİMARİSİ VE TASARIMI
+BÖLÜM 2
+:İyi Yazılım Tasarımının İlkeleri
+Bölüm I
+—
+Nesne Yönelimli Programlamanın Temel Kavramları
+Kitap kısmı 2.1  ·  Bu ders saatinde ele alınacak konular:
+•
+Nesneler ve sınıflar · kapsülleme (encapsulation) · soyutlama (abstraction)
+•
+Kalıtım (inheritance) · çok biçimlilik (polymorphism)
+Kaynak: Kevin Köhler, “Software Architecture and Design”
+—
+Bölüm 2
+
+===== SAYFA 2 =====
+
+GIRIŞ
+Neden iyi tasarım?
+Yazılım geliştirme kendi başına bir amaç değil; belirli iş ihtiyaçlarına çözüm üretme aracıdır.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+2
+PjAmaç nedir?
+zHatasız, bakımı yapılabilir ve genişletilebilir
+ürünler
+—
+hem de makul zaman, kaynak ve
+maliyet yatırımıyla.
+Gerçekte ne oluyor?
+İş birimi hızlı çözüm ister, geliştirme kalite
+ister. Kısa vadede pratik görünen tavizler
+verilir.
+Tavizin bedeli
+Yüzeysel özellikler hızla yazılır; yönetime ve
+müşteriye
+yanlış bir hız izlenimi verir.
+Bedeli
+kalite, işlevsellik ve bakılabilirliktir.
+1960'lar: yazılım krizi
+Başarısız projeler kodun kalitesinin proje
+başarısındaki belirleyici rolünü açıkça
+gösterdi.
+Asıl maliyet nerede?
+Geliştirme aşamasında değil
+—
+genişletme ve
+bakım aşamasında. Kötü kod bir fren balatası
+gibi hızı düşürür.
+Tasarım sadece kod değil
+İyi tasarım
+gereksinimlerle başlar, konsept
+ve mimari kararlarla derinleşir, en son
+kaynak kodda hayat bulur.
+#$Sonuç:
+temiz kod ve iyi tasarım geliştirmeyi yavaşlatmaz
+—
+hızlandırır; açık yapı ve anlaşılır fonksiyonlar değişimi ucuzlatır.
+
+===== SAYFA 3 =====
+YAZILIM MİMARİSİ VE TASARIMI
+BÖLÜM 2.1  ·  KISA ÖZET
+:OOP'nin Beş Temel Kavramı
+Tek örnek, beş kavram: Hayvan → Köpek, Kedi
+Sınıf & nesne  ·  kapsülleme  ·  soyutlama  ·  kalıtım  ·  çok biçimlilik
+Her biri ne yapar, birbirinden farkı ne?
+Kaynak: Kevin Köhler, “Software Architecture and Design”
+—
+Bölüm 2.1
+
+===== SAYFA 4 =====
+
+2.1  ·  GENEL BAKIŞ
+OOP'nin beş temel kavramı
+Yazılım projeleri karmaşıklaştıkça, 1960'larda bakılabilirliği ve yeniden kullanılabilirliği artıracak yeni yaklaşımlar arand
+ı
+—
+sonuç OOP oldu.
+:Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+5
+Pj01
+zNesneler ve sınıflar (Objects & Classes)
+Mantıksal olarak ilişkili veri ve fonksiyonlar nesnelerde birleştirilir; sınıf bu nesnelerin şablonudur. Nesne = sınıfın örne
+ği
+(instance).
+š2.1.1
+02
+Kapsülleme (Encapsulation)
+Nesnenin verisi ve metotları dışarıdan yetkisiz erişime ve değişikliğe karşı korunur. İç durum yalnızca tanımlı bir arayüz üz
+eri
+nden görünür.
+2.1.2
+03
+Soyutlama (Abstraction)
+ Karmaşık uygulama ayrıntıları soyut katmanlarla gizlenir;
+çağıran taraf yalnızca ilgili davranışları görür. Araç:
+interface ve abstract class
+.
+!2.1.3
+"#$04
+%Kalıtım (Inheritance)
+Türetilmiş sınıf, üst sınıfın özelliklerini ve metotlarını devralır. Soyutlamanın özel bir biçimidir;
+kodun yeniden kullanımını sağlar
+.
+'2.1.4
+()005
+1Çok biçimlilik (Polymorphism)
+2Ortak
+bir arayüzü paylaşan farklı sınıfların nesneleri tek tip gibi ele alınır
+; hangi uygulamanın çalışacağı çalışma zamanında belirlenir.
+2.1.5
+45Dil desteği:
+Java, TypeScript, C#, Python ve C++ bu kavramları class gibi anahtar sözcüklerle doğrudan destekler. Ancak kapsülleme ve
+soyutlama fikri, OO olmayan dillerde ve mimari düzeyde de uygulanabilir.
+
+===== SAYFA 5 =====
+
+2.1.1  ·  NESNELER VE SINIFLAR
+Sınıf: benzer nesneler için şablon
+Gerçek dünyayla paralellik: bir Person sınıfı tanımlayalım
+—
+her kişinin adı ve yaşı vardır, ayrıca selamlama davranışı sergiler
+.
+:Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+6
+PjSınıf (class)
+Benzer nesneler için taslak/şablon. Hangi verilerin ve hangi
+davranışların bir arada duracağını tanımlar.
+Nesne (object) = örnek (instance)
+Sınıfın somut bir gerçeklenmesi. Bir uygulamada aynı sınıftan birçok
+nesne bulunur; her biri farklı yapılandırılmıştır.
+Öznitelik (attribute / field / property)
+Nesnenin taşıdığı veri. Örnekte name ve age.
+Metot (method)
+Sınıfa sıkı biçimde bağlı fonksiyon. Python'da bu bağ self referansıyla
+kurulur; örnekte greet.
+Kurucu (constructor)
+Örnek yaratma talimatlarını içeren özel fonksiyon. Python'da her
+zaman __init__ adını taşır.
+Terim uyarısı
+Kitapta “nesne” terimi her zaman bir sınıfın somut örneğini ifade eder
+—
+sınıfın kendisini değil.
+Örnek:
+Alice (30) ve Bob (25) aynı Person şablonundan üretilir; her biri kendi adına ve yaşına sahiptir, ama davranışları ortaktır.
+
+===== SAYFA 6 =====
+
+2.1  ·  GENEL BAKIŞ
+Beş kavram, tek örnek
+Sunum boyunca aynı hayvan örneğini kullanıyoruz; her kavram bu örneğin bir parçasını açıklar.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+2
+P`zHayvan
+Šabstract class
+-
+yas : int
++ sesCikar() abs
++ uyu()
+Evcil
+interface
++ selamla()
+Kedi
+ !+ sesCikar()
+"#Kopek
+$%+ sesCikar()
+&+ selamla()
+'()01extends
+23implements
+4501
+6Sınıf & nesne
+Kopek bir şablon; karabas ve pamuk onun nesneleri.
+02
+@Kapsülleme
+Ayas private; yalnızca setYas() ile değişir.
+03
+DSoyutlama
+EHayvan ve Evcil NE yapılacağını söyler, NASIL'ı gizler.
+04
+HKalıtım
+Kopek ve Kedi, uyu()'yu Hayvan'dan devralır.
+05
+RÇok biçimlilik
+Sh.sesCikar() → nesneye göre “Hav!” ya da “Miyav!”.
+Kısaca:
+sınıf yapıyı kurar, kapsülleme korur, soyutlama sadeleştirir, kalıtım paylaştırır, çok biçimlilik esneklik verir
+.
+
+===== SAYFA 7 =====
+
+01  ·  SINIF VE NESNE
+Sınıf şablondur, nesne örnektir
+Veri (öznitelik) ve davranış (metot) tek birimde toplanır; new ile nesne üretilir.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+3
+PjÖRNEK  ·  KOPEK SINIFI VE İKİ NESNE
+class
+Kopek {
+š
+String
+ad;
+// öznitelik
+Kopek(
+String
+ad) {
+// kurucu
+this
+.ad = ad;
+}
+void
+sesCikar() {
+// metot
+System.out.println(ad +
+": Hav!"
+);
+}
+}
+Kopek karabas =
+new
+Kopek(
+"Karabaş"
+);
+Kopek pamuk   =
+new
+Kopek(
+"Pamuk"
+);
+ 01
+!Sınıf = kalıp
+Hangi veri ve davranışların bir arada
+duracağını tanımlar.
+02
+%Nesne = somut örnek
+&karabas ve pamuk aynı kalıptan çıkar;
+davranış ortak, ad kendilerine ait.
+03
+)Kurucu
+0Nesnenin nasıl “doğacağını” belirler; sınıfla
+aynı adı taşır.
+Farkı:
+diğer dört kavram bu yapı taşının üzerine kurulur
+—
+sınıfın nasıl tasarlanacağıyla ilgilidir.
+
+===== SAYFA 8 =====
+
+02  ·  KAPSÜLLEME
+Kapsülleme veriyi korur
+*İç durum gizlenir (private); erişim yalnızca kontrollü public metotlarla
+olur.
+:Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+4
+PjÖRNEK  ·  YAŞ ALANINI KORUMAK
+class
+Hayvan {
+š
+private
+int
+yas;
+// dışarıya kapalı
+public
+void
+setYas(
+int
+y) {
+if
+(y >= 0) yas = y;
+// kural burada
+}
+public
+int
+getYas() {
+return
+yas; }
+}
+karabas.yas =
+-
+5;
+//
+✗
+derleme hatası
+karabas.setYas(
+-
+5);
+//
+✓
+reddedilir
+ 01
+!private alan
+"yas doğrudan okunamaz, yazılamaz; −5 gibi
+geçersiz değer sızamaz.
+02
+%public metot = kapı
+setYas() değişikliği kurala bağlar; veri
+bütünlüğü nesnenin işidir.
+03
+)Kazanç
+0yas'ın iç yapısı değişse de dışarıdaki kod
+etkilenmez.
+12Soyutlamadan farkı:
+kapsülleme VERİYİ korur; soyutlama KARMAŞIKLIĞI çağırandan gizler.
+
+===== SAYFA 9 =====
+
+03  ·  SOYUTLAMA
+Soyutlama: abstract class ve interface
+*Çağıran yalnızca NE yapılabildiğini görür
+,
+NASIL'ı gizlenir
+. Java'da iki araç vardır.
+Yazılım
+Mimarisi
+ve
+Tasarımı
+·
+Bölüm
+2: İyi
+Yazılım
+Tasarımının
+İlkeleri
+·  K. Köhler
+J5
+PjÖRNEK  ·  İKİ ARAÇ BİR ARADA
+abstract
+class
+Hayvan {
+// ortak kod + durum
+š
+protected
+int
+yas;
+abstract
+void
+sesCikar();
+// gövdesiz
+void
+uyu() { /* hazır */ }
+// gövdeli
+}
+interface
+Evcil {
+// yalnızca sözleşme
+void
+selamla();
+}
+class
+Kopek
+extends
+Hayvan
+implements
+Evcil {
+void
+sesCikar() { ... }
+public
+void
+selamla() { ... }
+ }
+!"01
+#abstract class = “bir türü”
+Alan (yas) ve gövdeli metot (uyu) tutabilir.
+Kopek bir Hayvandır.
+02
+'interface = “bir yeteneği”
+Yalnızca metot imzaları; durum tutmaz.
+Kopek Evcil olabilir, Kurt olamaz.
+)003
+1Kaç tane?
+2extends yalnızca BİR sınıf; implements ise
+BİRDEN ÇOK interface alabilir.
+Ne zaman hangisi?
+Ortak kod ve veri paylaşılacaksa abstract class; sadece “şunu yapabilir” sözleşmesi gerekiyorsa interface.
+Soyut sınıf, ev için hazır bir kaba inşaat gibidir: duvarlar hazır, sen içini döşersin.
+Interface
+7 ise bir şartname/sözleşme gibidir: “Evde mutfak ve banyo olmalı” der ama tek tuğla koymaz.
+
+===== SAYFA 10 =====
+
+04  ·  KALITIM
+Kalıtım ortak kodu paylaştırır
+Alt sınıf, üst sınıfın alan ve metotlarını devralır, üstüne kendi davranışını ekler.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+6
+PjÖRNEK  ·  KOPEK VE KEDİ, HAYVAN'DAN TÜRER
+class
+Kopek
+extends
+Hayvan {
+š
+void
+sesCikar() { yaz(
+"Hav!"
+); }
+void
+topGetir() { ... }
+// yalnızca köpekte
+}
+class
+Kedi
+extends
+Hayvan {
+void
+sesCikar() { yaz(
+"Miyav!"
+); }
+}
+new
+Kopek().uyu();
+// "Zzz"
+—
+Hayvan'dan miras
+new
+Kedi().uyu();
+// "Zzz"
+—
+tekrar yazılmadı
+01
+!Devralınan
+yas ve uyu() Hayvan'da bir kez yazılır; alt
+sınıflar hazır alır.
+02
+%Eklenen / ezilen
+&Her alt sınıf sesCikar()'ı kendine göre yazar
+(override).
+'(03
+)“is
+-
+a” ilişkisi
+Köpek bir Hayvandır. Bu doğru değilse kalıtım
+yanlış araçtır.
+Çok biçimlilikten farkı:
+kalıtım KODU PAYLAŞTIRIR; çok biçimlilik çalışma anında DAVRANIŞI SEÇER.
+
+===== SAYFA 11 =====
+
+05  ·  ÇOK BİÇİMLİLİK
+Aynı çağrı, farklı davranış
+Farklı nesneler ortak tip üzerinden kullanılır; hangi metodun çalışacağı çalışma anında seçilir.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+7
+PjÖRNEK  ·  TEK DÖNGÜ, İKİ FARKLI SES
+Hayvan[] hayvanlar = {
+new
+Kopek(),
+new
+Kedi() };
+š
+for
+(Hayvan h : hayvanlar) {
+h.sesCikar();
+}
+// Çıktı:
+// Hav!
+// Miyav!
+01
+Değişken tipi: Hayvan
+Döngü Kopek'i ya da Kedi'yi tanımaz; yalnızca
+Hayvan sözleşmesini bilir.
+02
+#Dinamik bağlama
+Çağrı,
+h'nin içindeki gerçek nesnenin
+metoduna çalışma anında bağlanır.
+03
+'Genişletilebilirlik
+Yeni
+hayvan
+nesnesi
+için
+döngüye dokunmak
+gerekmez.
+)0Bağlantı:
+çok biçimlilik = soyutlama (ortak sözleşme) + kalıtım (override) birlikte.
+
+===== SAYFA 12 =====
+
+KARŞILAŞTIRMA
+Farklar tek tabloda
+*Her kavram farklı bir soruya cevap verir; örnekteki karşılığı ayrımı netleştirir.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+8
+ZKavram
+jCevapladığı soru
+Örnekteki karşılığı
+Java aracı
+Sınıf & nesne
+Neyi modelliyorum?
+new Kopek("Karabaş")
+class, new
+Kapsülleme
+Veriyi kim değiştirebilir?
+private yas + setYas()
+private / public
+Soyutlama
+Çağıran
+neyi
+bilmeli?
+Hayvan, Evcil
+ abstract, interface
+!Kalıtım
+Ortak kodu nasıl paylaşırım?
+Kopek → uyu() miras
+extends
+%Çok biçimlilik
+&Farklı türleri tek kodla?
+h.sesCikar()
+(override + üst tip
+)0Sık karıştırılanlar:
+Kapsülleme veriyi korur
+↔
+soyutlama karmaşıklığı gizler.
+1Kalıtım
+kodu paylaştırır
+↔
+çok biçimlilik davranışı seçer.
+
+===== SAYFA 13 =====
+ÖZET
+*Akılda kalacak beş
+cümle
+:Sorular & Tartışma
+—
+kendi kodunuzda bu beş
+kavramdan hangisini en az kullanıyorsunuz?
+Sırada: Bölüm 2.2
+—
+Clean Code
+Pj01
+zSınıf & nesne
+Sınıf kalıptır; nesne o kalıbın somut örneğidir.
+02
+Kapsülleme
+Veriyi private tut, metotlarla kontrol et.
+03
+Soyutlama
+NE'yi göster, NASIL'ı gizle
+—
+abstract class / interface.
+04
+Kalıtım
+Ortak kodu bir kez yaz, alt sınıflar devralsın.
+05
+#Çok biçimlilik
+$Üst tip üzerinden çağır; davranış çalışma anında seçilsin.
+
+===== SAYFA 14 =====
+YAZILIM MİMARİSİ VE TASARIMI
+BÖLÜM 2
+:İyi Yazılım Tasarımının İlkeleri
+Bölüm II
+—
+Clean Code İlkeleri
+Kitap kısmı 2.2  ·  Bu ders saatinde ele alınacak konular:
+•
+Koddaki tanımlayıcı isimleri ve adlandırma kuralları (2.2.1)
+•
+Fonksiyon ve metot tasarımı: uzunluk, soyutlama düzeyi, yan etki, parametreler (2.2.2)
+•
+Don't Repeat Yourself (2.2.3) · bileşenler arası net sınırlar (2.2.4)
+•
+Kırık Camlar teorisi ve İzci Kuralı (2.2.5)
+Kaynak: Kevin Köhler, “Software Architecture and Design”
+—
+Bölüm 2
+
+===== SAYFA 15 =====
+
+BÖLÜM 2.2 · YOL HARITASI
+Clean Code: bu sunumun planı
+2.2, Bölüm 2'nin en geniş kısmı: 43 kod listesi, 2 tablo ve 2 şekil. Beş alt başlıkta ilerleyeceğiz.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+1
+Pj01
+zTanımlayıcı isimleri ve kurallar
+İyi bir ismin dört ölçütü: anlaşılır · kısa ve öz · tutarlı · ayırt edilebilir. Kod tabanının %70'i tanımlayıcılardan oluşur.
+2.2.1
+02
+Fonksiyon ve metotların tanımlanması
+Anlamlı ad, kısalık, tek görev/tek soyutlama düzeyi, yan etkisizlik, uygun parametreler, kullanıcı dostu arayüz.
+2.2.2
+03
+Don't Repeat Yourself (DRY)
+ Kod tekrarından kaçınma; hangi tekniklerle ve ne zaman aşırıya kaçmadan.
+2.2.3
+"#$04
+%Bileşenler arası net sınırlar
+Dış kütüphanelerin arayüzlerini kendi sınıflarınızla kapsülleme
+—
+“abstraction boundary / crack stopper”.
+2.2.4
+()005
+1Kırık Camlar teorisi ve İzci Kuralı
+Küçük kusurların birikme dinamiği ve buna karşı sürekli iyileştirme kültürü.
+2.2.5
+45Kaynak kişiler:
+Robert C. Martin (Uncle Bob) · Kent Beck · Fred Brooks · James Coplien
+—
+ilkeler 1970'lerden bu yana evrilerek geldi.
+
+===== SAYFA 16 =====
+
+2.2
+Clean Code
+*İlkeleri
+Anlaşılır, ifadeli ve okunabilir kaynak kodu
+BU BÖLÜMDE
+Z•
+Neden Clean Code?
+z•
+İsimlendirme (2.2.1)
+•
+Fonksiyonlar (2.2.2)
+•
+DRY (2.2.3)
+•
+Sınırlar (2.2.4)
+•
+Kırık camlar (2.2.5)
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+2
+
+===== SAYFA 17 =====
+
+2.2  ·  GIRIŞ
+Clean Code kimlerden geldi?
+*1970'lerde çeşitli programcı ve yazılım mimarları, kodu daha açık yazmak ve yapılandırmak için kılavuzlar derledi.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+3
+PjRobert C. Martin (Uncle Bob)
+zClean Code hareketinin en önemli temsilcilerinden.
+2009'da yayımlanan Clean Code kitabıyla terimin
+modern gelişimini şekillendirdi ve merkezi ilkelerin
+çoğunu bu kitapta sundu.
+Kent Beck
+Extreme Programming'in (XP) kurucularından. 1990'ların sonunda
+yazılımın her zaman iyileştirilmesi gerektiğini savunuyordu
+;
+hedeflerinden biri kolay değiştirilebilir ve bakımı yapılabilir kaynak
+koduydu.
+Fred Brooks
+1975'te The Mythical Man
+-
+Month kitabını yayımladı.
+Yazılım
+geliştirmede iyi dokümantasyonun ve modülerliğin önemini
+vurguladı.
+James Coplien
+1991'de Advanced C++: Programming Styles and Idioms kitabında
+C++'ın
+makul kullanımını bir yöntem kataloğu olarak yayımladı
+; tarif
+ettiği stiller sonradan birçok dile uyarlandı.
+Nasıl okumalı?
+Clean Code ilkeleri katı kurallar değil, daha iyi programlama pratiği için kılavuzlardır.
+Çok sayıda başarılı yazılım
+projesinin deneyimine dayanırlar; kodu okunabilir kılmayı, hata gidermeyi kolaylaştırmayı ve bakım maliyetini düşürmeyi
+amaçlarlar.
+
+===== SAYFA 18 =====
+
+2.2  ·  GIRIŞ
+Neden buna zaman ayıralım?
+Yazılımın yaşam döngüsünde kod, yazıldığından çok daha sık
+okunur
+.
+:Planla → Analiz et → Tasarla → Kodla → Test et → Yayınla → Bakımını yap.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+4
+`z%60
+–
+80
+ŠÇalışmalara göre
+yazılım bakımının, bir
+yazılımın yaşam döngüsü maliyetleri
+içindeki payı.
+10
+–
+20 dakikalık yatırım
+Sonradan başka geliştiricilerce daha iyi
+anlaşılacak bir kod parçası için harcanan
+fazladan süre kendini hızla amorti eder.
+Somut karşılığı
+Üretimdeki bir hata daha hızlı yerelleştirilip
+giderilir; tutarsız üretim verisi üzerinde
+zahmetli düzeltmeler ya da bir üretim hattının
+durması önlenebilir.
+„
+Kod kalitesinin tek geçerli ölçüsü: WTF/dakika.
+—
+Thom Holwerda, 2008
+—
+mizahi bir çizgi bantta
+ Zor olan ne?
+!Kötü ve anlaşılmaz kodu teşhis etmek ve
+ondan
+şikayet
+etmek
+genellikle kolaydır. Asıl zor olan,
+ifadeli ve okunaklı kodu kendiniz
+üretmektir.
+"“Sonuçta kodunuzu gerçekten iyileştiren üç şey vardır: pratik, pratik, pratik.”
+
+===== SAYFA 19 =====
+
+2.2.1
+Tanımlayıcı
+İsimleri ve
+Kurallar
+JIdentifier Names and Conventions in the Code
+ZBU BÖLÜMDE
+j•
+Anlaşılır isimler
+•
+Kısa ve öz isimler
+•
+Tutarlı isimler
+•
+Ayırt edilebilir isimler
+•
+Style guide ve linter
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+5
+
+===== SAYFA 20 =====
+
+2.2.1  ·  GIRIŞ
+Neden isimler bu kadar önemli?
+*Kaynak koda yakından bakınca fark edersiniz:
+fonksiyon, sınıf ve metot isimleri kod tabanının büyük çoğunluğunu oluşturur
+.
+:Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+6
+Pj„
+Bilgisayar biliminde yalnızca iki zor şey vardır:
+önbellek geçersizleştirme ve
+isim koyma.
+Š—
+Phil Karlton (Xerox PARC, Netscape)
+„
+En iyi isimler,
+adlandırılan şey hakkında en önemli
+olana dikkat çeken
+; daha az önemli ayrıntıları
+dışarıda bırakan isimlerdir.
+—
+John Ousterhout (Tcl dilinin yaratıcısı)
+Seçtiğiniz her ismi yönlendirmesi gereken dört temel ilke:
+Anlaşılır
+Tanımladığı kavramı veya
+amacı okura mümkün
+olduğunca aktarsın.
+Kısa ve öz
+Az harfle çok bilgi taşısın; ne
+çok soyut ne çok özgül olsun.
+ !Tutarlı
+Her kavram tek bir ad alsın;
+benzer kavramlar benzer
+adlandırılsın.
+Ayırt edilebilir
+Birbiriyle karıştırılma riski
+taşımasın; anlamı her zaman
+net olsun.
+&'%70
+-
+>
+kod içindeki tanımlayıcıların oranı
+(Deissenboeck & Pizka, 2006, “Concise and Consistent Naming”).
+Sektör
+esprisi ise şöyle: “Naming Things: The Hardest Problem in Software Engineering.”
+
+===== SAYFA 21 =====
+
+2.2.1  ·  ANLAŞILIR İSIMLER
+Kavramı taşıyan isim
+Ek bilgi veya bağlam olmadan Car sınıfının bir örneği için c değişken adı zor anlaşılırdır; foo daha da kötüdür.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+7
+PjKÖTÜ  ·  LISTING 2.14
+p€šListing 2.14  Anlaşılmaz bir değişken adı (Java)
+İYİ  ·  LISTING 2.15
+Listing 2.15  Anlaşılır tanımlayıcı adları (Java)
+Neden önemli?
+İyi isimler akılda kalır ve neyin temsil edildiğini açıklar
+. Okur kavramı zaten biliyorsa isim de tanıdık gelmeli;
+bilmiyorsa isim doğru teknik terimi aktarmalı. Sonraki kod pasajlarında foo değişkeninde daha önce neyin saklandığını çıkarma
+k
+neredeyse imknsızdır.
+
+===== SAYFA 22 =====
+
+2.2.1  ·  ANLAŞILIR İSIMLER
+İsimler
+sözlükte
+/
+lügatta
+olsun
+*Kullanılan her tanımlayıcı adı mümkünse bir sözlükte geçmelidir: Merriam
+-
+Webster gibi genel bir sözlük ya da alana
+özgü bir terimler sözlüğü.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+8
+PjNeden sözlük?
+zYaygın terimler, uzman birim ile geliştirme birimi arasındaki
+iletişimde kullanılmayan uydurma terimlere göre çok daha
+kolay anlaşılır ve akılda kalır.
+Alan bağımsız kavramlar
+Soyut veri tipleri, algoritmalar, genel/teknik kavramlar ve
+tasarım kalıpları için genel kabul görmüş adları kullanın
+—
+kendi adınızı uydurmayın.
+Standart tanımlar
+Zaman veya fiziksel birimler gibi standartlaşmış terimler,
+ağ/veritabanı gibi alanlardan gelen teknik terimler varsa
+onları kullanın.
+Örnek: SQL
+Veritabanları satır yönelimlidir; entry yerine row kullanın.
+SQL'de delete komutu vardır
+—
+removeEntry değil
+deleteRow yazın.
+En önemli kurallardan biri:
+var olan, yaygın terimleri kullanın. Yeni sözcük icat etmeyin!
+
+===== SAYFA 23 =====
+
+2.2.1  ·  ANLAŞILIR İSIMLER
+Sözlük ve yerleşik kavramlar
+İki örnek: soldaki kötü/iyi karşılaştırmaları doğrudan kitaptan.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+9
+PjLISTING 2.16  ·  SÖZLÜKTEN İSİMLER
+Listing 2.16  Sözlükteki isimleri kullanın!
+LISTING 2.17  ·  YERLEŞİK KAVRAMLAR
+Listing 2.17  İsimleri yerleşik terim ve kavramlardan türetin!
+01
+o, org, people_group, guys
+Kısaltma, tekil harf ve argo
+. Okur kavramı çıkaramaz.
+02
+!organization, computer
+"Sözlükte geçen, herkesin aynı şeyi anladığı terimler.
+03
+%database.removeEntry(…)
+Veritabanı dünyasının sözlüğüne ait olmayan bir
+uydurma.
+'(04
+)database.deleteRow(…)
+SQL'in kendi terimleri: delete + row. Çoğu geliştirici
+için sezgisel.
+
+===== SAYFA 24 =====
+
+2.2.1  ·  ANLAŞILIR İSIMLER
+Doğru yazım ve doğru dilbilgisi
+Yanlış çoğul biçim sonraki kod pasajlarında kafa karışıklığı yaratır: okur tek bir organizasyon kullanıldığını varsaymayabili
+r.
+:Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+10
+PjLISTING 2.18  ·  YANLIŞ ÇOĞULLAMA
+Listing 2.18  Değişken adlarında hatalı çoğullama (Go)
+LISTING 2.19  ·  DİLBİLGİSİ İŞLEVLERİ
+Listing 2.19  Dilbilgisi işlevlerinin kullanımı (Go)
+01
+GetAll()[0]
+Tek bir öğe dönüyorsa değişken adı tekil olmalı:
+organization
+.
+ 02
+!transport.Cancellation(request)
+"İsimleştirme, metot için yanlış dilbilgisi işlevi.
+CancelRequest daha iyi: bu taşıma nesnesi için bir
+isteği iptal ettiği açıktır.
+03
+%request.Cancel() → IsCancelled()
+İkincisi, Request nesnesinin gerçekten iptal edilip
+edilmediğini sorgular. Eylem ile sorgu birbirinden
+ayrılır.
+
+===== SAYFA 25 =====
+
+2.2.1  ·  ANLAŞILIR İSIMLER
+Tanımlayıcı türü
+↔
+dilbilgisi işlevi
+Daha net bir dilbilgisi için sektörde yerleşmiş eşleme.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+11
+P`zTable 2.1  Tanımlayıcı türlerinin dilbilgisi işlevlerine atanması
+01
+Sınıflar → isim
+İsim veya isimleştirme: Organization, PaymentMethod.
+02
+Değişkenler → isim
+İsim ya da fiil+isim birleşimi
+: name, age, isValid, succeeded.
+03
+Metotlar → fiil
+Fiil ya da fiil+isim
+: validate, findAll, canHandle, isValid,
+ParseTime.
+ !04
+"Arayüzler → isim/sıfat
+İsim, isimleştirme veya sıfat
+: Handler, DataInput, Calculator,
+Formatter, Runnable.
+
+===== SAYFA 26 =====
+
+2.2.1  ·  ANLAŞILIR İSIMLER
+Birim, ismin parçası olmalı
+Apache HTTPClient 4.3 örneği: 5000 sayısından milisaniye olduğunu tahmin edebilirsiniz
+—
+ama okur için
+ilk bakışta net değildir
+.
+:Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+12
+PjKÖTÜ  ·  LISTING 2.20
+p€šListing 2.20  Apache HTTPClient 4.3 örneği (Java)
+İYİ  ·  LISTING 2.21
+Listing 2.21  HTTPClient'in genişletilmesi (Java)
+Değişiklik:
+değişken timeoutInMilliseconds olarak yeniden adlandırıldı, metotlara InMilliseconds eki geldi.
+Uzun tanımlayıcıların maliyeti
+okunabilirlik için kabul edilmelidir.
+
+===== SAYFA 27 =====
+
+2.2.1  ·  KISA VE ÖZ İSIMLER
+Kısaltmalar ve tek harfler
+Kısaltmalar ve tek karakterli adlar kodu zorlaştırabilir; ama gerçekten yaygın ve bilinen terimlerse kullanılabilirler.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+14
+P`zListing 2.22  Kısaltma örnekleri
+01
+ap = ?
+AccessPoint mi, AccountPeriod mı? Okur kısaltmayı bilmiyorsa kod
+bloğunun niyetini çıkaramaz.
+02
+url, dns, id
+Bilinen kısaltmalar
+—
+sorun değil
+. Yine de kısaltmalardan mümkün
+olduğunca kaçının.
+03
+i ve j
+Döngü değişkeni olarak yaygın ve kabul görmüş bir pratik.
+04
+"Ne zaman açık ad?
+Değişkenin kullanım bağlamı tek bakışta görülebilen bir bloktan büyükse.
+Okur isimleri kendi zihinsel modeline çevirmek zorunda kalıyorsa isim
+yeterince sezgisel değildir.
+
+===== SAYFA 28 =====
+
+2.2.1  ·  KISA VE ÖZ İSIMLER
+Doğru soyutlama düzeyini bulmak
+Çalışmalar uzun isimlerin kavranmasının, akılda tutulmasının ve işlenmesinin daha zor olduğunu gösteriyor.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+15
+Pj„
+Ne kadar çok söylerseniz, insanlar o kadar az
+hatırlar.
+—
+François Fénelon
+Kendinizi hangi cümleyle tanıtırdınız?
+•
+“Merhaba, ben bir insanım.”
+—
+çok soyut, bilgi yok
+•
+“Merhaba, bisiklet sürerim.”
+—
+sporcular arasında doğru
+düzey
+•
+“Merhaba, dağ bisikletçisiyim ve Lux Trail CF7 kullanıyorum.”
+—
+çok özgül
+Hangi düzey doğru? Hedef kitleye bağlı
+—
+programlamada da aynı.
+LISTING 2.23  ·  TaxCalculator İÇİN AD SEÇENEKLERİ
+Listing 2.23  Bir gerçeklemede ad seçimi (Go)
+#$01
+%Process
+&Çok soyut. Yapılan eylem hakkında okura hiçbir bilgi vermiyor.
+02
+)MultiplyValues
+0Diğer uç.
+Metodun
+iç yapısını
+—
+fiyatı vergi oranıyla çarptığını
+—
+birebir açık ediyor.
+03
+3CalculateTax
+4Metodun niyetini ve bağlamını, gerçekleme ayrıntısını yayımlamadan en
+iyi anlatan ad.
+5Kontrol sorusu: bu ad gerçekleme ayrıntısını fazla açık ediyor mu, yoksa
+fazla mı soyut?
+
+===== SAYFA 29 =====
+
+2.2.1  ·  TUTARLI İSIMLER
+Aynı kavram, aynı ad
+İsimlerin yapısının yanı sıra tekdüze kullanımı ve tekdüze biçimi de önemlidir.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+16
+Pj01
+zHer kavrama tam olarak bir ad verilir
+ŠAynı kavramlar uygulamanın farklı yerlerinde kullanılıyorsa aynı şekilde
+etiketlenmelidir.
+02
+Benzer kavramlar benzer adlandırılır
+Kod pasajlarının ve prosedürlerin tanınması artar; benzerlik aramak kolaylaşır.
+03
+Benzer isimler benzer yapıya sahiptir
+Yapı tekdüzeliği, kodu genel olarak daha anlaşılır kılar.
+LISTING 2.25  ·  TASARIM KALIPLARININ ADLARI
+ !"Listing 2.25  Tasarım kalıplarının adlarını kullanmak
+Tasarım kalıpları, dilden bağımsız olarak kavramları ve
+çözümleri betimleyen standart bir dil sunar. Oradaki
+tekdüze adları kullanmak, kalıpların daha hızlı
+tanınmasını ve uygulamanın daha iyi anlaşılmasını sağlar.
+Dikkat:
+her dil ve framework'ün kendi adlandırma gelenekleri vardır. Bunlardan sapmak geliştiriciler arasında karışıklığa yol açar.
+
+===== SAYFA 30 =====
+
+2.2.2
+Fonksiyon ve
+*Metotların
+Tanımlanması
+Defining Functions and Methods
+ZBU BÖLÜMDE
+j•
+Anlamlı adlar
+•
+Kısa ve öz olmak
+•
+Tek görev, tek soyutlama düzeyi
+•
+Yan etkisizlik
+•
+Uygun parametreler
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+17
+
+===== SAYFA 31 =====
+
+2.2.2  ·  GIRIŞ
+Bir metodun sağlaması gereken yedi ön koşul
+Bu yapının en küçük birimi, tek tek görevleri özellikle yürüten ve kodu daha küçük, yeniden kullanılabilir bloklara bölen fon
+ksi
+yon ve metotlardır.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+18
+Pj01
+zAdlar anlamlı olmalı
+Metodun içeriği, metodun kendisini incelemeye gerek kalmadan adı okunduğunda anlaşılmalıdır.
+02
+Adlar kısa, öz ve net olmalı
+Önceki kısımdaki tüm isimlendirme kuralları metotlar için de geçerlidir.
+03
+Tam olarak bir görevi yerine getirmeli
+Adında And geçen metotlar bir code smell'dir.
+04
+Tam olarak bir soyutlama düzeyinde olmalı
+Düzeyleri karıştırmak okuru merkezî kavram ile ayrıntıyı ayırt edemez hle getirir.
+05
+#Yan etkisi olmamalı
+Gizli, belgelenmemiş yan etkiler hataları yakalamayı zorlaştırır ve istenmeyen bağımlılıklar yaratır.
+06
+'Uygun parametrelere sahip olmalı
+Her ek parametre karmaşıklığı, okuma zorluğunu ve test maliyetini artırır.
+07
+1Kullanıcı dostu ve “aptal korumalı” olmalı
+Arayüz, yanlış kullanımı en baştan zorlaştırmalıdır.
+Neden bu kadar önemli?
+niyetin ve görevin doğrudan iletilmesi, yanlış anlamaları önlemek ve tüm taraflar için izlenebilirliği
+sağlamak açısından belirleyicidir.
+
+===== SAYFA 32 =====
+
+2.2.2  ·  KISA VE ÖZ
+Extract Method: yorumu ada dönüştür
+Metot adı, bir şeyin metotta NASIL yapıldığını değil,
+NE yapıldığını anlatmalıdır
+.
+:Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+19
+PjÖNCE  ·  LISTING 2.32
+p€šListing 2.32  Bloğun üstünde yorum bulunan uzun metot (Java)
+SONRA  ·  LISTING 2.33
+Listing 2.33  Metodun çıkarılmış bloğu (Java)
+
+===== SAYFA 33 =====
+
+2.2.2  ·  TEK GÖREV, TEK DÜZEY
+Soyutlama düzeylerini karıştırmak
+Soyutlama düzeyleri bir fotoğraf makinesinin zoom kademelerine benzer: ya ayrıntıya odaklanırsınız ya da genel görünümü korur
+sun
+uz.
+:Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+20
+P`zListing 2.36  Farklı soyutlama düzeyleri (Java)
+01
+Düzey 1: XML ayrıştırma
+indexOf/substring ile string üzerinde çok ayrıntılı
+bir işlem.
+02
+Düzey 2: iş mantığı
+Vergi hesabı
+—
+tamamen farklı bir soyutlama
+düzeyi.
+03
+Düzey 3: kalıcılık
+Elle SQL string'i kurup Database.execute ile
+çalıştırma.
+04
+"Ad zaten söylüyor
+#parseDocumentAndCalculatePriceAndStoreInDB
+—
+içinde And geçen metot adları birden fazla
+görev gerçeklendiğinin işaretidir.
+
+===== SAYFA 34 =====
+
+2.2.2  ·  TEK GÖREV, TEK DÜZEY
+Command Query Separation
+*Bir metot
+ya nesnenin durumunu değiştirmeli
+ya da nesne hakkında veri/bilgi vermeli
+—
+ikisini birden asla yapmamalı.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+21
+PjSORUN  ·  LISTING 2.39
+p€šListing 2.39  Tek metotta iki görev (Java)
+SONUÇ  ·  LISTING 2.40
+Listing 2.40  Set metodunun doğru ve yanlış çağrılması
+ÇÖZÜM  ·  LISTING 2.41
+Listing 2.41  İki metoda ayırma (Java)
+Sorun
+"Arayüzü kullanan biri, metot imzasından değerin
+kabul edilmediğini anlamak için dönüş değerini
+değerlendirmesi gerektiğini fark edemez.
+İki farklı çağrı
+İki varyanttan yalnızca
+biri aktarılan değerin
+geçerli olup olmadığını kontrol ediyor
+—
+diğeri
+sessizce başarısız oluyor.
+Çözüm ve adı
+Bir metot değerin geçerliliğini kontrol etsin,
+ikincisi yalnızca değeri atasın.
+Bu ilkeye command
+query separation principle denir.
+
+===== SAYFA 35 =====
+
+2.2.2  ·  TEK GÖREV, TEK DÜZEY
+Daha iyi yapılandırılmış metotlar için beş nokta
+Bu alt başlığın özeti
+—
+her metot yazarken hızlıca geçebileceğiniz kontrol listesi.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+22
+Pj01
+zMetodun ana görevini / sorumluluğunu bulun
+Metot tam olarak neyi yapıyor? Tek cümleyle söyleyemiyorsanız muhtemelen birden fazla görevi vardır.
+02
+Bir metot içinde görevleri karıştırmayın
+Ayrıştırma, hesaplama ve kalıcılık aynı gövdede yer almamalıdır.
+03
+Bir metot yalnızca bir soyutlama düzeyinde olmalı
+Ayrıntıları başka metotlara taşıyın; stepdown rule'a göre dosya içinde sıralayın.
+04
+"Adında And geçen metotlar bir code smell'dir
+Bu nedenle bunlardan kaçınılmalıdır.
+05
+'Metotlar ya bir eylem yürütmeli ya da bir sorguya yanıt vermeli
+Command query separation
+—
+ikisini birden yapan metot çağıranı yanıltır.
+Uncle Bob'un ölçütü:
+her metodun tek bir görevi
+—
+daha doğrusu değişmesi için tek bir nedeni
+—
+olmalıdır. Bu, 2.3'te
+Single
+Responsibility Principle olarak geri gelecek.
+
+===== SAYFA 36 =====
+
+2.2.3
+Don't Repeat
+*Yourself
+:Kod tekrarından kaçınmanın araçları ve sınırları
+BU BÖLÜMDE
+Z•
+DRY ne diyor?
+z•
+Altı teknik
+•
+Aşırıya kaçmanın bedeli
+•
+“A little copying…”
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+26
+
+===== SAYFA 37 =====
+
+2.2.3  ·  DRY
+Tekrarı azaltmanın altı yolu
+Aynı kod birden çok kez kullanılıyorsa, o kod tek bir yerde merkezî olarak bakılmalı ve yeniden kullanılabilir kılınmalıdır.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+27
+Pj„
+Yinelenme, yazılımdaki tüm kötülüklerin kökü
+olabilir.
+Š—
+Robert C. Martin
+šTekrarsız kod neden daha iyi?
+•
+Daha derli toplu, daha okunabilir ve bakımı daha kolay.
+•
+Değişiklik, genişletme veya hata düzeltmesi tek bir yerde yapılır.
+•
+Bloklar metotlarda toplandığı için daha kolay kavranır.
+•
+Aynı görev her projede/modülde yeniden gerçeklenmez
+—
+geliştirme hızlanır.
+Fonksiyonlar / metotlar
+ Mantığın fonksiyon veya metotlara
+çıkarılması, yeniden kullanımın
+temel çerçevesidir.
+!"Nesneler ve soyutlama
+#Sınıflarla veri ve işlevsellik
+özetlenir. Soyutlamalar birden çok
+sınıfın işlevselliğini birleştirir.
+Modüller / kütüphaneler
+&İşlevselliğin modüllere çıkarılması,
+başka uygulamaların var olan
+gerçeklemeleri kullanmasını sağlar.
+Yapılandırmalar
+Yapılandırma koddan çıkarılırsa kod
+farklı senaryolara daha esnek
+uyarlanabilir.
+01Genişletme
+Türetme veya eklenti (plugin)
+yoluyla genişletilebilen sınıflar
+daha iyi yeniden kullanım sağlar.
+Şablonlar
+HTML sayfaları veya veri raporları
+üretirken genel yapılar tanımlanıp
+yer tutucularla farklı doldurulabilir.
+Uyarı:
+DRY'ı aşırıya kaçırmayın. Birkaç satırı yeniden kullanmak uğruna kodu gereksiz karmaşıklaştırmayın.
+
+===== SAYFA 38 =====
+
+2.2.5
+Kırık Camlar
+Teorisi ve
+:İzci Kuralı
+The Broken Windows Theory and the Boy Scout Rule
+ZBU BÖLÜMDE
+j•
+Kriminolojiden yazılıma
+•
+Küçük kusurların birikmesi
+•
+İzci Kuralı
+•
+Beş somut uygulama
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+32
+
+===== SAYFA 39 =====
+
+2.2.5  ·  KIRIK CAMLAR
+Küçük kusur neden büyür?
+*1982'de James Q. Wilson ve George L. Kelling'in kriminolojiden gelen kuramı.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+33
+PjKuram ne diyor?
+zBir çevredeki görünür hasar
+—
+örneğin kırık bir cam
+—
+ihmalin ve
+suçun işaretidir ve bu işaretler yeni suçlara yol açar. Deneyler ve
+araştırmalar, insanların bakımsız veya hasarlı nesnelere, bakımlı
+olanlara kıyasla daha az özen gösterdiğini; hasarlı şeylerin çok daha
+hızlı tahrip olmaya devam ettiğini göstermiştir.
+Yazılımda karşılığı
+•
+Kötü bir tasarım, küçük bir hata veya özensiz bir dokümantasyon ilk
+bakışta önemsiz görünür.
+•
+Zamanla bu küçük hatalar daha ciddi sorunlara yol açar: daha büyük
+hatalar, bozulan bir yazılım mimarisi.
+•
+Çünkü “bir eksik daha, bir kötü mimari karar daha artık çok da önemli
+değil” hissi doğar.
+•
+Küçük hataları görmezden gelmek, ekipte kalitenin ve bakımın önemli
+olmadığı izlenimini yaratır.
+•
+Sonuç: daha çok hata, daha kötü yapılandırılmış bileşenler ve
+dağınıklaşan bir proje.
+Bedeli:
+bu şekilde ortaya çıkan hataları sürekli düzeltmek geliştirmeyi ciddi biçimde yavaşlatır ve odağı yeni işlevlerden uzaklaştır
+ır.
+Broken windows theory, kalite güvencesinin yazılım geliştirme sürecinin tamamı boyunca önemini gösterir.
+
+===== SAYFA 40 =====
+
+2.2.5  ·  İZCI KURALI
+Dünyayı bulduğunuzdan daha iyi bırakın
+Robert Baden Powell'ın kurduğu dünya çapındaki İzcilik hareketinin ilkelerinden biri
+—
+programlamada da uygulanabilir.
+:Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+34
+Pj01
+zEksiklikleri doğrudan ele alın veya hemen düzeltin
+Yazım hataları, eksik dokümantasyon, eksik testler
+—
+hepsi karşılaştığınız anda düzeltilir.
+02
+Sürekli iyileştirme kültürü besleyin
+Sürekli gelişme için bir kültür
+—
+tek seferlik temizlik kampanyaları değil.
+03
+Yüksek otomatik test kapsamıyla erken hata tespiti sağlayın
+Hatalar ne kadar erken görülürse düzeltme maliyeti o kadar düşer.
+04
+"Düzenli kod incelemeleri (code review) yapın
+İnceleme, kırık camların birikmesini engelleyen en doğrudan mekanizmadır.
+05
+'Mimariye ilişkin kararları şeffaf tutun
+Kararın gerekçesi görünür olmazsa, sonraki geliştirici onu bir kusur sanıp üzerine yenisini ekler.
+Sonuç:
+küçük sorunları hızla düzeltmek, zamanla çoğalıp büyük sorunlara dönüşmelerine izin vermekten iyidir. Bu öngörü de iyi yazılı
+m
+tasarımının anahtarlarından biridir.
+
+===== SAYFA 41 =====
+
+ÖZET
+Temel Çıkarımlar
+2.2'de gördüğümüz her şey tek bir hedefe hizmet ediyor: kodu, yazıldığından çok daha sık okunacağı gerçeğine göre tasarlamak.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+35
+Pj01
+zİsimler kod tabanının %70'i
+—
+dört ölçüte göre seçin
+ŠAnlaşılır (sözlükte olsun, birimi taşısın), kısa ve öz (doğru soyutlama düzeyi), tutarlı (bir kavram bir ad), ayırt edilebili
+r.
+02
+Metot kısa olsun, tek görevi ve tek soyutlama düzeyi olsun
+Yorumun olduğu yerde çıkarılacak bir metot vardır (Extract Method). Adında And geçen metot bir code smell'dir.
+03
+Eylem ile sorguyu ayırın, yan etkiden kaçının
+Command Query Separation. Gizli yan etkiler çağıranı örtük çağrı sırasına mahkûm eder.
+04
+"Parametre sayısını düşürün
+Tek boolean parametresini iki metoda bölün; üç refactoring: Replace Parameter with Method, Introduce Parameter Object, Preser
+ve
+Whole Object.
+$%&05
+'DRY'ı dozunda uygulayın, sınırları kapsülleyin
+Her çıkarma bir bağımlılık yaratır (Rob Pike: “Az kopyalama, az bağımlılıktan iyidir”). Dış kütüphaneleri kendi sınıflarınızl
+a s
+arın.
+Köprü:
+burada “tek görev” ve “değişmek için tek neden” olarak geçen fikir, 2.3'te Single Responsibility Principle adıyla sistem
+düzeyine taşınacak.
+
+===== SAYFA 42 =====
+YAZILIM MİMARİSİ VE TASARIMI
+BÖLÜM 2.3
+:SOLID İlkeleri
+Beş tasarım ilkesi
+—
+her biri kötü / iyi kod örneği ve günlük hayattan bir benzetmeyle
+SRP  ·  OCP  ·  LSP  ·  ISP  ·  DIP
+zNedir?
+Nesne yönelimli yazılımda sınıfların nasıl tasarlanacağını anlatan beş temel ilke.
+Ne için?
+Yazılım büyüdükçe kodun karmaşıklaşıp kırılganlaşmasını, her değişikliğin başka yerleri bozmasını önlemek için.
+Amacı:
+Okunması, test edilmesi ve değiştirilmesi kolay; yeni özellik eklendiğinde eski kodu bozmayan esnek yazılım.
+Kaynak: Kevin Köhler, “Software Architecture and Design”
+—
+Bölüm 2.3  ·  Robert C. Martin
+
+===== SAYFA 43 =====
+
+2.3  ·  GENEL BAKIŞ
+SOLID: beş harf, beş ilke
+Robert C. Martin'in derlediği ilkeler; kısaltmayı Michael Feathers koydu. Hepsi sınıfların nasıl tasarlanacağıyla ilgili.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+1
+PjS
+zSingle Responsibility
+ŠTek Sorumluluk
+šBir sınıfın değişmek
+için tek bir nedeni
+olmalı.
+O
+Open / Closed
+Açık / Kapalı
+Yeni özellik eklemeye
+açık, mevcut kodu
+değiştirmeye kapalı.
+L
+Liskov Substitution
+Yerine
+Geçebilme
+Alt sınıf, üst sınıfın
+yerine sorunsuz
+kullanılabilmeli.
+I
+"Interface Segregation
+#Arayüz Ayrımı
+Kimse kullanmadığı
+metoda bağımlı
+olmamalı.
+D
+'Dependency Inversion
+(Bağımlılığın
+Tersine
+Çevrilmesi
+)Somut sınıfa değil,
+soyutlamaya bağlan.
+Ortak amaç:
+değişiklik geldiğinde az kod değişsin, az şey bozulsun. Hepsi OOP'nin soyutlama, kalıtım ve çok biçimlilik araçlarını kullanı
+r.
+
+===== SAYFA 44 =====
+
+2.3.1  ·  S
+—
+SINGLE RESPONSIBILITY PRINCIPLE
+S
+—
+Tek Sorumluluk İlkesi
+Bir sınıfın yalnızca bir işi, yani değişmesi için yalnızca bir nedeni olmalıdır.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+2
+PjKÖTÜ  ·  HER ŞEYİ YAPAN SİPARİŞ
+class
+Siparis {
+double
+toplamHesapla() { ... }
+void
+veritabaninaKaydet() { ... }
+void
+faturaGonder() { ... }
+}
+// 3 farklı değişim nedeni:
+// fiyat kuralı, veritabanı, e
+-
+posta
+İYİ  ·  HER SINIFIN TEK İŞİ
+class
+Siparis {
+"
+double
+toplamHesapla() { ... }
+#}
+$class
+SiparisDeposu {
+%
+void
+kaydet(Siparis s) { ... }
+&}
+'class
+FaturaGonderici {
+(
+void
+gonder(Siparis s) { ... }
+)}
+01Benzetme:
+Restoranda aşçı hem yemek yapıp hem kasaya hem servise bakarsa, birindeki aksama hepsini durdurur.
+Belirti:
+Sınıfı tek cümleyle anlatırken “ve” diyorsan (“kaydeder ve e
+-
+posta atar”), birden fazla sorumluluğu var.
+
+===== SAYFA 45 =====
+
+2.3.1  ·  S
+—
+SINGLE RESPONSIBILITY PRINCIPLE  ·  AVANTAJLAR
+S
+—
+Tek Sorumluluğun avantajları
+Küçük ve tek işe odaklı sınıflar; değişiklik geldiğinde neyin değişeceği bellidir.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+3
+P`z01
+ŠKolay anlaşılır
+Küçük sınıf, tek iş: adına bakınca ne yaptığı anlaşılır.
+02
+Değişiklik izole kalır
+E
+-
+posta altyapısı değişince yalnızca FaturaGonderici
+değişir; Siparis'e dokunulmaz.
+03
+Kolay test edilir
+Toplam hesabını test etmek için veritabanı ya da e
+-
+posta sunucusu gerekmez.
+ !"04
+#Yeniden kullanılabilir
+FaturaGonderici iade veya abonelik gibi başka
+yerlerde de kullanılabilir.
+Örnekte:
+Fiyat kuralı değişti → yalnızca Siparis değişir. MySQL'den PostgreSQL'e geçiş → yalnızca SiparisDeposu değişir.
+
+===== SAYFA 46 =====
+
+2.3.2  ·  O
+—
+OPEN / CLOSED PRINCIPLE
+O
+—
+Açık / Kapalı İlkesi
+Yazılım genişletmeye açık, değiştirmeye kapalı olmalı: yeni özellik eski koda dokunmadan eklenmeli.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+4
+PjKÖTÜ  ·  HER YENİ YÖNTEMDE IF EKLE
+class
+OdemeServisi {
+void
+ode(
+String
+tur,
+double
+tutar) {
+if
+(tur.equals(
+"kart"
+)) { ... }
+else
+if
+(tur.equals(
+"havale"
+)) { ... }
+// yeni yöntem = bu sınıfı değiştir!
+}
+}
+İYİ  ·  YENİ YÖNTEM = YENİ SINIF
+interface
+OdemeYontemi {
+!
+void
+ode(
+double
+tutar);
+"}
+#class
+Kart
+implements
+OdemeYontemi { ... }
+$class
+Havale
+implements
+OdemeYontemi { ... }
+%
+&// Yeni yöntem: sadece yeni sınıf ekle
+class
+Kripto
+implements
+OdemeYontemi { ... }
+()Benzetme:
+Yeni bir cihaz aldığında duvarı kırıp kablo çekmezsin; fişi prize takarsın. Priz bir arayüzdür.
+Belirti:
+Tür kontrolü yapan, her yeni durumda büyüyen uzun if / else ya da switch blokları.
+
+===== SAYFA 47 =====
+
+2.3.2  ·  O
+—
+OPEN / CLOSED PRINCIPLE  ·  AVANTAJLAR
+O
+—
+Açık / Kapalı ilkesinin avantajları
+Yeni özellik eklemek eski, çalışan kodu riske atmaz.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+5
+P`z01
+ŠMevcut kod bozulmaz
+šÇalışan ve test edilmiş koda dokunulmadığı için eski
+özellikler risk altında değildir.
+02
+Kolay genişleme
+Yeni özellik = yeni sınıf. Kodun nereye ekleneceği
+bellidir.
+03
+Paralel çalışma
+Farklı geliştiriciler farklı ödeme yöntemlerini aynı
+anda, çakışmadan yazabilir.
+04
+#Eklenti mimarisine zemin
+$Uygulama, kendi kodu değişmeden dışarıdan
+genişletilebilir (plugin).
+Örnekte:
+Kripto ile ödeme eklemek için OdemeServisi'nin tek satırı bile değişmedi; sadece yeni Kripto sınıfı yazıldı.
+
+===== SAYFA 48 =====
+
+2.3.3  ·  L
+—
+LISKOV SUBSTITUTION PRINCIPLE
+L
+—
+Yerine Geçebilme İlkesi
+Bir alt sınıf, üst sınıfın kullanıldığı her yerde, programı bozmadan onun yerine geçebilmelidir.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+6
+PjKÖTÜ  ·  UÇAMAYAN KUŞ
+class
+Kus {
+void
+uc() { ... }
+}
+class
+Penguen
+extends
+Kus {
+void
+uc() {
+throw
+new
+HataUcamaz();
+// sürpriz!
+}
+}
+for
+(Kus k : kuslar) k.uc();
+// çöker
+İYİ  ·  DOĞRU KURULMUŞ HİYERARŞİ
+class
+Kus {
+void
+ye()
+{ ... } }
+#
+$interface
+Ucabilen {
+void
+uc();
+}
+%
+&class
+Serce
+extends
+Kus
+implements
+Ucabilen
+{
+'
+public
+void
+uc() { ... }
+(}
+)class
+Penguen
+extends
+Kus { }
+// uc() yok
+0
+1for
+(Ucabilen u : ucanlar) u.uc();
+//
+✓
+Benzetme:
+Kiralık arabanın modeli ne olursa olsun direksiyon ve pedallar aynı çalışmalı; fren pedalı gaz vermemeli.
+Belirti:
+Alt sınıfta “desteklenmiyor” hatası fırlatan ya da boş bırakılan metotlar
+; instanceof
+kontrolleri.
+
+===== SAYFA 49 =====
+
+2.3.3  ·  L
+—
+LISKOV SUBSTITUTION PRINCIPLE  ·  AVANTAJLAR
+L
+—
+Yerine Geçebilme ilkesinin avantajları
+Üst tip üzerinden yazılan kod, hangi alt sınıf gelirse gelsin güvenle çalışır.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+7
+P`z01
+ŠGüvenilir çok biçimlilik
+šÜst tip üzerinden yazılan döngü her alt sınıfla
+sorunsuz çalışır.
+02
+Sürpriz yok
+Alt sınıf beklenmedik hata fırlatmaz; çalışma anında
+çökme riski azalır.
+03
+Tür kontrolüne gerek kalmaz
+“Bu penguen mi?” diye instanceof ile sormak
+gerekmez; kod sade kalır.
+04
+#Doğru modelleme
+Hiyerarşi gerçek “is
+-
+a” ilişkisini yansıtır; tasarım
+hataları erken fark edilir.
+Örnekte:
+for (Ucabilen u : ucanlar) u.uc();
+—
+Penguen bu listeye hiç giremez, çökme ihtimali derleme anında ortadan kalkar.
+
+===== SAYFA 50 =====
+
+2.3.4  ·  I
+—
+INTERFACE SEGREGATION PRINCIPLE
+I
+—
+Arayüz Ayrımı İlkesi
+Büyük, her şeyi içeren tek arayüz yerine küçük ve amaca özel arayüzler tanımlanmalıdır.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+8
+PjKÖTÜ  ·  ŞİŞKİN ARAYÜZ
+interface
+Yazici {
+void
+yazdir();
+void
+tara();
+void
+faksGonder();
+}
+class
+BasitYazici
+implements
+Yazici {
+public
+void
+yazdir() { ... }
+public
+void
+tara() {
+throw
+...; }
+//
+✗
+public
+void
+faksGonder() {
+throw
+...; }
+}
+ İYİ  ·  KÜÇÜK, AMACA ÖZEL ARAYÜZLER
+interface
+Yazdirabilir {
+void
+yazdir(); }
+$interface
+Tarayabilir  {
+void
+tara(); }
+%interface
+FaksGonderir {
+void
+faksGonder(); }
+&
+'class
+BasitYazici
+implements
+Yazdirabilir
+{ }
+(
+)class
+CokIslevli
+implements
+Yazdirabilir,
+0
+Tarayabilir, FaksGonderir { ... }
+12Benzetme:
+Sadece kahve isteyen müşteriye 20 sayfalık menünün tamamını ezberletmezsin; kahve menüsünü verirsin.
+Belirti:
+Bir sınıfın,
+arayüz zorladığı için boş bıraktığı ya da hata fırlattığı metotlar
+.
+
+===== SAYFA 51 =====
+
+2.3.4  ·  I
+—
+INTERFACE SEGREGATION PRINCIPLE  ·  AVANTAJLAR
+I
+—
+Arayüz Ayrımı ilkesinin avantajları
+Her sınıf yalnızca gerçekten kullandığı metotlara bağımlı olur.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+9
+P`z01
+ŠGereksiz bağımlılık yok
+Sınıf yalnızca kullandığı metotları bilir; fazlası onu
+ilgilendirmez.
+02
+Boş / hatalı metot yok
+“throw” ile doldurulmuş zorunlu metotlar ortadan
+kalkar.
+03
+Değişikliğin etkisi küçük
+Faks arayüzü değişirse yalnızca faks gönderebilen
+sınıflar etkilenir.
+04
+#Esnek birleştirme
+Sınıf ihtiyacı olan yetenekleri seçip birleştirir:
+Yazdirabilir + Tarayabilir.
+%&Örnekte:
+BasitYazici artık tara() ve faksGonder() yazmak zorunda değil; CokIslevli ise üç arayüzü birden uygular.
+
+===== SAYFA 52 =====
+
+2.3.5  ·  D
+—
+DEPENDENCY INVERSION PRINCIPLE
+D
+—
+Bağımlılığın Tersine Çevrilmesi
+Üst düzey sınıflar somut sınıflara değil, soyutlamalara (arayüzlere) bağımlı olmalıdır.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+10
+PjKÖTÜ  ·  SOMUT SINIFA KİLİTLİ
+class
+SiparisServisi {
+private
+MySqlDb db =
+new
+MySqlDb();
+void
+tamamla(Siparis s) {
+db.kaydet(s);
+}
+}
+// MySQL → PostgreSQL? Bu sınıf değişir.
+// Test? Gerçek veritabanı şart.
+İYİ  ·  ARAYÜZE BAĞLI, DIŞARIDAN VERİLİR
+interface
+Veritabani {
+#
+void
+kaydet(Siparis s);
+$}
+%class
+SiparisServisi {
+&
+private
+final
+Veritabani db;
+'
+SiparisServisi(Veritabani db) {
+(
+this
+.db = db;
+// dışarıdan gelir
+}
+0}
+1new
+SiparisServisi(
+new
+MySqlDb());
+2new
+SiparisServisi(
+new
+SahteDb());
+// test
+34Benzetme:
+Lamba duvara lehimlenmez, prize takılır; böylece istediğin lambayı takıp çıkarabilirsin.
+Belirti:
+Sınıfın içinde new ile oluşturulan somut bağımlılıklar; sınıfı test etmek için gerçek sistem gerekmesi.
+
+===== SAYFA 53 =====
+
+2.3.5  ·  D
+—
+DEPENDENCY INVERSION PRINCIPLE  ·  AVANTAJLAR
+D
+—
+Bağımlılığın Tersine Çevrilmesinin avantajları
+Sınıflar birbirine değil arayüzlere bağlanır; parçalar kolayca değiştirilebilir.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+11
+P`z01
+ŠKolay test edilir
+šGerçek veritabanı yerine sahte (mock) nesne verilir;
+testler hızlı ve bağımsız olur.
+02
+Değiştirilebilir altyapı
+MySQL'den PostgreSQL'e geçmek için
+SiparisServisi'ne dokunulmaz.
+03
+Gevşek bağlılık
+Sınıflar birbirinin iç detayını bilmez, yalnızca arayüz
+üzerinden konuşur.
+04
+#Bağımlılık enjeksiyonuna zemin
+Spring gibi framework'ler bağımlılıkları otomatik
+verir (Bölüm 2.5).
+%&Örnekte:
+new SiparisServisi(new SahteDb())
+—
+veritabanı kurmadan, saniyeler içinde test edilir.
+
+===== SAYFA 54 =====
+
+KARŞILAŞTIRMA
+Beş ilke tek tabloda
+Her ilkenin ne dediği, ihlal edildiğinde koddaki belirtisi ve çözüm yolu.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 2: İyi Yazılım Tasarımının İlkeleri  ·  K. Köhler
+12
+Zİlke
+Ne der?
+zİhlal belirtisi
+Çözüm
+šS
+SRP
+Bir sınıf, bir değişim nedeni
+Dev sınıf, adında “ve” geçen metotlar
+Sınıfı sorumluluklara böl
+O
+OCP
+Genişlemeye açık, değişime kapalı
+Büyüyen if / else, switch
+Arayüz + yeni sınıf
+L
+ LSP
+!Alt sınıf üst sınıfın yerine geçebilmeli
+“Desteklenmiyor” hatası fırlatan metot
+Hiyerarşiyi doğru kur
+I
+%ISP
+&Kullanmadığın metoda bağımlı olma
+Boş ya da hata fırlatan metotlar
+Arayüzü küçük parçalara böl
+)D
+0DIP
+1Somut sınıfa değil soyutlamaya bağlan
+Sınıf içinde new ile somut bağımlılık
+Arayüz + dışarıdan ver (DI)
+Dikkat:
+SOLID bir kural kitabı değil, yol göstericidir. Küçük bir projede her ilkeyi zorlamak kodu gereksiz karmaşıklaştırır.
+
+===== SAYFA 55 =====
+ÖZET
+*Akılda kalacak beş
+cümle
+:Sorular & Tartışma
+—
+son yazdığınız sınıf hangi
+SOLID ilkesini ihlal ediyor olabilir?
+JSırada: Bölüm 2.4
+—
+Information Hiding
+Pj01
+zS
+—
+Tek Sorumluluk
+ŠHer sınıfın tek bir işi olsun.
+02
+O
+—
+Açık / Kapalı
+Yeni özellik = yeni sınıf; eski koda dokunma.
+03
+L
+—
+Yerine Geçebilme
+Alt sınıf, üst sınıfın sözünü tutsun.
+04
+I
+—
+Arayüz Ayrımı
+Büyük arayüz yerine küçük arayüzler.
+!"05
+#D
+—
+Bağımlılığın Tersine Çevrilmesi
+Arayüze bağlan, bağımlılığı dışarıdan al.

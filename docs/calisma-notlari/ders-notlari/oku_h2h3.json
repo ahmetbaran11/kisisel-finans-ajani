@@ -1,0 +1,385 @@
+{
+ "deck": "SAD_h2_h3 — OOP Temelleri, Clean Code ve SOLID (Bölüm 2: İyi Yazılım Tasarımının İlkeleri; Kaynak: Kevin Köhler, \"Software Architecture and Design\"; 55 slayt)",
+ "anaKonular": [
+  "Giriş: Neden iyi tasarım? — yazılım bir amaç değil iş ihtiyaçlarına çözüm aracıdır; asıl maliyet geliştirmede değil genişletme ve bakım aşamasındadır; 1960'lar yazılım krizi; temiz kod geliştirmeyi yavaşlatmaz, hızlandırır",
+  "2.1 OOP'nin Beş Temel Kavramı: 2.1.1 Nesneler ve sınıflar, 2.1.2 Kapsülleme, 2.1.3 Soyutlama, 2.1.4 Kalıtım, 2.1.5 Çok biçimlilik — hepsi tek bir Hayvan/Kopek/Kedi örneği üzerinden",
+  "2.1.1 Sınıf = şablon/kalıp, nesne = örnek (instance); öznitelik, metot, kurucu (__init__ / sınıfla aynı adlı); terim uyarısı: 'nesne' her zaman somut örnek demektir",
+  "2.1.2 Kapsülleme: private alan + public kapı metot; veri bütünlüğü nesnenin işidir",
+  "2.1.3 Soyutlama: abstract class ('bir türü', alan ve gövdeli metot tutar) vs interface ('bir yeteneği', yalnızca sözleşme); extends tek sınıf, implements birden çok interface",
+  "2.1.4 Kalıtım: devralınan / eklenen-ezilen (override); 'is-a' ilişkisi doğru değilse kalıtım yanlış araçtır",
+  "2.1.5 Çok biçimlilik: üst tip üzerinden çağrı, dinamik bağlama, çalışma anında metot seçimi, genişletilebilirlik",
+  "Karşılaştırma tablosu ve 'sık karıştırılanlar': kapsülleme veriyi korur ↔ soyutlama karmaşıklığı gizler; kalıtım kodu paylaştırır ↔ çok biçimlilik davranışı seçer",
+  "2.2 Clean Code İlkeleri — kaynak kişiler: Robert C. Martin (Uncle Bob), Kent Beck, Fred Brooks, James Coplien; ilkeler katı kural değil kılavuzdur",
+  "2.2 Neden zaman ayıralım: kod yazıldığından çok daha sık okunur; bakım, yaşam döngüsü maliyetlerinin %60–80'i; 10–20 dakikalık yatırım hızla amorti eder",
+  "2.2.1 Tanımlayıcı isimleri ve kurallar: dört ölçüt (anlaşılır, kısa ve öz, tutarlı, ayırt edilebilir); kod tabanının %70'i tanımlayıcı",
+  "2.2.1 İsimler sözlükte/lügatta olsun; yerleşik ve yaygın terimleri kullan, yeni sözcük icat etme (deleteRow vs removeEntry); doğru yazım ve dilbilgisi; birim ismin parçası olmalı (timeoutInMilliseconds)",
+  "2.2.1 Kısaltmalar ve tek harfler; doğru soyutlama düzeyini bulmak (Process ↔ CalculateTax ↔ MultiplyValues)",
+  "2.2.1 Tutarlı isimler: her kavrama tam olarak bir ad, benzer kavramlar benzer ad, benzer isimler benzer yapı; tasarım kalıplarının standart adlarını kullanmak",
+  "2.2.2 Fonksiyon ve metotların tanımlanması: bir metodun sağlaması gereken yedi ön koşul",
+  "2.2.2 Extract Method — yorumu ada dönüştür; metot adı NASIL'ı değil NE yapıldığını anlatır",
+  "2.2.2 Soyutlama düzeylerini karıştırmamak (ayrıştırma / iş mantığı / kalıcılık aynı gövdede olmaz); stepdown rule",
+  "2.2.2 Command Query Separation: bir metot ya durumu değiştirir ya bilgi verir, ikisini birden asla",
+  "2.2.3 Don't Repeat Yourself: tekrarı azaltmanın altı yolu ve aşırıya kaçmanın bedeli",
+  "2.2.4 Bileşenler arası net sınırlar: dış kütüphane arayüzlerini kendi sınıflarınla kapsülleme (abstraction boundary / crack stopper)",
+  "2.2.5 Kırık Camlar Teorisi (Wilson & Kelling, 1982) ve İzci Kuralı (Baden Powell) — beş somut uygulama",
+  "2.2 Özet: parametre sayısını düşürme refactoring'leri (Replace Parameter with Method, Introduce Parameter Object, Preserve Whole Object)",
+  "2.3 SOLID İlkeleri: SRP, OCP, LSP, ISP, DIP — her biri kötü/iyi kod örneği, günlük hayattan benzetme, ihlal belirtisi ve avantajlar listesiyle",
+  "Köprü: 2.2'deki 'tek görev / değişmek için tek neden' fikri 2.3'te Single Responsibility Principle adıyla sistem düzeyine taşınır; DIP ise bağımlılık enjeksiyonuna (Bölüm 2.5, Spring) zemin hazırlar"
+ ],
+ "kavramlar": [
+  {
+   "ad": "Sınıf (class)",
+   "hocaninTanimi": "Benzer nesneler için taslak/şablon. Hangi verilerin ve hangi davranışların bir arada duracağını tanımlar. 'Sınıf = kalıp'",
+   "ornek": "class Kopek { String ad; Kopek(String ad){ this.ad = ad; } void sesCikar(){ ... } } — Kopek bir şablondur"
+  },
+  {
+   "ad": "Nesne (object) = örnek (instance)",
+   "hocaninTanimi": "Sınıfın somut bir gerçeklenmesi. Bir uygulamada aynı sınıftan birçok nesne bulunur; her biri farklı yapılandırılmıştır. Terim uyarısı: kitapta 'nesne' terimi her zaman bir sınıfın somut örneğini ifade eder — sınıfın kendisini değil.",
+   "ornek": "karabas ve pamuk aynı kalıptan çıkar; davranış ortak, ad kendilerine ait. Alice (30) ve Bob (25) aynı Person şablonundan üretilir."
+  },
+  {
+   "ad": "Öznitelik (attribute / field / property)",
+   "hocaninTanimi": "Nesnenin taşıdığı veri.",
+   "ornek": "Person sınıfında name ve age; Hayvan sınıfında yas"
+  },
+  {
+   "ad": "Metot (method)",
+   "hocaninTanimi": "Sınıfa sıkı biçimde bağlı fonksiyon. Python'da bu bağ self referansıyla kurulur.",
+   "ornek": "greet(), sesCikar()"
+  },
+  {
+   "ad": "Kurucu (constructor)",
+   "hocaninTanimi": "Örnek yaratma talimatlarını içeren özel fonksiyon. Nesnenin nasıl 'doğacağını' belirler; sınıfla aynı adı taşır. Python'da her zaman __init__ adını taşır.",
+   "ornek": "Kopek(String ad) { this.ad = ad; }"
+  },
+  {
+   "ad": "Kapsülleme (Encapsulation)",
+   "hocaninTanimi": "Nesnenin verisi ve metotları dışarıdan yetkisiz erişime ve değişikliğe karşı korunur. İç durum yalnızca tanımlı bir arayüz üzerinden görünür. İç durum gizlenir (private); erişim yalnızca kontrollü public metotlarla olur. Veri bütünlüğü nesnenin işidir. Soyutlamadan farkı: kapsülleme VERİYİ korur.",
+   "ornek": "private int yas; public void setYas(int y){ if (y >= 0) yas = y; } — karabas.yas = -5; derleme hatası, karabas.setYas(-5); reddedilir"
+  },
+  {
+   "ad": "Soyutlama (Abstraction)",
+   "hocaninTanimi": "Karmaşık uygulama ayrıntıları soyut katmanlarla gizlenir; çağıran taraf yalnızca ilgili davranışları görür. Çağıran yalnızca NE yapılabildiğini görür, NASIL'ı gizlenir. Araç: interface ve abstract class. Soyutlama KARMAŞIKLIĞI çağırandan gizler.",
+   "ornek": "abstract class Hayvan { protected int yas; abstract void sesCikar(); void uyu(){...} } / interface Evcil { void selamla(); }"
+  },
+  {
+   "ad": "abstract class",
+   "hocaninTanimi": "'Bir türü'. Alan (yas) ve gövdeli metot (uyu) tutabilir. Kopek bir Hayvandır. Soyut sınıf, ev için hazır bir kaba inşaat gibidir: duvarlar hazır, sen içini döşersin. Ortak kod ve veri paylaşılacaksa abstract class.",
+   "ornek": "class Kopek extends Hayvan — extends yalnızca BİR sınıf alabilir"
+  },
+  {
+   "ad": "interface",
+   "hocaninTanimi": "'Bir yeteneği'. Yalnızca metot imzaları; durum tutmaz. Kopek Evcil olabilir, Kurt olamaz. Interface bir şartname/sözleşme gibidir: 'Evde mutfak ve banyo olmalı' der ama tek tuğla koymaz. Sadece 'şunu yapabilir' sözleşmesi gerekiyorsa interface.",
+   "ornek": "class Kopek implements Evcil — implements BİRDEN ÇOK interface alabilir"
+  },
+  {
+   "ad": "Kalıtım (Inheritance)",
+   "hocaninTanimi": "Türetilmiş sınıf, üst sınıfın özelliklerini ve metotlarını devralır. Soyutlamanın özel bir biçimidir; kodun yeniden kullanımını sağlar. 'is-a' ilişkisi: Köpek bir Hayvandır. Bu doğru değilse kalıtım yanlış araçtır. Kalıtım KODU PAYLAŞTIRIR.",
+   "ornek": "class Kopek extends Hayvan { void sesCikar(){ yaz(\"Hav!\"); } } — new Kopek().uyu(); // \"Zzz\" Hayvan'dan miras, tekrar yazılmadı"
+  },
+  {
+   "ad": "Çok biçimlilik (Polymorphism)",
+   "hocaninTanimi": "Ortak bir arayüzü paylaşan farklı sınıfların nesneleri tek tip gibi ele alınır; hangi uygulamanın çalışacağı çalışma zamanında belirlenir. Dinamik bağlama. Çok biçimlilik çalışma anında DAVRANIŞI SEÇER. Bağlantı: çok biçimlilik = soyutlama (ortak sözleşme) + kalıtım (override) birlikte.",
+   "ornek": "Hayvan[] hayvanlar = { new Kopek(), new Kedi() }; for (Hayvan h : hayvanlar) h.sesCikar(); // Hav! Miyav! — yeni hayvan nesnesi için döngüye dokunmak gerekmez"
+  },
+  {
+   "ad": "Override (ezme)",
+   "hocaninTanimi": "Her alt sınıf devraldığı metodu kendine göre yazar.",
+   "ornek": "Kopek.sesCikar() → \"Hav!\", Kedi.sesCikar() → \"Miyav!\""
+  },
+  {
+   "ad": "Clean Code",
+   "hocaninTanimi": "Anlaşılır, ifadeli ve okunabilir kaynak kodu. Clean Code ilkeleri katı kurallar değil, daha iyi programlama pratiği için kılavuzlardır. Çok sayıda başarılı yazılım projesinin deneyimine dayanırlar; kodu okunabilir kılmayı, hata gidermeyi kolaylaştırmayı ve bakım maliyetini düşürmeyi amaçlarlar.",
+   "ornek": "Kod kalitesinin tek geçerli ölçüsü: WTF/dakika (Thom Holwerda, 2008)"
+  },
+  {
+   "ad": "Anlaşılır isim",
+   "hocaninTanimi": "Tanımladığı kavramı veya amacı okura mümkün olduğunca aktarsın. İyi isimler akılda kalır ve neyin temsil edildiğini açıklar.",
+   "ornek": "KÖTÜ: c, foo (Listing 2.14) — İYİ: anlaşılır tanımlayıcı adları (Listing 2.15)"
+  },
+  {
+   "ad": "Kısa ve öz isim",
+   "hocaninTanimi": "Az harfle çok bilgi taşısın; ne çok soyut ne çok özgül olsun. Doğru soyutlama düzeyini bulmak gerekir.",
+   "ornek": "Process (çok soyut) ↔ CalculateTax (doğru) ↔ MultiplyValues (iç yapıyı birebir açık ediyor) — Listing 2.23"
+  },
+  {
+   "ad": "Tutarlı isim",
+   "hocaninTanimi": "Her kavram tek bir ad alsın; benzer kavramlar benzer adlandırılsın. Benzer isimler benzer yapıya sahiptir.",
+   "ornek": "Tasarım kalıplarının standart adlarını kullanmak (Listing 2.25)"
+  },
+  {
+   "ad": "Ayırt edilebilir isim",
+   "hocaninTanimi": "Birbiriyle karıştırılma riski taşımasın; anlamı her zaman net olsun.",
+   "ornek": "ap = AccessPoint mi AccountPeriod mı?"
+  },
+  {
+   "ad": "Birim ismin parçası olmalı",
+   "hocaninTanimi": "Apache HTTPClient 4.3 örneği: 5000 sayısından milisaniye olduğunu tahmin edebilirsiniz — ama okur için ilk bakışta net değildir. Uzun tanımlayıcıların maliyeti okunabilirlik için kabul edilmelidir.",
+   "ornek": "timeout → timeoutInMilliseconds; metotlara InMilliseconds eki (Listing 2.20 → 2.21)"
+  },
+  {
+   "ad": "Extract Method",
+   "hocaninTanimi": "Yorumu ada dönüştür. Metot adı, bir şeyin metotta NASIL yapıldığını değil, NE yapıldığını anlatmalıdır. Yorumun olduğu yerde çıkarılacak bir metot vardır.",
+   "ornek": "Listing 2.32 (bloğun üstünde yorum bulunan uzun metot) → Listing 2.33 (metodun çıkarılmış bloğu)"
+  },
+  {
+   "ad": "Soyutlama düzeyi (metotlarda)",
+   "hocaninTanimi": "Soyutlama düzeyleri bir fotoğraf makinesinin zoom kademelerine benzer: ya ayrıntıya odaklanırsınız ya da genel görünümü korursunuz. Bir metot yalnızca bir soyutlama düzeyinde olmalı; ayrıntıları başka metotlara taşıyın, stepdown rule'a göre dosya içinde sıralayın.",
+   "ornek": "parseDocumentAndCalculatePriceAndStoreInDB — Düzey 1: XML ayrıştırma (indexOf/substring), Düzey 2: iş mantığı (vergi hesabı), Düzey 3: kalıcılık (SQL string + Database.execute) (Listing 2.36)"
+  },
+  {
+   "ad": "Command Query Separation (command query separation principle)",
+   "hocaninTanimi": "Bir metot ya nesnenin durumunu değiştirmeli ya da nesne hakkında veri/bilgi vermeli — ikisini birden asla yapmamalı. Bir metot değerin geçerliliğini kontrol etsin, ikincisi yalnızca değeri atasın. İkisini birden yapan metot çağıranı yanıltır.",
+   "ornek": "Listing 2.39 (tek metotta iki görev) → Listing 2.41 (iki metoda ayırma); request.Cancel() ↔ IsCancelled()"
+  },
+  {
+   "ad": "Yan etkisizlik",
+   "hocaninTanimi": "Gizli, belgelenmemiş yan etkiler hataları yakalamayı zorlaştırır ve istenmeyen bağımlılıklar yaratır. Gizli yan etkiler çağıranı örtük çağrı sırasına mahkûm eder.",
+   "ornek": "Metot imzasından anlaşılmayan durum değişiklikleri"
+  },
+  {
+   "ad": "Code smell: adında And geçen metot",
+   "hocaninTanimi": "Adında And geçen metotlar bir code smell'dir; içinde And geçen metot adları birden fazla görev gerçeklendiğinin işaretidir. Bu nedenle bunlardan kaçınılmalıdır.",
+   "ornek": "parseDocumentAndCalculatePriceAndStoreInDB"
+  },
+  {
+   "ad": "Don't Repeat Yourself (DRY)",
+   "hocaninTanimi": "Aynı kod birden çok kez kullanılıyorsa, o kod tek bir yerde merkezî olarak bakılmalı ve yeniden kullanılabilir kılınmalıdır. 'Yinelenme, yazılımdaki tüm kötülüklerin kökü olabilir.' — Robert C. Martin",
+   "ornek": "Altı yol: fonksiyonlar/metotlar, nesneler ve soyutlama, modüller/kütüphaneler, yapılandırmalar, genişletme (türetme/plugin), şablonlar"
+  },
+  {
+   "ad": "Bileşenler arası net sınırlar (abstraction boundary / crack stopper)",
+   "hocaninTanimi": "Dış kütüphanelerin arayüzlerini kendi sınıflarınızla kapsülleme. Dış kütüphaneleri kendi sınıflarınızla sarın.",
+   "ornek": "Bölüm 2.2.4"
+  },
+  {
+   "ad": "Kırık Camlar Teorisi (Broken Windows Theory)",
+   "hocaninTanimi": "1982'de James Q. Wilson ve George L. Kelling'in kriminolojiden gelen kuramı. Bir çevredeki görünür hasar — örneğin kırık bir cam — ihmalin ve suçun işaretidir ve bu işaretler yeni suçlara yol açar. Yazılımda: kötü bir tasarım, küçük bir hata veya özensiz bir dokümantasyon ilk bakışta önemsiz görünür; zamanla daha büyük hatalara ve bozulan bir yazılım mimarisine yol açar.",
+   "ornek": "'Bir eksik daha, bir kötü mimari karar daha artık çok da önemli değil' hissi doğar"
+  },
+  {
+   "ad": "İzci Kuralı (Boy Scout Rule)",
+   "hocaninTanimi": "Dünyayı bulduğunuzdan daha iyi bırakın. Robert Baden Powell'ın kurduğu İzcilik hareketinin ilkelerinden biri — programlamada da uygulanabilir. Küçük sorunları hızla düzeltmek, zamanla çoğalıp büyük sorunlara dönüşmelerine izin vermekten iyidir.",
+   "ornek": "Yazım hataları, eksik dokümantasyon, eksik testler — hepsi karşılaştığınız anda düzeltilir"
+  },
+  {
+   "ad": "SOLID",
+   "hocaninTanimi": "Nesne yönelimli yazılımda sınıfların nasıl tasarlanacağını anlatan beş temel ilke. Robert C. Martin'in derlediği ilkeler; kısaltmayı Michael Feathers koydu. Amacı: okunması, test edilmesi ve değiştirilmesi kolay; yeni özellik eklendiğinde eski kodu bozmayan esnek yazılım. Ortak amaç: değişiklik geldiğinde az kod değişsin, az şey bozulsun.",
+   "ornek": "S · O · L · I · D"
+  },
+  {
+   "ad": "S — Single Responsibility Principle (Tek Sorumluluk İlkesi)",
+   "hocaninTanimi": "Bir sınıfın değişmek için tek bir nedeni olmalı. Bir sınıfın yalnızca bir işi, yani değişmesi için yalnızca bir nedeni olmalıdır. Benzetme: Restoranda aşçı hem yemek yapıp hem kasaya hem servise bakarsa, birindeki aksama hepsini durdurur. Belirti: Sınıfı tek cümleyle anlatırken 've' diyorsan (\"kaydeder ve e-posta atar\"), birden fazla sorumluluğu var.",
+   "ornek": "KÖTÜ: class Siparis { toplamHesapla(); veritabaninaKaydet(); faturaGonder(); } — 3 farklı değişim nedeni. İYİ: Siparis / SiparisDeposu / FaturaGonderici"
+  },
+  {
+   "ad": "O — Open / Closed Principle (Açık / Kapalı İlkesi)",
+   "hocaninTanimi": "Yeni özellik eklemeye açık, mevcut kodu değiştirmeye kapalı. Yeni özellik eski koda dokunmadan eklenmeli. Benzetme: Yeni bir cihaz aldığında duvarı kırıp kablo çekmezsin; fişi prize takarsın. Priz bir arayüzdür. Belirti: Tür kontrolü yapan, her yeni durumda büyüyen uzun if / else ya da switch blokları.",
+   "ornek": "KÖTÜ: OdemeServisi.ode(String tur, double tutar) içinde if(tur.equals(\"kart\")) ... else if(\"havale\"). İYİ: interface OdemeYontemi; class Kart / Havale / Kripto implements OdemeYontemi"
+  },
+  {
+   "ad": "L — Liskov Substitution Principle (Yerine Geçebilme İlkesi)",
+   "hocaninTanimi": "Alt sınıf, üst sınıfın yerine sorunsuz kullanılabilmeli; üst sınıfın kullanıldığı her yerde programı bozmadan onun yerine geçebilmelidir. Alt sınıf, üst sınıfın sözünü tutsun. Benzetme: Kiralık arabanın modeli ne olursa olsun direksiyon ve pedallar aynı çalışmalı; fren pedalı gaz vermemeli. Belirti: Alt sınıfta 'desteklenmiyor' hatası fırlatan ya da boş bırakılan metotlar; instanceof kontrolleri.",
+   "ornek": "KÖTÜ: class Penguen extends Kus { void uc(){ throw new HataUcamaz(); } }. İYİ: class Kus { void ye(){} } + interface Ucabilen { void uc(); }; class Serce extends Kus implements Ucabilen; class Penguen extends Kus"
+  },
+  {
+   "ad": "I — Interface Segregation Principle (Arayüz Ayrımı İlkesi)",
+   "hocaninTanimi": "Kimse kullanmadığı metoda bağımlı olmamalı. Büyük, her şeyi içeren tek arayüz yerine küçük ve amaca özel arayüzler tanımlanmalıdır. Benzetme: Sadece kahve isteyen müşteriye 20 sayfalık menünün tamamını ezberletmezsin; kahve menüsünü verirsin. Belirti: Bir sınıfın, arayüz zorladığı için boş bıraktığı ya da hata fırlattığı metotlar.",
+   "ornek": "KÖTÜ: interface Yazici { yazdir(); tara(); faksGonder(); } → BasitYazici tara()'da throw. İYİ: Yazdirabilir / Tarayabilir / FaksGonderir; class CokIslevli implements Yazdirabilir, Tarayabilir, FaksGonderir"
+  },
+  {
+   "ad": "D — Dependency Inversion Principle (Bağımlılığın Tersine Çevrilmesi)",
+   "hocaninTanimi": "Somut sınıfa değil, soyutlamaya bağlan. Üst düzey sınıflar somut sınıflara değil, soyutlamalara (arayüzlere) bağımlı olmalıdır. Benzetme: Lamba duvara lehimlenmez, prize takılır; böylece istediğin lambayı takıp çıkarabilirsin. Belirti: Sınıfın içinde new ile oluşturulan somut bağımlılıklar; sınıfı test etmek için gerçek sistem gerekmesi.",
+   "ornek": "KÖTÜ: class SiparisServisi { private MySqlDb db = new MySqlDb(); }. İYİ: interface Veritabani; SiparisServisi(Veritabani db){ this.db = db; } — new SiparisServisi(new MySqlDb()); new SiparisServisi(new SahteDb()); // test"
+  },
+  {
+   "ad": "Bağımlılık enjeksiyonu (DI)",
+   "hocaninTanimi": "DIP'in doğal sonucu: bağımlılık dışarıdan verilir. Spring gibi framework'ler bağımlılıkları otomatik verir (Bölüm 2.5).",
+   "ornek": "Gerçek veritabanı yerine sahte (mock) nesne verilir; testler hızlı ve bağımsız olur"
+  },
+  {
+   "ad": "Gevşek bağlılık",
+   "hocaninTanimi": "Sınıflar birbirinin iç detayını bilmez, yalnızca arayüz üzerinden konuşur.",
+   "ornek": "MySQL'den PostgreSQL'e geçmek için SiparisServisi'ne dokunulmaz"
+  }
+ ],
+ "terminoloji": [
+  "Yazılım Mimarisi ve Tasarımı",
+  "İyi Yazılım Tasarımının İlkeleri",
+  "Nesne Yönelimli Programlama (OOP)",
+  "sınıf (class)",
+  "nesne (object) = örnek (instance)",
+  "öznitelik (attribute / field / property)",
+  "metot (method)",
+  "kurucu (constructor)",
+  "kapsülleme (encapsulation)",
+  "soyutlama (abstraction)",
+  "kalıtım (inheritance)",
+  "çok biçimlilik (polymorphism)",
+  "soyut sınıf (abstract class)",
+  "arayüz (interface)",
+  "sözleşme",
+  "devralma",
+  "ezme (override)",
+  "is-a ilişkisi",
+  "dinamik bağlama",
+  "genişletilebilirlik",
+  "üst tip",
+  "alt sınıf / üst sınıf",
+  "Clean Code",
+  "temiz kod",
+  "tanımlayıcı (identifier)",
+  "anlaşılır · kısa ve öz · tutarlı · ayırt edilebilir",
+  "isimlendirme",
+  "sözlükte/lügatta olan isim",
+  "yerleşik terim ve kavramlar",
+  "dilbilgisi işlevi",
+  "birim ismin parçası olmalı",
+  "doğru soyutlama düzeyi",
+  "soyutlama düzeyi",
+  "code smell",
+  "Extract Method",
+  "stepdown rule",
+  "Command Query Separation (command query separation principle)",
+  "yan etki / yan etkisizlik",
+  "aptal korumalı arayüz",
+  "Don't Repeat Yourself (DRY)",
+  "yinelenme / kod tekrarı",
+  "yapılandırma (configuration)",
+  "şablon (template)",
+  "eklenti (plugin)",
+  "bileşenler arası net sınırlar",
+  "abstraction boundary / crack stopper",
+  "Kırık Camlar teorisi (Broken Windows Theory)",
+  "İzci Kuralı (Boy Scout Rule)",
+  "sürekli iyileştirme kültürü",
+  "kod incelemesi (code review)",
+  "otomatik test kapsamı",
+  "Replace Parameter with Method",
+  "Introduce Parameter Object",
+  "Preserve Whole Object",
+  "SOLID",
+  "Single Responsibility Principle — Tek Sorumluluk",
+  "Open / Closed Principle — Açık / Kapalı",
+  "Liskov Substitution Principle — Yerine Geçebilme",
+  "Interface Segregation Principle — Arayüz Ayrımı",
+  "Dependency Inversion Principle — Bağımlılığın Tersine Çevrilmesi",
+  "ihlal belirtisi",
+  "gevşek bağlılık",
+  "bağımlılık enjeksiyonu (DI)",
+  "sahte (mock) nesne",
+  "SahteDb",
+  "değişmek için tek neden",
+  "bakılabilirlik",
+  "yeniden kullanılabilirlik",
+  "genişletme ve bakım aşaması"
+ ],
+ "sablonlar": [
+  "İYİ İSMİN DÖRT ÖLÇÜTÜ (2.2.1): 1) Anlaşılır — tanımladığı kavramı veya amacı okura mümkün olduğunca aktarsın. 2) Kısa ve öz — az harfle çok bilgi taşısın; ne çok soyut ne çok özgül olsun. 3) Tutarlı — her kavram tek bir ad alsın; benzer kavramlar benzer adlandırılsın. 4) Ayırt edilebilir — birbiriyle karıştırılma riski taşımasın; anlamı her zaman net olsun.",
+  "TABLE 2.1 — TANIMLAYICI TÜRLERİNİN DİLBİLGİSİ İŞLEVLERİNE ATANMASI: Sınıflar → isim (isim veya isimleştirme: Organization, PaymentMethod) | Değişkenler → isim (isim ya da fiil+isim birleşimi: name, age, isValid, succeeded) | Metotlar → fiil (fiil ya da fiil+isim: validate, findAll, canHandle, isValid, ParseTime) | Arayüzler → isim/sıfat (isim, isimleştirme veya sıfat: Handler, DataInput, Calculator, Formatter, Runnable)",
+  "BİR METODUN SAĞLAMASI GEREKEN YEDİ ÖN KOŞUL (2.2.2): 01 Adlar anlamlı olmalı — metodun içeriği, metodun kendisini incelemeye gerek kalmadan adı okunduğunda anlaşılmalıdır. 02 Adlar kısa, öz ve net olmalı. 03 Tam olarak bir görevi yerine getirmeli — adında And geçen metotlar bir code smell'dir. 04 Tam olarak bir soyutlama düzeyinde olmalı. 05 Yan etkisi olmamalı. 06 Uygun parametrelere sahip olmalı — her ek parametre karmaşıklığı, okuma zorluğunu ve test maliyetini artırır. 07 Kullanıcı dostu ve 'aptal korumalı' olmalı — arayüz, yanlış kullanımı en baştan zorlaştırmalıdır.",
+  "DAHA İYİ YAPILANDIRILMIŞ METOTLAR İÇİN BEŞ NOKTA (kontrol listesi, 2.2.2): 01 Metodun ana görevini / sorumluluğunu bulun — tek cümleyle söyleyemiyorsanız muhtemelen birden fazla görevi vardır. 02 Bir metot içinde görevleri karıştırmayın — ayrıştırma, hesaplama ve kalıcılık aynı gövdede yer almamalıdır. 03 Bir metot yalnızca bir soyutlama düzeyinde olmalı — ayrıntıları başka metotlara taşıyın, stepdown rule'a göre dosya içinde sıralayın. 04 Adında And geçen metotlar bir code smell'dir. 05 Metotlar ya bir eylem yürütmeli ya da bir sorguya yanıt vermeli (Command Query Separation).",
+  "DRY — TEKRARI AZALTMANIN ALTI YOLU (2.2.3): 1) Fonksiyonlar / metotlar — mantığın fonksiyon veya metotlara çıkarılması. 2) Nesneler ve soyutlama — sınıflarla veri ve işlevsellik özetlenir; soyutlamalar birden çok sınıfın işlevselliğini birleştirir. 3) Modüller / kütüphaneler — işlevselliğin modüllere çıkarılması. 4) Yapılandırmalar — yapılandırma koddan çıkarılırsa kod farklı senaryolara daha esnek uyarlanabilir. 5) Genişletme — türetme veya eklenti (plugin) yoluyla genişletilebilen sınıflar. 6) Şablonlar — genel yapılar tanımlanıp yer tutucularla farklı doldurulur.",
+  "İZCİ KURALI — BEŞ SOMUT UYGULAMA (2.2.5): 01 Eksiklikleri doğrudan ele alın veya hemen düzeltin (yazım hataları, eksik dokümantasyon, eksik testler). 02 Sürekli iyileştirme kültürü besleyin — tek seferlik temizlik kampanyaları değil. 03 Yüksek otomatik test kapsamıyla erken hata tespiti sağlayın. 04 Düzenli kod incelemeleri (code review) yapın. 05 Mimariye ilişkin kararları şeffaf tutun — kararın gerekçesi görünür olmazsa, sonraki geliştirici onu bir kusur sanıp üzerine yenisini ekler.",
+  "OOP KARŞILAŞTIRMA TABLOSU (sütunlar: Kavram | Cevapladığı soru | Örnekteki karşılığı | Java aracı): Sınıf & nesne | Neyi modelliyorum? | new Kopek(\"Karabaş\") | class, new — Kapsülleme | Veriyi kim değiştirebilir? | private yas + setYas() | private / public — Soyutlama | Çağıran neyi bilmeli? | Hayvan, Evcil | abstract, interface — Kalıtım | Ortak kodu nasıl paylaşırım? | Kopek → uyu() miras | extends — Çok biçimlilik | Farklı türleri tek kodla? | h.sesCikar() | override + üst tip",
+  "SOLID KARŞILAŞTIRMA TABLOSU (sütunlar: İlke | Ne der? | İhlal belirtisi | Çözüm): S/SRP | Bir sınıf, bir değişim nedeni | Dev sınıf, adında 've' geçen metotlar | Sınıfı sorumluluklara böl — O/OCP | Genişlemeye açık, değişime kapalı | Büyüyen if / else, switch | Arayüz + yeni sınıf — L/LSP | Alt sınıf üst sınıfın yerine geçebilmeli | 'Desteklenmiyor' hatası fırlatan metot | Hiyerarşiyi doğru kur — I/ISP | Kullanmadığın metoda bağımlı olma | Boş ya da hata fırlatan metotlar | Arayüzü küçük parçalara böl — D/DIP | Somut sınıfa değil soyutlamaya bağlan | Sınıf içinde new ile somut bağımlılık | Arayüz + dışarıdan ver (DI)",
+  "SOLID BEŞ HARF ŞABLONU (her ilke için slayt yapısı): İlke adı (İngilizce) — Türkçe adı — tek cümlelik tanım — KÖTÜ kod örneği — İYİ kod örneği — Benzetme (günlük hayattan) — Belirti (ihlal işareti) — Avantajlar (4 madde) — 'Örnekte:' kapanışı",
+  "SRP AVANTAJLARI (4 madde): 01 Kolay anlaşılır. 02 Değişiklik izole kalır. 03 Kolay test edilir. 04 Yeniden kullanılabilir.",
+  "OCP AVANTAJLARI (4 madde): 01 Mevcut kod bozulmaz. 02 Kolay genişleme (yeni özellik = yeni sınıf). 03 Paralel çalışma. 04 Eklenti mimarisine zemin.",
+  "LSP AVANTAJLARI (4 madde): 01 Güvenilir çok biçimlilik. 02 Sürpriz yok. 03 Tür kontrolüne gerek kalmaz. 04 Doğru modelleme.",
+  "ISP AVANTAJLARI (4 madde): 01 Gereksiz bağımlılık yok. 02 Boş / hatalı metot yok. 03 Değişikliğin etkisi küçük. 04 Esnek birleştirme.",
+  "DIP AVANTAJLARI (4 madde): 01 Kolay test edilir (sahte/mock nesne). 02 Değiştirilebilir altyapı. 03 Gevşek bağlılık. 04 Bağımlılık enjeksiyonuna zemin.",
+  "PARAMETRE SAYISINI DÜŞÜRME — ÜÇ REFACTORING (2.2 özet): Replace Parameter with Method · Introduce Parameter Object · Preserve Whole Object. Ayrıca: tek boolean parametresini iki metoda bölün.",
+  "YAZILIM YAŞAM DÖNGÜSÜ (2.2 giriş): Planla → Analiz et → Tasarla → Kodla → Test et → Yayınla → Bakımını yap. Bakımın payı: yaşam döngüsü maliyetlerinin %60–80'i.",
+  "2.2 CLEAN CODE ALT BAŞLIK YAPISI: 2.2.1 Tanımlayıcı isimleri ve kurallar · 2.2.2 Fonksiyon ve metotların tanımlanması · 2.2.3 Don't Repeat Yourself · 2.2.4 Bileşenler arası net sınırlar (abstraction boundary / crack stopper) · 2.2.5 Kırık Camlar teorisi ve İzci Kuralı",
+  "2.1 OOP ALT BAŞLIK YAPISI: 2.1.1 Nesneler ve sınıflar · 2.1.2 Kapsülleme · 2.1.3 Soyutlama · 2.1.4 Kalıtım · 2.1.5 Çok biçimlilik"
+ ],
+ "kodOrnekleri": [
+  "Sınıf ve nesne (Java): class Kopek { String ad; /* öznitelik */ Kopek(String ad){ this.ad = ad; } /* kurucu */ void sesCikar(){ System.out.println(ad + \": Hav!\"); } /* metot */ } ... Kopek karabas = new Kopek(\"Karabaş\"); Kopek pamuk = new Kopek(\"Pamuk\");",
+  "Kapsülleme (Java): class Hayvan { private int yas; /* dışarıya kapalı */ public void setYas(int y){ if (y >= 0) yas = y; /* kural burada */ } public int getYas(){ return yas; } } ... karabas.yas = -5; // ✗ derleme hatası ... karabas.setYas(-5); // ✓ reddedilir",
+  "Soyutlama — abstract class + interface (Java): abstract class Hayvan { protected int yas; abstract void sesCikar(); /* gövdesiz */ void uyu(){ /* hazır */ } } interface Evcil { void selamla(); } class Kopek extends Hayvan implements Evcil { void sesCikar(){...} public void selamla(){...} }",
+  "Kalıtım (Java): class Kopek extends Hayvan { void sesCikar(){ yaz(\"Hav!\"); } void topGetir(){...} /* yalnızca köpekte */ } class Kedi extends Hayvan { void sesCikar(){ yaz(\"Miyav!\"); } } ... new Kopek().uyu(); // \"Zzz\" — Hayvan'dan miras ... new Kedi().uyu(); // \"Zzz\" — tekrar yazılmadı",
+  "Çok biçimlilik (Java): Hayvan[] hayvanlar = { new Kopek(), new Kedi() }; for (Hayvan h : hayvanlar) { h.sesCikar(); } // Çıktı: Hav! / Miyav!",
+  "UML sınıf diyagramı (slayt 6): Hayvan «abstract class» { - yas : int ; + sesCikar() abs ; + uyu() } ← extends — Kedi { + sesCikar() }, Kopek { + sesCikar(), + selamla() } ; Evcil «interface» { + selamla() } ← implements — Kopek",
+  "Listing 2.14 / 2.15 (Java): KÖTÜ anlaşılmaz değişken adı (c, foo) → İYİ anlaşılır tanımlayıcı adları",
+  "Listing 2.16 (sözlükten isimler): KÖTÜ o, org, people_group, guys → İYİ organization, computer",
+  "Listing 2.17 (yerleşik kavramlar): KÖTÜ database.removeEntry(…) → İYİ database.deleteRow(…) (SQL'in kendi terimleri: delete + row)",
+  "Listing 2.18 (Go, hatalı çoğullama): GetAll()[0] tek öğe dönüyorsa değişken adı tekil olmalı: organization",
+  "Listing 2.19 (Go, dilbilgisi işlevleri): transport.Cancellation(request) → CancelRequest ; request.Cancel() ↔ IsCancelled() — eylem ile sorgu birbirinden ayrılır",
+  "Listing 2.20 / 2.21 (Java, Apache HTTPClient 4.3): timeout = 5000 → timeoutInMilliseconds, metotlara InMilliseconds eki",
+  "Listing 2.22 (kısaltma örnekleri): ap = AccessPoint mi AccountPeriod mı? ; url, dns, id bilinen kısaltmalar — sorun değil ; i ve j döngü değişkeni olarak kabul görmüş",
+  "Listing 2.23 (Go, TaxCalculator için ad seçenekleri): Process (çok soyut) / MultiplyValues (iç yapıyı açık ediyor) / CalculateTax (doğru)",
+  "Listing 2.25: tasarım kalıplarının adlarını kullanmak",
+  "Listing 2.32 / 2.33 (Java): bloğun üstünde yorum bulunan uzun metot → metodun çıkarılmış bloğu (Extract Method)",
+  "Listing 2.36 (Java, farklı soyutlama düzeyleri): parseDocumentAndCalculatePriceAndStoreInDB — Düzey 1 XML ayrıştırma (indexOf/substring), Düzey 2 iş mantığı (vergi hesabı), Düzey 3 kalıcılık (elle SQL string + Database.execute)",
+  "Listing 2.39 / 2.40 / 2.41 (Java, Command Query Separation): tek metotta iki görev → set metodunun doğru ve yanlış çağrılması → iki metoda ayırma",
+  "SRP KÖTÜ (Java): class Siparis { double toplamHesapla(){...} void veritabaninaKaydet(){...} void faturaGonder(){...} } // 3 farklı değişim nedeni: fiyat kuralı, veritabanı, e-posta",
+  "SRP İYİ (Java): class Siparis { double toplamHesapla(){...} } class SiparisDeposu { void kaydet(Siparis s){...} } class FaturaGonderici { void gonder(Siparis s){...} }",
+  "OCP KÖTÜ (Java): class OdemeServisi { void ode(String tur, double tutar){ if (tur.equals(\"kart\")){...} else if (tur.equals(\"havale\")){...} // yeni yöntem = bu sınıfı değiştir! } }",
+  "OCP İYİ (Java): interface OdemeYontemi { void ode(double tutar); } class Kart implements OdemeYontemi {...} class Havale implements OdemeYontemi {...} class Kripto implements OdemeYontemi {...} // Yeni yöntem: sadece yeni sınıf ekle",
+  "LSP KÖTÜ (Java): class Kus { void uc(){...} } class Penguen extends Kus { void uc(){ throw new HataUcamaz(); // sürpriz! } } ... for (Kus k : kuslar) k.uc(); // çöker",
+  "LSP İYİ (Java): class Kus { void ye(){...} } interface Ucabilen { void uc(); } class Serce extends Kus implements Ucabilen { public void uc(){...} } class Penguen extends Kus { } // uc() yok ... for (Ucabilen u : ucanlar) u.uc(); // ✓",
+  "ISP KÖTÜ (Java): interface Yazici { void yazdir(); void tara(); void faksGonder(); } class BasitYazici implements Yazici { public void yazdir(){...} public void tara(){ throw ...; } // ✗ public void faksGonder(){ throw ...; } }",
+  "ISP İYİ (Java): interface Yazdirabilir { void yazdir(); } interface Tarayabilir { void tara(); } interface FaksGonderir { void faksGonder(); } class BasitYazici implements Yazdirabilir { } class CokIslevli implements Yazdirabilir, Tarayabilir, FaksGonderir {...}",
+  "DIP KÖTÜ (Java): class SiparisServisi { private MySqlDb db = new MySqlDb(); void tamamla(Siparis s){ db.kaydet(s); } } // MySQL → PostgreSQL? Bu sınıf değişir. // Test? Gerçek veritabanı şart.",
+  "DIP İYİ (Java): interface Veritabani { void kaydet(Siparis s); } class SiparisServisi { private final Veritabani db; SiparisServisi(Veritabani db){ this.db = db; // dışarıdan gelir } } ... new SiparisServisi(new MySqlDb()); new SiparisServisi(new SahteDb()); // test"
+ ],
+ "degerlendirmeIpuclari": [
+  "Kötü örnek: foo, c, o, org, people_group, guys, ap gibi anlaşılmaz/kısaltılmış/argo isimler. 'Sonraki kod pasajlarında foo değişkeninde daha önce neyin saklandığını çıkarmak neredeyse imkânsızdır.'",
+  "En önemli kurallardan biri: var olan, yaygın terimleri kullanın. YENİ SÖZCÜK İCAT ETMEYİN! (removeEntry değil deleteRow)",
+  "Dikkat: her dil ve framework'ün kendi adlandırma gelenekleri vardır. Bunlardan sapmak geliştiriciler arasında karışıklığa yol açar.",
+  "Kısaltmalardan mümkün olduğunca kaçının. Ne zaman açık ad? Değişkenin kullanım bağlamı tek bakışta görülebilen bir bloktan büyükse. Okur isimleri kendi zihinsel modeline çevirmek zorunda kalıyorsa isim yeterince sezgisel değildir.",
+  "Ad seçiminde kontrol sorusu: bu ad gerçekleme ayrıntısını fazla açık ediyor mu, yoksa fazla mı soyut? (Process çok soyut, MultiplyValues iç yapıyı açık ediyor, CalculateTax doğru)",
+  "Uzun tanımlayıcıların maliyeti okunabilirlik için kabul edilmelidir (timeoutInMilliseconds).",
+  "Yanlış çoğullama kafa karışıklığı yaratır: tek öğe dönüyorsa değişken adı tekil olmalı.",
+  "Code smell: adında And geçen metotlar. Adında And geçen metot birden fazla görev gerçeklendiğinin işaretidir — bunlardan kaçınılmalıdır.",
+  "Bir metot içinde görevleri karıştırmayın: ayrıştırma, hesaplama ve kalıcılık aynı gövdede yer almamalıdır.",
+  "Gizli, belgelenmemiş yan etkiler hataları yakalamayı zorlaştırır ve istenmeyen bağımlılıklar yaratır; çağıranı örtük çağrı sırasına mahkûm eder.",
+  "Her ek parametre karmaşıklığı, okuma zorluğunu ve test maliyetini artırır. Tek boolean parametresini iki metoda bölün.",
+  "Arayüz, yanlış kullanımı en baştan zorlaştırmalıdır ('aptal korumalı' olmalı).",
+  "Command Query Separation ihlali: metot hem değer atayıp hem geçerlilik dönerse çağıran, imzadan değerin kabul edilmediğini anlayamaz; iki varyanttan yalnızca biri kontrol eder, diğeri sessizce başarısız olur.",
+  "Yorumun olduğu yerde çıkarılacak bir metot vardır (Extract Method). Metot adı NASIL'ı değil NE yapıldığını anlatır.",
+  "UYARI: DRY'ı aşırıya kaçırmayın. Birkaç satırı yeniden kullanmak uğruna kodu gereksiz karmaşıklaştırmayın. Her çıkarma bir bağımlılık yaratır — Rob Pike: 'Az kopyalama, az bağımlılıktan iyidir.'",
+  "Dış kütüphaneleri kendi sınıflarınızla sarın (abstraction boundary / crack stopper).",
+  "Kırık camlar: küçük hataları görmezden gelmek, ekipte kalitenin ve bakımın önemli olmadığı izlenimini yaratır; sonuç daha çok hata, daha kötü yapılandırılmış bileşenler ve dağınıklaşan bir proje. Bu hataları sürekli düzeltmek geliştirmeyi ciddi biçimde yavaşlatır.",
+  "İzci Kuralı: mimariye ilişkin kararları şeffaf tutun — kararın gerekçesi görünür olmazsa, sonraki geliştirici onu bir kusur sanıp üzerine yenisini ekler. (ADR'nin gerekçesi)",
+  "SRP ihlal belirtisi: sınıfı tek cümleyle anlatırken 've' diyorsan ('kaydeder ve e-posta atar'), birden fazla sorumluluğu var. Dev sınıf, adında 've' geçen metotlar.",
+  "OCP ihlal belirtisi: tür kontrolü yapan, her yeni durumda büyüyen uzun if / else ya da switch blokları.",
+  "LSP ihlal belirtisi: alt sınıfta 'desteklenmiyor' hatası fırlatan ya da boş bırakılan metotlar; instanceof kontrolleri.",
+  "ISP ihlal belirtisi: bir sınıfın, arayüz zorladığı için boş bıraktığı ya da hata fırlattığı metotlar.",
+  "DIP ihlal belirtisi: sınıfın içinde new ile oluşturulan somut bağımlılıklar; sınıfı test etmek için gerçek sistem gerekmesi.",
+  "Kalıtım kontrolü: 'is-a' ilişkisi doğru değilse kalıtım yanlış araçtır.",
+  "Sık karıştırılanlar: kapsülleme veriyi korur ↔ soyutlama karmaşıklığı gizler; kalıtım kodu paylaştırır ↔ çok biçimlilik davranışı seçer.",
+  "DİKKAT: SOLID bir kural kitabı değil, yol göstericidir. Küçük bir projede her ilkeyi zorlamak kodu gereksiz karmaşıklaştırır.",
+  "Clean Code ilkeleri katı kurallar değil, daha iyi programlama pratiği için kılavuzlardır.",
+  "Tartışma soruları (sınavda/savunmada çıkabilir): 'Kendi kodunuzda bu beş kavramdan hangisini en az kullanıyorsunuz?' · 'Son yazdığınız sınıf hangi SOLID ilkesini ihlal ediyor olabilir?'"
+ ],
+ "projeyeBaglanti": [
+  "DIP (en kritik bağlantı): Use-case katmanı somut sınıflandırıcıya değil tek bir `Siniflandirici` portuna (arayüz) bağlanır. KuralTabanliSiniflandirici ve LlmSiniflandirici bu arayüzü uygular; use-case'e kurucudan (constructor injection) dışarıdan verilir. Hocanın `SiparisServisi(Veritabani db)` örneğinin birebir karşılığı: `IslemleriKategorilendir(SiniflandiriciPort siniflandirici, IslemDeposu depo)`. Use-case içinde asla `new LlmSiniflandirici()` yazılmaz — bu hocanın saydığı DIP ihlal belirtisidir.",
+  "DIP + LSP (sözleşme testi): Hocanın 'alt sınıf üst sınıfın yerine sorunsuz geçebilmeli' ilkesi, projedeki 'iki sınıflandırıcı aynı sözleşme testini geçer' isterinin tam karşılığıdır. Tek bir parametrik test sınıfı (SiniflandiriciSozlesmeTesti) her iki gerçeklemeye de uygulanır; hiçbir gerçekleme 'desteklenmiyor' hatası fırlatmaz, use-case tarafında instanceof kontrolü bulunmaz.",
+  "DIP (test edilebilirlik): Hocanın `new SiparisServisi(new SahteDb())` örneği gibi, LLM çağrısı yapmadan testler için SahteSiniflandirici (mock) ve BellekIcIslemDeposu kullanılır — gerçek LLM API'si ve gerçek veritabanı olmadan saniyeler içinde test.",
+  "DIP (Repository): Repository kalıbı zaten DIP'in uygulanmış halidir. Domain/use-case katmanı `IslemDeposu`, `KategoriDeposu`, `ButceDeposu` arayüzlerine bağlanır; SQLite/dosya tabanlı gerçeklemeler altyapı katmanında durur. Hocanın 'MySQL'den PostgreSQL'e geçmek için SiparisServisi'ne dokunulmaz' cümlesi, ADR'de 'depolama teknolojisi değişse use-case değişmez' gerekçesi olarak yazılır.",
+  "OCP (Adapter + yeni banka/format): Ekstre bicimleri (CSV, PDF, farkli bankalar) için `EkstreOkuyucu` arayüzü tanımlanır; GarantiCsvAdapter, IsBankasiCsvAdapter, PdfEkstreAdapter ayrı sınıflar olur. Hocanın OdemeYontemi/Kripto örneğinin birebir karşılığı: yeni banka = yeni sınıf, ice aktarma servisinin tek satırı bile değişmez. İhlal belirtisi olarak saydığı `if (banka.equals(\"garanti\")) ... else if ...` zinciri koda hiç girmez.",
+  "OCP (Specification): Bütçe kuralları için Specification kalıbı — `ButceKurali` arayüzü (isSatisfiedBy / saglaniyorMu) ve KategoriButceAsimiKurali, AylikToplamAsimiKurali, OlagandisiHarcamaKurali gibi ayrı sınıflar. Yeni kural = yeni sınıf; rapor üreticide büyüyen if/else olmaz. Bileşik kurallar (Ve/Veya/Degil) aynı arayüzü uygular (çok biçimlilik).",
+  "OCP (Command): Kategori düzeltme ve geri alma için `Komut` arayüzü (calistir() / geriAl()). KategoriDuzeltKomutu, IslemBirlestirKomutu gibi her yeni işlem yeni bir sınıf olarak eklenir; KomutGecmisi (undo yığını) hiç değişmez.",
+  "SRP: Projenin 'dosya izleme, ice aktarma, siniflandirma ve rapor adimlari ayridir' isteri doğrudan SRP'dir. Her adım kendi sınıfında: EkstreIzleyici (yalnızca klasörü izler), EkstreIceAktarmaServisi (yalnızca ayrıştırıp kaydeder), IslemSiniflandirmaServisi, ButceRaporuUretici. Hocanın 'ayrıştırma, hesaplama ve kalıcılık aynı gövdede yer almamalıdır' kuralı ve `parseDocumentAndCalculatePriceAndStoreInDB` karşı-örneği, bu adımları tek bir sınıfa toplamamak için gerekçe olarak ADR'ye yazılır.",
+  "SRP (değişim nedeni): Her sınıf için 'değişmek için tek neden' tek cümleyle yazılır ve dokümantasyonda belirtilir: Islem (alan kuralı) / IslemDeposu (depolama teknolojisi) / LlmSiniflandirici (LLM sağlayıcısı) / RaporBicimlendirici (rapor çıktı formatı).",
+  "ISP: Tek şişkin `IslemServisi` arayüzü yerine küçük ve amaca özel portlar: `Siniflandirici`, `EkstreOkuyucu`, `MaskeleyiciPort`, `RaporYayinlayici`. KuralTabanliSiniflandirici'nin LLM'e özgü (ör. promptAyarla) bir metodu boş bırakması veya hata fırlatması — hocanın tam olarak ISP ihlal belirtisi dediği durum — engellenmiş olur.",
+  "LSP (idempotent içe aktarma): Hangi EkstreOkuyucu gerçeklemesi gelirse gelsin aynı sözleşme geçerlidir — aynı ekstre iki kez işlenirse aynı işlem kümesi döner, hiçbir adapter 'bu format için geri alınamaz' sürprizi yapmaz. Idempotency anahtarı (dosya hash'i + islem imzası) sözleşmenin bir parçası olarak test edilir.",
+  "Kapsülleme + kalite niteliği 'gizlilik': LLM'e gönderilen veride kişisel bilgilerin maskelenmesi, hocanın `private yas + setYas()` örneğindeki 'veri bütünlüğü nesnenin işidir' fikrinin uygulanmasıdır. `Islem` ve `HesapNo` gibi değer nesneleri alanlarını private tutar; dışarıya yalnızca maskelenmiş görünüm veren bir metot açılır, ham IBAN/ad hiçbir zaman doğrudan okunamaz.",
+  "Soyutlama (abstract class ↔ interface seçimi): Hocanın 'ortak kod ve veri paylaşılacaksa abstract class; sadece \"şunu yapabilir\" sözleşmesi gerekiyorsa interface' kuralı uygulanır — SiniflandiriciPort ve EkstreOkuyucu interface; ortak ayrıştırma/normalizasyon kodu paylaşan CSV adapterleri için AbstractCsvEkstreOkuyucu (abstract class).",
+  "Çok biçimlilik: Rapor üretiminde `for (ButceKurali kural : kurallar) kural.saglaniyorMu(donem)` döngüsü — yeni kural eklendiğinde döngüye dokunulmaz. Hocanın `for (Hayvan h : hayvanlar) h.sesCikar();` örneğinin projedeki karşılığı.",
+  "Command Query Separation: `KategoriDuzeltKomutu.calistir()` yalnızca durumu değiştirir (void), `IslemDeposu.bul(...)` ve `ButceRaporu.asimVarMi()` yalnızca sorgular. Hocanın eleştirdiği 'hem atayıp hem geçerlilik dönen set metodu' deseni kullanılmaz; doğrulama ayrı bir `Dogrulayici` ile yapılır.",
+  "İsimlendirme (Table 2.1): Sınıflar isim (IslemDeposu, ButceKurali, EkstreOkuyucu), metotlar fiil veya fiil+isim (siniflandir, iceAktar, raporUret, asimVarMi, saglaniyorMu), arayüzler isim/sıfat (Siniflandirici, Okuyucu, Maskeleyici, Yayinlayici), değişkenler isim (tutar, kategori, donem). Tüm kod tabanında tek dil (Türkçe) ve tek gelenek korunur.",
+  "İsimlendirme — birim ismin parçası: Para tutarları ve zaman aşımları için `tutarKurus` (int), `llmZamanAsimiMs`, `butceLimitiKurus` gibi birim taşıyan adlar kullanılır — hocanın timeoutInMilliseconds örneğinin karşılığı. Ayrıca yeni sözcük icat etmeyip yerleşik terimleri kullanmak: transaction/islem, statement/ekstre, category/kategori, budget/butce.",
+  "İsimlendirme — tasarım kalıplarının standart adları: Sınıf adlarında kalıp adı açıkça geçer (IslemDeposu ~ Repository, ButceKurali ~ Specification, KategoriDuzeltKomutu ~ Command, GarantiCsvAdapter ~ Adapter) — hocanın Listing 2.25'teki 'kalıpların daha hızlı tanınması' gerekçesi.",
+  "DRY — dozunda: Ortak CSV ayrıştırma mantığı tek yerde toplanır, ancak her banka adapter'ının kendine özgü kolon eşlemesi zorla ortaklaştırılmaz. Rob Pike'ın 'az kopyalama, az bağımlılıktan iyidir' sözü, bu kararın ADR'sinde trade-off gerekçesi olarak kullanılır.",
+  "DRY — yapılandırma koddan çıkarılır: Kategori anahtar kelimeleri, bütçe limitleri ve banka kolon eşlemeleri koda gömülmez, yapılandırma dosyasına taşınır (hocanın DRY altı yolundan 'Yapılandırmalar' maddesi).",
+  "Bileşenler arası net sınırlar (crack stopper): LLM SDK'sı (OpenAI/Anthropic istemcisi), dosya izleme kütüphanesi ve PDF ayrıştırıcı doğrudan use-case'ten çağrılmaz; her biri kendi sarmalayıcı sınıfıyla (LlmIstemciSarmalayici, DosyaIzleyiciSarmalayici) kapsüllenir. Sağlayıcı değişse etki tek sınıfta kalır — bu, Clean Architecture'ın dış halka kuralının Clean Code'daki karşılığı olarak ADR'de gösterilir.",
+  "İzci Kuralı → ADR gerekçesi: 'Mimariye ilişkin kararları şeffaf tutun — kararın gerekçesi görünür olmazsa, sonraki geliştirici onu bir kusur sanıp üzerine yenisini ekler.' Bu cümle, projedeki en az 4 ADR'nin varlık gerekçesi olarak ADR-0001'in bağlam bölümünde alıntılanır.",
+  "İzci Kuralı → süreç: Yüksek otomatik test kapsamı (sözleşme testleri + idempotency testi + etiketli veriyle doğruluk karşılaştırması) ve düzenli kod incelemesi, projenin 'Kalite Güvencesi' bölümünde İzci Kuralı'nın beş maddesine atıfla yazılır.",
+  "Kırık Camlar → kalite niteliği gerekçesi: Maskeleme atlanması, idempotency ihlali veya tek bir 'geçici' if/else zinciri gibi küçük kusurların mimariyi nasıl bozacağı, kalite senaryoları ve trade-off tablosunda risk gerekçesi olarak kullanılır.",
+  "Kalite niteliği ölçümü: İki sınıflandırıcının doğruluğunun etiketli veriyle karşılaştırılması, SRP sayesinde mümkün olur — siniflandirma adımı ayrı bir sınıf olduğu için veritabanı veya dosya izleme kurmadan, doğrudan port üzerinden ölçülebilir (hocanın 'Kolay test edilir: toplam hesabını test etmek için veritabanı ya da e-posta sunucusu gerekmez' avantajı).",
+  "SOLID uyarısının projeye uygulanması: Hocanın 'SOLID bir kural kitabı değil, yol göstericidir; küçük bir projede her ilkeyi zorlamak kodu gereksiz karmaşıklaştırır' uyarısı, trade-off tablosunda 'soyutlama sayısı ↔ anlaşılabilirlik' satırının gerekçesi olarak kullanılır; aşırı port/arayüz üretilmediği bu cümleyle savunulur."
+ ]
+}

@@ -1,0 +1,393 @@
+{
+  "surum": 3,
+  "aciklama": "Kural tabanlı sınıflandırıcının kuralları. Yeni işyeri eklemek KOD değişikliği değildir. Sürüm 3: gerçek dekontlardan ölçülen olguya göre 'aciklama_kesik_icerir' düğümü eklendi — banka açıklamayı 36 karaktere kırpıp işyeri adını sözcük ortasından kesiyor ('TEKSTIL KONFE', 'GIDA PAZA'). Yeni terimler YALNIZCA gerçek dekontların kanıtladığı kadardır; değerlendirme kümesine bakarak terim eklenmez. EPOS/QR/FAST önekleri ödeme yoludur, kategori sinyali değildir.",
+  "kurallar": [
+    {
+      "ad": "gelir-yonu",
+      "kategori": "GELIR",
+      "guven": 0.97,
+      "oncelik": 100,
+      "belirtim": {
+        "tur": "ve",
+        "ogeler": [
+          {
+            "tur": "yon",
+            "deger": "ALACAK"
+          },
+          {
+            "tur": "tutar_araligi",
+            "alt": 10000
+          },
+          {
+            "tur": "degil",
+            "oge": {
+              "tur": "aciklama_icerir",
+              "deger": "iade"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ad": "kira",
+      "kategori": "KIRA",
+      "guven": 0.96,
+      "oncelik": 90,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "\\bkira(si)?\\b"
+      }
+    },
+    {
+      "ad": "eft-havale-transfer",
+      "kategori": "TRANSFER",
+      "guven": 0.9,
+      "oncelik": 45,
+      "belirtim": {
+        "tur": "veya",
+        "ogeler": [
+          {
+            "tur": "aciklama_eslesir",
+            "deger": "\\beft\\b"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "havale"
+          },
+          {
+            "tur": "aciklama_eslesir",
+            "deger": "\\bfast\\b"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "transfer"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "gonderim"
+          }
+        ]
+      }
+    },
+    {
+      "ad": "market-zincirleri",
+      "kategori": "MARKET",
+      "guven": 0.95,
+      "oncelik": 50,
+      "belirtim": {
+        "tur": "veya",
+        "ogeler": [
+          {
+            "tur": "aciklama_icerir",
+            "deger": "migros"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "a101"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "bim"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "sok market"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "carrefour"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "macrocenter"
+          },
+          {
+            "tur": "aciklama_kesik_icerir",
+            "deger": "gida pazari"
+          }
+        ]
+      }
+    },
+    {
+      "ad": "ulasim",
+      "kategori": "ULASIM",
+      "guven": 0.93,
+      "oncelik": 50,
+      "belirtim": {
+        "tur": "veya",
+        "ogeler": [
+          {
+            "tur": "aciklama_icerir",
+            "deger": "istanbulkart"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "akaryakit"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "bp "
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "opet"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "shell"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "marti"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "scooter"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "taksi"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "otopark"
+          }
+        ]
+      }
+    },
+    {
+      "ad": "faturalar",
+      "kategori": "FATURA",
+      "guven": 0.94,
+      "oncelik": 50,
+      "belirtim": {
+        "tur": "veya",
+        "ogeler": [
+          {
+            "tur": "aciklama_icerir",
+            "deger": "fatura"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "turkcell"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "vodafone"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "turk telekom"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "igdas"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "dogalgaz"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "bedas"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "elektrik"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "iski"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "su faturasi"
+          }
+        ]
+      }
+    },
+    {
+      "ad": "eglence",
+      "kategori": "EGLENCE",
+      "guven": 0.9,
+      "oncelik": 50,
+      "belirtim": {
+        "tur": "veya",
+        "ogeler": [
+          {
+            "tur": "aciklama_icerir",
+            "deger": "spotify"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "netflix"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "steam"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "cinemaximum"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "sinema"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "biletix"
+          }
+        ]
+      }
+    },
+    {
+      "ad": "saglik",
+      "kategori": "SAGLIK",
+      "guven": 0.92,
+      "oncelik": 50,
+      "belirtim": {
+        "tur": "veya",
+        "ogeler": [
+          {
+            "tur": "aciklama_icerir",
+            "deger": "eczane"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "hastane"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "medicana"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "poliklinik"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "dis hekimi"
+          }
+        ]
+      }
+    },
+    {
+      "ad": "giyim",
+      "kategori": "GIYIM",
+      "guven": 0.88,
+      "oncelik": 50,
+      "belirtim": {
+        "tur": "veya",
+        "ogeler": [
+          {
+            "tur": "aciklama_icerir",
+            "deger": "lc waikiki"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "defacto"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "koton"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "mavi jeans"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "zara"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "addax"
+          },
+          {
+            "tur": "aciklama_kesik_icerir",
+            "deger": "tekstil konfeksiyon"
+          }
+        ]
+      }
+    },
+    {
+      "ad": "egitim",
+      "kategori": "EGITIM",
+      "guven": 0.88,
+      "oncelik": 50,
+      "belirtim": {
+        "tur": "veya",
+        "ogeler": [
+          {
+            "tur": "aciklama_icerir",
+            "deger": "udemy"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "kirtasiye"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "kurs"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "kitabevi"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "universite"
+          }
+        ]
+      }
+    },
+    {
+      "ad": "yemek",
+      "kategori": "YEMEK",
+      "guven": 0.9,
+      "oncelik": 40,
+      "belirtim": {
+        "tur": "veya",
+        "ogeler": [
+          {
+            "tur": "aciklama_icerir",
+            "deger": "yemeksepeti"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "getir yemek"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "dominos"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "burger"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "pizza"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "kafe"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "cafe"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "restoran"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "lokanta"
+          }
+        ]
+      }
+    }
+  ]
+}

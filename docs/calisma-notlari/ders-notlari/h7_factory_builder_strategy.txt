@@ -1,0 +1,1998 @@
+[toplam 38 sayfa]
+
+===== SAYFA 1 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+YAZILIM MÜHENDİSLİĞİ  ·  1. SINIF
+Tasarım Kalıpları
+Factory Method · Builder · Strategy
+—
+kodla anlatım
+BU DERSTE
+Z•
+Tasarım kalıbı nedir, ne değildir?
+•
+Önce 2 kavram: arayüz, çok
+biçimlilik
+•
+Factory Method
+—
+nesneyi KİM
+yaratsın?
+•
+Builder
+—
+karmaşık nesneyi NASIL
+kurayım?
+•
+Strategy
+—
+algoritmayı NASIL
+değiştireyim?
+•
+Üçünü yan yana + mini test
+Ön koşul: sınıf, nesne, arayüz (interface) ve kalıtım kavramlarını duymuş olmak yeterli. Her kod örneği 15 satırın
+altında.
+1
+
+===== SAYFA 2 =====
+
+BÖLÜM 4  ·  ÖN BİLGİ
+Tasarım kalıpları ne işe yarar?
+Sık karşılaşılan yazılım tasarım sorunları için denenmiş çözüm yaklaşımları sunar.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 4: Yazılım Kalıpları  ·  K. Köhler
+1
+PjHazır kod değil, uyarlanabilir bir tasarım yaklaşımıdır.
+Sınıfların ve nesnelerin nasıl düzenleneceğini, sorumlulukları nasıl paylaşacağını gösterir.
+Değişikliği kolaylaştırır
+Yeni özellikleri, mevcut kodda daha az değişiklik yaparak
+eklemeyi destekler.
+Bağımlılıkları azaltır
+Sınıfların birbirine gereğinden fazla bağlanmasını önlemeye
+yardımcı olur.
+Bakımı ve testi kolaylaştırır
+Sorumlulukları ayırarak kodu anlamayı, sınamayı ve
+geliştirmeyi kolaylaştırır.
+Ekip için ortak dil oluşturur
+“Burada Strategy kullanalım” ifadesi, bilinen bir çözüm
+yaklaşımını anlatır.
+Seçim ölçütü: Kalıp, somut bir sorunu çözmelidir. Gereksiz kullanımı karmaşıklığı artırır.
+
+===== SAYFA 3 =====
+
+BÖLÜM 4  ·  ÖN BİLGİ
+Tasarım kalıpları üç ana gruba ayrılır
+Klasik Gang of Four (GoF) sınıflandırması 23 kalıp içerir. Her grup farklı bir tasarım sorusuna odaklanır.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 4: Yazılım Kalıpları  ·  K. Köhler
+2
+P`zYaratımsal / Oluşturucu
+Creational · 5 kalıp
+Nesneler nasıl oluşturulacak?
+Factory Method, Abstract Factory,
+Builder, Prototype, Singleton
+Builder örneği
+İşlemci, bellek ve disk seçeneklerini
+belirleyerek bilgisayar nesnesini adım adım
+kurmak.
+Yapısal
+Structural · 7 kalıp
+Nesneler nasıl birleştirilecek?
+Adapter, Bridge, Composite,
+ Decorator, Facade, Flyweight, Proxy
+!Adapter örneği
+Farklı bir arayüze sahip ödeme sistemini
+uygulamanın beklediği arayüze uyarlamak.
+Davranışsal
+Behavioral · 11 kalıp
+İş birliği nasıl düzenlenecek?
+Strategy, Observer, Command, State,
+)Iterator, Mediator, Memento, Visitor,
+0Template Method, Interpreter,
+1Chain of Responsibility
+2Strategy örneği
+Kargo ücreti hesaplama yöntemini standart
+veya ekspres teslimata göre değiştirmek.
+Bu derste: Factory Method ve Builder yaratımla, Strategy ise davranışın seçimiyle ilgilenir.
+
+===== SAYFA 4 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+GİRİŞ  ·  02
+Önce iki kavramı hatırlayalım
+Üç kalıbın üçü de aynı iki araca dayanır
+: arayüz (sözleşme) ve çok biçimlilik (aynı çağrı, farklı davranış).
+ARAYÜZ  ·  BİR SÖZLEŞMEDİR
+// Arayüz: "bu metot OLACAK" der, nasılını söylemez
+public
+interface
+Sekil
+{
+Šdouble
+alan();
+š}
+// Her sınıf sözleşmeyi kendi yöntemiyle yerine getirir
+public
+class
+Daire
+implements
+Sekil {
+private
+double
+r;
+public
+Daire(
+double
+r) {
+this
+.r = r; }
+public
+double
+alan() {
+return
+3.14 * r * r; }
+}
+public
+class
+Kare
+implements
+Sekil {
+private
+double
+kenar;
+public
+Kare(
+double
+k) {
+this
+.kenar = k; }
+public
+double
+alan() {
+return
+kenar * kenar; }
+ }
+!Arayüz = “ne” · Sınıf = “nasıl”
+ÇOK BİÇİMLİLİK  ·  AYNI ÇAĞRI, FARKLI DAVRANIŞ
+Sekil
+s1 =
+new
+Daire(2);
+// tip: Sekil, nesne: Daire
+&Sekil
+s2 =
+new
+Kare(3);
+// tip: Sekil, nesne: Kare
+'s1.alan();
+// Daire'nin kodu çalışır
+-
+> 12.56
+(s2.alan();
+// Kare'nin kodu çalışır
+-
+> 9.0
+)// Çağıran kod "hangi şekil?" diye SORMAZ.
+// Doğru metot, nesnenin gerçek tipine göre seçilir.
+Değişkenin tipi
+arayüz,
+nesnenin tipi
+somut sınıf
+Bugün bu iki aracı ne için kullanacağız?
+Kodun DEĞİŞEN kısmını, DEĞİŞMEYEN kısmından ayırmak için. Üç kalıp da aslında bu
+tek cümledir.
+Hatırlatma
+Bir arayüz tipi değişkene, o arayüzü
+uygulayan
+HER sınıfın nesnesi atanabilir.
+Kalıpların tamamı bu kurala yaslanır.
+4
+7
+
+===== SAYFA 5 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+KALIP 1  ·  YARATICI (CREATIONAL)
+Factory Method
+*Nesneyi “new” ile her yerde yaratmak yerine, yaratma işini
+tek bir metoda devretmek.
+:01
+J•
+Problem: if'lerle dolu yaratma kodu
+j•
+Fikir: “new” tek bir yere taşınır
+•
+Kod: Bildirim örneği (E
+-
+posta / SMS /
+Push)
+•
+Ne zaman? Dikkat! Gerçek dünya
+5
+
+===== SAYFA 6 =====
+
+4.1  ·  KÖKEN
+Factory Method nedir?
+*Yaratıcı kalıplar kategorisine ait olan factory method kalıbı, ortak bir soyut temel tipten türeyen nesneleri tekdüze
+biçimde yaratabilir.
+:Yazılım Mimarisi ve Tasarımı  ·  Bölüm 4: Yazılım Kalıpları  ·  K. Köhler
+4
+PjTemel fikir
+zNesneleri yaratmak için gereken
+soyut arayüz, bir temel tipte
+tanımlanır ve bu tipin somut
+sürümlerinde uygun biçimde
+gerçeklenir.
+€šNe yaratılır?
+Yaratılan nesnelere kalıp dilinde ürün
+(product) denir.
+Ürünler artık sınıfın
+kendi kurucusuyla değil, ayrı bir
+metotla
+—
+fabrika metoduyla
+—
+yaratılır.
+Neden değerli?
+Yaratma ile kullanım birbirinden ayrılır
+.
+Yeni ürün tipleri, kullanan kodu hiç
+değiştirmeden eklenebilir.
+
+===== SAYFA 7 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+FACTORY METHOD  ·  1 / 4  ·  PROBLEM
+Her yeni bildirim türü aynı if zincirini uzatıyor
+Senaryo:
+Uygulama
+kullanıcıya hatırlatma gönderiyor. Önce sadece e
+-
+posta vardı; sonra SMS, sonra Push geldi.
+KÖTÜ KOD  ·  YARATMA + KULLANMA AYNI YERDE
+public
+void
+hatirlat(
+String
+kanal,
+String
+mesaj) {
+zif
+(kanal.equals(
+"email"
+)) {
+ŠEmailBildirim b =
+new
+EmailBildirim();
+šb.gonder(
+"[Hatırlatma] "
++ mesaj);
+}
+else
+if
+(kanal.equals(
+"sms"
+)) {
+SmsBildirim b =
+new
+SmsBildirim();
+b.gonder(
+"[Hatırlatma] "
++ mesaj);
+}
+else
+if
+(kanal.equals(
+"push"
+)) {
+PushBildirim b =
+new
+PushBildirim();
+b.gonder(
+"[Hatırlatma] "
++ mesaj);
+}
+// 4. kanal gelince: yeni else
+-
+if ...
+// ve bu blok 12 farklı dosyada daha var!
+}
+ Listing 1.1  Bildirim gönderen kod
+—
+ilk sürüm
+01
+Belirti 1
+—
+Tekrar
+#Aynı “[Hatırlatma] + mesaj” satırı 3 kez yazılmış. Metni
+değiştirmek = 3 yeri değiştirmek.
+02
+Belirti 2
+—
+Yayılma
+Bildirim gönderen her sınıf bu if'i kopyalar. Yeni kanal =
+projedeki tüm kopyaları bulup düzeltmek.
+03
+Kök neden
+Nesneyi YARATAN kod ile nesneyi KULLANAN kod iç içe.
+Hangi sınıftan nesne yaratılacağı kararı, her kullanım
+noktasına sızmış.
+Soru
+Değişen şey ne?
+→ Hangi sınıftan nesne yaratılacağı.
+Değişmeyen şey ne?
+→ Yarattıktan sonra yapılan iş (başlık ekle, gönder).
+7
+
+===== SAYFA 8 =====
+
+4.1.2  ·  ÇÖZÜM
+Kalıbın yapısı ve katılımcıları
+Fabrika metodu, bir fabrika sınıfının soyut metodu olarak tanımlanır; her somut ürün tipi için buna karşılık gelen bir gerçek
+lem
+e bulunur.
+:Yazılım Mimarisi ve Tasarımı  ·  Bölüm 4: Yazılım Kalıpları  ·  K. Köhler
+6
+P`zFigure 4.2  Factory method kalıbının yapısı
+01
+Product
+—
+Ürün
+Yaratılacak nesnelerin soyut veri tipini betimler.
+02
+Concrete Product
+—
+Somut ürün
+Ürünün soyut veri tipinin somut gerçeklemesi; yani asıl yaratılacak
+nesneler.
+03
+Factory
+—
+Fabrika
+Fabrika metodunun tanımını içeren
+soyut sınıf; dönüş değeri ürünün
+soyut veri tipidir
+. Soyut tanımların yanında somut gerçeklemeler de
+barındırabilir ve bunlarla varsayılan ürünler döndürebilir.
+04
+"Concrete Factory
+—
+Somut fabrika
+#Soyut fabrika sınıfının, fabrika metodunun somut sürümüyle
+gerçeklenmesi. Somut ürünler burada yaratılır; her ürün tipi için ayrı bir
+somut fabrika vardır.
+Bilgi kutusu:
+temel sınıftaki fabrika metodu soyut da tanımlanabilir, soyut olmayan da. Soyutsa somut fabrikalar kendi gerçeklemelerini ver
+mek
+zorundadır; değilse temel sınıfta bir standart gerçekleme bulunur ve somut fabrikalar bunu uyarlayabilir.
+
+===== SAYFA 9 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+FACTORY METHOD  ·  2 / 4  ·  FİKİR
+“new” kararını tek bir metoda taşı
+Üst sınıf işi yapar ama nesneyi kendisi yaratmaz; yaratmayı alt sınıfa bırakır. Bu metoda fabrika metodu denir.
+Benzetme: restoran
+ZGarson siparişi alır, servis eder
+—
+bu iş hep aynı.
+Yemeği kimin pişireceğine mutfak karar verir.
+Garsonun kodunda “aşçı seçen if” yoktur.
+Kalıpta dört rol
+Ürün (Bildirim)
+·
+Somut Ürün (EmailBildirim
+)
+šFabrika
+(BildirimServisi)
+Somut Fabrika (
+EmailServisi
+)
+Fabrika
+metodu = olustur()
+Kazanç
+Yeni kanal eklemek = 2 yeni sınıf yazmak.
+Var olan kodun hiçbir satırı değişmez.
+SINIF ŞEMASI  ·  SOL: FABRİKA TARAFI · SAĞ: ÜRÜN TARAFI
+BildirimServisi
+"+ hatirlat(mesaj)
+## olustur() ← fabrika metodu
+EmailServisi
+'# olustur()
+()0SmsServisi
+1# olustur()
+23456interface
+Bildirim
+8+ gonder(mesaj)
+9@AEmailBildirim
+B+ gonder()
+CDESmsBildirim
+F+ gonder()
+GHIPdöndürür
+yaratır
+Düz ok: kalıtır ·
+Kesikli ok: arayüzü uygular
+·
+Noktalı ok: nesne yaratır / döndürür
+9
+T Fabrika
+U Somut Ürün
+Ürün
+Somut Fabrika
+
+===== SAYFA 10 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+FACTORY METHOD  ·  3 / 4  ·  KOD
+Adım 1: Ürün tarafı
+—
+ortak bir sözleşme
+Önce “bir bildirim nedir?” sorusuna arayüzle cevap veriyoruz. Her kanal aynı metodu kendi yöntemiyle yazar.
+ÜRÜN (PRODUCT)  ·  ARAYÜZ
+// Tüm bildirimlerin uyacağı sözleşme
+public
+interface
+Bildirim {
+Švoid
+gonder(
+String
+mesaj);
+š}
+Listing 1.2  Soyut ürün
+SOMUT ÜRÜN  ·  SMS
+public
+class
+SmsBildirim
+implements
+Bildirim {
+public
+void
+gonder(
+String
+mesaj) {
+System
+.out.println(
+"SMS: "
++ mesaj);
+}
+}
+Listing 1.4  Bir başka somut ürün
+SOMUT ÜRÜN  ·  E
+-
+POSTA
+"#public
+class
+EmailBildirim
+implements
+Bildirim {
+$public
+void
+gonder(
+String
+mesaj) {
+%System
+.out.println(
+"E
+-
+posta: "
++ mesaj);
+&}
+'}
+(Listing 1.3  Somut ürün
+01
+Okuyun
+1Arayüzde yalnızca gonder() var.
+“Nasıl gönderilir?” bilgisi somut
+sınıfların içinde. Çağıran bu farkı
+hiç görmeyecek.
+02
+Henüz kalıp yok
+Buraya kadar olan şey sadece
+arayüz + çok biçimlilik. Kalıp, “new
+SmsBildirim()” satırının NEREYE
+gittiğiyle başlar →
+10
+
+===== SAYFA 11 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+FACTORY METHOD  ·  3 / 4  ·  KOD
+Adım 2: Fabrika tarafı
+—
+“new” artık burada
+Soyut sınıf ortak işi yapar;
+nesneyi yaratan olustur() metodunu
+ise
+alt sınıflara bırakır
+.
+0JFABRİKA (CREATOR)
+·  SOYUT SINIF
+public
+abstract
+class
+BildirimServisi {
+z// FABRİKA METODU: alt sınıf "hangi nesne?" diye cevaplar
+protected
+abstract
+Bildirim olustur();
+š// Ortak iş: değişmeyen kısım TEK yerde
+public
+void
+hatirlat(
+String
+mesaj) {
+Bildirim b = olustur();
+// hangi tip? bilmiyor!
+b.gonder(
+"[Hatırlatma] "
++ mesaj);
+}
+}
+Listing 1.5  Fabrika metodu soyut; ortak iş somut
+SOMUT FABRİKALAR  ·  HER BİRİ TEK SATIR
+public
+class
+EmailServisi
+extends
+BildirimServisi {
+ protected
+Bildirim olustur() {
+!return
+new
+EmailBildirim();
+"}
+#}
+$public
+class
+SmsServisi
+extends
+BildirimServisi {
+%protected
+Bildirim olustur() {
+&return
+new
+SmsBildirim();
+'}
+(}
+)Listing 1.6  “new” sadece burada geçer
+01
+if nereye gitti?
+2Hiçbir yere. if'in yaptığı seçimi
+artık KALITIM yapıyor: hangi alt
+sınıfsan, onun olustur()'u çalışır.
+02
+Neden “protected”?
+olustur() dışarıdan çağrılmasın;
+onu yalnızca hatirlat() kullansın.
+Dış dünya tek kapıdan girer.
+11
+6
+
+===== SAYFA 12 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+FACTORY METHOD  ·  3 / 4  ·  KOD
+Adım 3: Kullanım
+—
+önce ve sonra yan yana
+Çağıran kod artık “hangi kanal?” sorusunu her kullanımda değil, yalnızca bir kez
+—
+servisi seçerken
+—
+sorar.
+0JÖNCE  ·  HER KULLANIMDA SEÇİM
+// 12 farklı yerde aynı if zinciri
+if
+(kanal.equals(
+"email"
+)) {
+ŠEmailBildirim b =
+new
+EmailBildirim();
+šb.gonder(
+"[Hatırlatma] "
++ mesaj);
+}
+else
+if
+(kanal.equals(
+"sms"
+)) { ... }
+Yeni kanal → 12 yeri değiştir
+SONRA  ·  SEÇİM TEK YERDE
+// Seçim 1 kez, uygulama ayarlarında:
+BildirimServisi servis =
+new
+SmsServisi();
+// Kullanım her yerde aynı, if yok:
+servis.hatirlat(
+"Yarın sınav var!"
+);
+// SMS: [Hatırlatma] Yarın sınav var!
+Yeni kanal → 2 yeni sınıf, 0 değişen satır
+01
+Yeni kanal eklemek
+#PushBildirim ve PushServisi sınıflarını yaz.
+Bitti. BildirimServisi'ne, hatirlat()'a, kullanan
+12 dosyaya dokunulmaz.
+$%02
+İlke: Açık
+–
+Kapalı (Open
+-
+Closed)
+&Kod genişlemeye AÇIK (yeni sınıf ekle),
+değişikliğe KAPALI (eski sınıfı düzenleme).
+Üç kalıbın da dayandığı ilke.
+03
+Dürüst not
+“Hangi servis?” kararı yok olmadı; projenin
+tek bir noktasına (ayar dosyası, main)
+taşındı. Kalıp seçimi ortadan kaldırmaz,
+toplar.
+12
+
+===== SAYFA 13 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+FACTORY METHOD  ·  3 / 4  ·  KOD  ·  TEK BAKIŞTA
+Toplu
+-
+Ürün,
+Fabrika
+, kullanım
+Kodun yanındaki (1)…(7) numaraları çalışma sırasıdır: istemci hatirlat()’ı çağırır, olustur() alt
+sınıfa atlar, dönen nesne b’ye atanır, b.gonder() ürünü çalıştırır.
+1 · ÜRÜN TARAFI
+// Ürün:
+ortak sözleşme
+interface
+Bildirim {
+Švoid
+gonder(
+String
+mesaj);
+š}
+// Somut ürünler:
+"nasıl" burada
+class
+EmailBildirim
+implements
+Bildirim {
+public
+void
+gonder(
+String
+mesaj) {
+System
+.out.println(
+"E
+-
+posta: "
++ mesaj);
+}
+}
+class
+SmsBildirim
+implements
+Bildirim {
+public
+void
+gonder(
+String
+mesaj) {
+// (7)
+System
+.out.println(
+"SMS: "
++ mesaj);
+}
+ }
+!"2 · FABRİKA TARAFI  ·  “new” YALNIZCA BURADA
+// Fabrika:
+ortak iş + soyut fabrika metodu
+abstract
+class
+BildirimServisi {
+&// gövdesiz: cevabı alt sınıf verir
+protected
+abstract
+Bildirim olustur();
+(public
+void
+hatirlat(
+String
+mesaj) {
+// (2)
+)Bildirim b = olustur();
+// (3)
+-
+> (5)
+0b.gonder(
+"[Hatırlatma] "
++ mesaj);
+// (6)
+1}
+2}
+3// Somut fabrikalar:
+her biri tek satır iş yapar
+class
+EmailServisi
+extends
+BildirimServisi {
+5protected
+Bildirim olustur() {
+6return
+new
+EmailBildirim();
+7}
+8}
+9class
+SmsServisi
+extends
+BildirimServisi {
+@protected
+Bildirim olustur() {
+// (3)
+Areturn
+new
+SmsBildirim();
+// (4)
+B}
+C}
+DE3 · KULLANIM
+// Karar yalnızca burada:
+BildirimServisi servis =
+Inew
+SmsServisi();
+P// Kullanım, if yok:
+servis.hatirlat(
+"Yarın sınav"
+);
+// (1)
+R// SMS: [Hatırlatma] Yarın sınav
+Çalışma sırası
+(1) çağrı → (2) üst sınıf başlar → (3) olustur():
+gövde alt sınıfta, gerçek nesne SmsServisi →
+(4) new SmsBildirim() → (5) Bildirim tipli b’ye
+atanır → (6) b.gonder() → (7)
+SmsBildirim.gonder() çalışır.
+01
+if nereye gitti?
+XHiçbir yere. if’in yaptığı seçimi artık KALITIM yapıyor: hangi
+alt sınıfsan, onun olustur()’u çalışır. hatirlat() içinde “Sms”
+kelimesi hiç geçmez.
+02
+Neden “protected”?
+olustur() dışarıdan çağrılmasın; onu yalnızca hatirlat()
+kullansın. Dış dünya tek kapıdan (hatirlat) girer.
+03
+Yeni kanal eklemek?
+dPushBildirim + PushServisi yaz. Bitti. BildirimServisi’ne,
+hatirlat()’a ve kullanan koda dokunulmaz (Açık
+–
+Kapalı
+ilkesi).
+13
+e
+
+===== SAYFA 14 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+FACTORY METHOD  ·  4 / 4  ·  NE ZAMAN? DİKKAT!
+Ne zaman kullanılır, bedeli nedir?
+Bir kalıbı bilmek, onu yazabilmek değil; ne zaman kullanmamak gerektiğini bilmektir.
+NE ZAMAN KULLAN?
+Z•
+Hangi somut sınıftan nesne yaratılacağı değişiyor /
+ileride değişecekse.
+•
+Aynı “yarat → kullan” if zinciri birden çok yerde
+kopyalanmışsa.
+•
+Bir kütüphane yazıyorsanız ve kullanıcı kendi türünü
+ekleyebilsin istiyorsanız.
+•
+Testte gerçek nesne yerine sahte (mock) nesne
+döndürmek istiyorsanız
+—
+olustur()'u ezmek yeter.
+DİKKAT  ·  BEDELİ
+•
+Her ürün için bir de fabrika sınıfı: sınıf sayısı iki katına
+çıkar.
+•
+Yaratma mantığı basitse (tek “new”) kalıp fazladan dosya
+demektir.
+•
+2 varyant var, 3.sü ufukta yok → düz if çoğu zaman daha
+dürüst bir çözüm.
+GERÇEK DÜNYADA NEREDE KARŞIMA ÇIKAR?
+java.util.Calendar
+%Calendar.getInstance()
+—
+hangi takvim sınıfı döneceğine
+(Gregorian vb.) siz değil, metot karar verir.
+java.text.NumberFormat
+(NumberFormat.getInstance(locale)
+—
+yerel ayara göre
+farklı biçimleyici nesnesi üretir.
+Apache Commons Compress
+1CompressorStreamFactory
+—
+“gzip”, “bzip2”, “xz” adına
+göre doğru akış sınıfını yaratır.
+14
+
+===== SAYFA 15 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+KALIP 2  ·  YARATICI (CREATIONAL)
+Builder
+*Çok parçalı bir nesneyi tek bir dev kurucuyla değil, okunur adımlarla kurmak.
+02
+J•
+Problem: 7 parametreli “teleskop”
+kurucu
+j•
+Fikir: sipariş fişi gibi adım adım
+•
+Kod: Pizza örneği + zincirleme çağrı
+•
+Director: hazır menüler
+•
+Ne zaman? Dikkat! Gerçek dünya
+15
+
+===== SAYFA 16 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+BUILDER  ·  1 / 4  ·  PROBLEM
+Hangi “true” mantardı, hangisi zeytin?
+Senaryo: pizza siparişi. Boy ve hamur zorunlu; ek peynir, mantar, zeytin, mısır, sucuk isteğe bağlı.
+SEÇENEK A  ·  TEK DEV KURUCU
+// 7 parametre: hangisi neydi?
+zPizza p =
+new
+Pizza(
+"büyük"
+,
+"ince"
+,
+true
+,
+false
+,
+Štrue
+,
+true
+,
+false
+);
+š// Okuyan kişi Pizza sınıfını açıp bakmak
+zorunda.
+Listing 2.1  Okunmaz çağrı
+SEÇENEK B  ·  HER KOMBİNASYONA BİR KURUCU
+public
+Pizza(
+String
+boy,
+String
+hamur) { ... }
+public
+Pizza(
+String
+boy,
+String
+hamur,
+boolean
+peynir) { ... }
+public
+Pizza(
+String
+boy,
+String
+hamur,
+boolean
+peynir,
+boolean
+mantar) { ... }
+// 5 isteğe bağlı malzeme = 2^5 = 32 kurucu!
+Listing 2.2  “Teleskop kurucu”: her biri bir öncekinden uzun
+01
+Belirti 1
+—
+Okunmazlık
+Art arda gelen true/false'lar hiçbir anlam taşımaz.
+Sırayı
+karıştırmak derleyici hatası vermez; yanlış pizza gelir.
+02
+Belirti 2
+—
+Patlama
+%İsteğe bağlı her alan kurucu sayısını ikiye katlar. Yeni
+malzeme = sınıfı baştan yazmak.
+03
+Kök neden
+Nesnenin NASIL kurulduğu bilgisi, nesnenin kendisine
+(kurucusuna) sıkışmış. Kurma süreci çok adımlı ama kurucu tek
+adımlıdır.
+Soru
+Değişen: hangi isteğe bağlı parçaların seçildiği.
+Değişmeyen: Pizza nesnesinin kendisi.
+16
+
+===== SAYFA 17 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+BUILDER  ·  2 / 4  ·  FİKİR
+Kurma sürecini ayrı bir sınıfa çıkar: Builder
+Builder, parçaları tek tek toplar; en sonda tek bir çağrıyla bitmiş nesneyi verir.
+Kurucu kalabalığı biter
+.
+JBenzetme: sipariş fişi
+Kutucukları sırayla işaretlersiniz: boy
+✓
+, mantar
+✓
+, zeytin
+✓
+.
+Pizza en sonda, fiş kasaya gidince yapılır. Fiş = Builder, pizza =
+Ürün.
+Kazanç
+Çağrı okunur hle gelir; isteğe bağlı adımlar atlanır; yeni
+malzeme = Builder'a 1 metot.
+€šSINIF ŞEMASI
+İstemci
+main()
+PizzaMenu
++ margarita(): Pizza
++ karisik(): Pizza
+ Director
+(
+sık
+istenen
+tarifleri
+bilir
+—
+isteğe
+bağlı
+rol
+).
+)
+!"#PizzaBuilder
+$-
+boy, hamur
+%-
+ekPeynir, mantar, zeytin
+&+ mantar(): PizzaBuilder
+'+ zeytin(): PizzaBuilder
+(+ olustur(): Pizza
+)Builder
+012Pizza
+3-
+boy
+4-
+hamur
+5-
+ekPeynir
+6-
+mantar …
+Ürün
+kullanır
+ya da
+BCkullanır
+yaratır
+İstemci builder'ı doğrudan ya da director üzerinden kullanır; ürünü her iki yolda da builder yaratır.
+17
+
+===== SAYFA 18 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+BUILDER  ·  3 / 4  ·  KOD
+Adım 1: Ürün ve Builder
+Pizza'nın kurucusu private: dışarıdan kimse “new Pizza(...)” diyemez; tek yol Builder'dan geçer.
+ÜRÜN  ·  PIZZA
+public
+class
+Pizza {
+zprivate
+final
+String
+boy;
+// zorunlu
+Šprivate
+final
+String
+hamur;
+// zorunlu
+šprivate
+final
+boolean
+ekPeynir;
+// isteğe bağlı
+private
+final
+boolean
+mantar;
+private
+final
+boolean
+zeytin;
+// private: yalnızca Builder çağırabilir
+private
+Pizza(PizzaBuilder b) {
+this
+.boy = b.boy;
+this
+.hamur = b.hamur;
+this
+.ekPeynir = b.ekPeynir;
+this
+.mantar = b.mantar;
+this
+.zeytin = b.zeytin;
+}
+}
+ Listing 2.3  Ürün: alanlar final, kurucu private
+BUILDER  ·  PIZZABUILDER
+public
+class
+PizzaBuilder {
+%String
+boy, hamur;
+// zorunlu
+&boolean
+ekPeynir, mantar, zeytin;
+// varsayılan: false
+public
+PizzaBuilder(
+String
+boy,
+String
+hamur) {
+(this
+.boy = boy;
+this
+.hamur = hamur;
+)}
+0// Her adım "this" döndürür
+-
+> zincirleme çağrı
+public
+PizzaBuilder ekPeynir() { ekPeynir =
+true
+;
+return
+this
+; }
+2public
+PizzaBuilder mantar()   { mantar =
+true
+;
+return
+this
+; }
+3public
+PizzaBuilder zeytin()   { zeytin =
+true
+;
+return
+this
+; }
+4public
+Pizza olustur() {
+return
+new
+Pizza(
+this
+); }
+5}
+6Listing 2.4  Builder: adımlar + son adımda ürün
+Püf noktası
+Zorunlu alanlar Builder'ın kurucusunda, isteğe bağlılar ayrı metotlarda. Böylece “boysuz pizza” derleme aşamasında
+bile yazılamaz.
+18
+
+===== SAYFA 19 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+BUILDER  ·  3 / 4  ·  KOD
+Adım 2: Kullanım ve Director
+Zincirleme çağrı siparişi okunur yapar. Director ise sık istenen tarifleri hazır
+metotlar
+halinde
+sunar.
+0JKULLANIM  ·  ZİNCİRLEME ÇAĞRI
+Pizza p =
+new
+PizzaBuilder(
+"büyük"
+,
+"ince"
+)
+z.mantar()
+Š.zeytin()
+š.olustur();
+// Önceki: new Pizza("büyük","ince",true,false,true,true,false)
+// Şimdi: ne sipariş edildiği BAKINCA anlaşılıyor.
+Listing 2.5  Aynı pizza, okunur hli
+DIRECTOR  ·  HAZIR MENÜLER (İSTEĞE BAĞLI ROL)
+// Director: sık sipariş edilen tarifleri bilir
+public
+class
+PizzaMenu {
+public
+Pizza margarita() {
+return
+new
+PizzaBuilder(
+"orta"
+,
+"ince"
+)
+ .ekPeynir().olustur();
+!}
+"public
+Pizza karisik() {
+#return
+new
+PizzaBuilder(
+"büyük"
+,
+"kalın"
+)
+$.ekPeynir().mantar().zeytin().olustur();
+%}
+&}
+'// İstemci adımları bilmek zorunda değil:
+Pizza p =
+new
+PizzaMenu().karisik();
+)Listing 2.6  Director, builder adımlarını paketler
+01
+Zincir nasıl çalışır?
+mantar() this döndürür →
+üzerine .zeytin() yazılır →
+o da this döndürür →
+.olustur() pizzayı verir.
+02
+Yeni malzeme?
+6Builder'a 1 metot: misir().
+Pizza'ya 1 alan. Eski çağrıların
+hiçbiri bozulmaz.
+03
+Director ne zaman?
+9Aynı birkaç kombinasyon tekrar tekrar isteniyorsa. Yoksa atlayın
+—
+Builder tek başına
+yeterlidir.
+19
+
+===== SAYFA 20 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+BUILDER  ·  4 / 4  ·  NE ZAMAN? DİKKAT!
+Ne zaman kullanılır, bedeli nedir?
+Dört parametreli bir sınıf için Builder yazmak, çekiçle sinek öldürmektir.
+NE ZAMAN KULLAN?
+Z•
+Kurucu 4
+–
+5 parametreyi geçiyorsa
+, hele çoğu aynı
+tipteyse (true, true, false…).
+•
+Parametrelerin çoğu isteğe bağlıysa ve kombinasyon
+sayısı büyüyorsa.
+•
+Nesne yaratıldıktan sonra değişmesin (immutable)
+istiyorsanız: alanlar final, kurucu private
+.
+•
+Aynı adımlarla farklı çıktılar üretmek gerekiyorsa (pizza /
+pizzanın fişi / pizzanın web sayfası).
+DİKKAT  ·  BEDELİ
+•
+Her ürün için ikinci bir sınıf; kod neredeyse iki katına
+çıkar.
+•
+Zorunlu adımları unutursanız yarım nesne doğabilir
+—
+zorunluları Builder kurucusuna koyun
+.
+•
+2
+–
+3 alanlı basit sınıflarda gereksiz tören
+: düz kurucu
+yeterlidir.
+!"GERÇEK DÜNYADA NEREDE KARŞIMA ÇIKAR?
+java.lang.StringBuilder
+%sb.append("a").append(1).toString()
+—
+zincirleme
+adımlar, sonda tek ürün. Her gün kullandığınız Builder.
+java.net.http.HttpRequest
+(HttpRequest.newBuilder().uri(u).header(k,
+v).GET().build()
+—
+isteğe bağlı başlıklar, sonda build().
+Lombok @Builder
+1Sınıfın üstüne tek anotasyon; Builder sınıfını derleyici
+sizin yerinize üretir. Kalıp o kadar yaygın ki
+otomatikleşmiş.
+20
+
+===== SAYFA 21 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+KALIP 3  ·  DAVRANIŞSAL (BEHAVIORAL)
+Strategy
+*Bir işin farklı yapılış yollarını ayrı sınıflara çıkarıp çalışırken takıp
+çıkarmak.
+03
+J•
+Problem: büyüyen if zinciri
+•
+Fikir: algoritmayı takılabilir parça yap
+•
+Kod: Sepet + ödeme yöntemleri
+•
+Lambda ile tek satırda strategy
+•
+Ne zaman? Dikkat! Gerçek dünya
+21
+
+===== SAYFA 22 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+STRATEGY  ·  1 / 4  ·  PROBLEM
+Her yeni ödeme yöntemi Sepet sınıfını biraz daha bozuyor
+Senaryo:
+küçük bir e
+-
+ticaret sitesi
+. Önce yalnızca kart vardı; sonra PayPal, sonra kapıda ödeme istendi.
+KÖTÜ KOD  ·  TÜM ALGORİTMALAR TEK SINIFTA
+public
+class
+Sepet {
+zpublic
+void
+ode(
+String
+yontem,
+double
+tutar) {
+Šif
+(yontem.equals(
+"kart"
+)) {
+š// kart no doğrula, bankaya bağlan, onay al ...
+}
+else
+if
+(yontem.equals(
+"paypal"
+)) {
+// PayPal'a yönlendir, token al, doğrula ...
+}
+else
+if
+(yontem.equals(
+"kapida"
+)) {
+// kuryeye not düş, nakit/kart seçeneği ...
+}
+// Havale geldi: Sepet'i yine aç, yine değiştir,
+// yine tüm ödeme testlerini baştan koştur.
+}
+}
+Listing 3.1  Sepet sınıfı, ödeme algoritmalarının çöplüğüne dönüyor
+01
+Belirti 1
+—
+Şişme
+Sepet'in işi ürün tutmaktır; ama sınıfın yarısı banka
+protokolü oldu.
+Tek Sorumluluk ilkesi ihlali
+.
+#$02
+Belirti 2
+—
+Kırılganlık
+PayPal kodundaki bir hata, kart ödemesini de bozabilir; hepsi
+aynı metotta. Her ekleme bütün yöntemleri riske atar.
+03
+Kök neden
+“İşi KİM yapar” (Sepet) ile “iş NASIL yapılır” (ödeme
+algoritması) aynı yerde. Algoritma, onu çağıran sınıfa
+gömülmüş.
+Soru
+Değişen şey ne? →
+Ödeme ALGORİTMASI
+.
+Değişmeyen şey ne? → Sepet'in akışı: toplamı hesapla, öde, fiş kes
+.
+22
+
+===== SAYFA 23 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+STRATEGY  ·  2 / 4  ·  FİKİR
+Algoritmayı takılıp çıkarılabilir bir parça yap
+Her ödeme yöntemi kendi sınıfında yaşar. Sepet hangisinin takılı olduğunu bilmez; sadece “öde” der.
+Benzetme: navigasyon
+ZHaritada “araba / yürüyüş / bisiklet” seçersiniz.
+Uygulama aynı; sadece rota hesaplama algoritması
+değişir
+—
+hem de çalışırken, tek dokunuşla.
+Kalıpta üç rol
+Strategy (OdemeYontemi arayüzü) · Somut Strateji
+(KartOdeme, PaypalOdeme) · Context (Sepet:
+stratejiyi tutar ve çağırır, ama SEÇMEZ).
+Kazanç
+if zinciri yok olur; her algoritma ayrı test edilir;
+çalışma zamanında bile değiştirilir.
+SINIF ŞEMASI  ·  CONTEXT STRATEJİYİ TUTAR, SEÇMEZ
+Sepet
+-
+urunler: List
+-
+yontem: OdemeYontemi
+ + setOdemeYontemi(y)
+!+ ode()
+"Context
+#$%interface
+OdemeYontemi
+'+ ode(tutar)
+(Strategy
+)01KartOdeme
+2+ ode(tutar)
+345PaypalOdeme
+6+ ode(tutar)
+781 tane tutar
+9@Aİstemci (main) hangi stratejinin takılacağını seçer ve setOdemeYontemi ile Sepet'e verir.
+Somut stratejiler KartOdeme ve
+PaypalOdeme birbirini tanımaz; biri
+değişince diğeri etkilenmez.
+23
+
+===== SAYFA 24 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+STRATEGY  ·  3 / 4  ·  KOD
+Adım 1: Strateji arayüzü ve iki algoritma
+Arayüz tek metot içerir.
+Her ödeme yöntemi kendi sınıfında, kendi başına test edilir.
+STRATEGY  ·  ARAYÜZ
+// Tüm ödeme yöntemlerinin ortak sözleşmesi
+public
+interface
+OdemeYontemi {
+Švoid
+ode(
+double
+tutar);
+š}
+Listing 3.2  Tek metotlu arayüz
+SOMUT STRATEJİ  ·  KART
+public
+class
+KartOdeme
+implements
+OdemeYontemi {
+public
+void
+ode(
+double
+tutar) {
+System
+.out.println(tutar +
+" TL kartla ödendi"
+);
+}
+}
+Listing 3.3
+ !SOMUT STRATEJİ  ·  PAYPAL
+public
+class
+PaypalOdeme
+implements
+OdemeYontemi {
+$public
+void
+ode(
+double
+tutar) {
+%System
+.out.println(tutar +
+" TL PayPal ile ödendi"
+);
+&}
+'}
+(Listing 3.4
+)001
+Neden ayrı sınıflar?
+PayPal'ı değiştirmek için PaypalOdeme.java'yı
+açarsınız; KartOdeme ve Sepet'e dokunmazsınız. Yeni
+bir yöntem (HavaleOdeme) = yeni bir dosya, başka
+hiçbir şey.
+24
+
+===== SAYFA 25 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+STRATEGY  ·  3 / 4  ·  KOD
+Adım 2: Context
+—
+stratejiyi kullanır ama seçmez
+Sepet, OdemeYontemi tipinde bir alan tutar. Hangi nesnenin takılı olduğunu bilmeden ode() çağırır.
+CONTEXT  ·  SEPET
+public
+class
+Sepet {
+zprivate
+List
+<Urun>
+urunler =
+new
+ArrayList
+<>();
+Šprivate
+OdemeYontemi yontem;
+// takılabilir parça
+public
+void
+ekle(Urun u) { urunler.add(u); }
+public
+void
+setOdemeYontemi(OdemeYontemi y) {
+this
+.yontem = y;
+// dışarıdan takılır
+}
+public
+void
+ode() {
+double
+toplam = toplamHesapla();
+yontem.ode(toplam);
+// hangisi? Sepet
+bilmiyor
+}
+}
+Listing 3.5  Sepet.java'da “kart” ya da “paypal” kelimesi geçmez
+İSTEMCİ  ·  SEÇİM BURADA
+Sepet sepet =
+new
+Sepet();
+#sepet.ekle(
+new
+Urun(
+"Kitap"
+, 120));
+$sepet.setOdemeYontemi(
+new
+KartOdeme());
+%sepet.ode();
+// 120.0 TL kartla ödendi
+// Çalışırken değiştir
+—
+Sepet'e dokunmadan:
+'sepet.setOdemeYontemi(
+new
+PaypalOdeme());
+(sepet.ode();
+// 120.0 TL PayPal ile ödendi
+Listing 3.6  Aynı sepet, iki farklı algoritma
+Factory Method'dan farkı ne?
+Factory'de nesneyi üst sınıf YARATIR (kalıtım).
+Strategy'de
+nesne Context'e dışarıdan VERİLİR (bileşim).
+Değişen
+şey orada “hangi nesne”, burada “hangi algoritma”.
+25
+
+===== SAYFA 26 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+STRATEGY  ·  3 / 4  ·  KOD
+Bonus: tek metotlu arayüz = lambda
+Strategy'nin sınıf sayısı sizi korkutmasın. Java 8'den beri tek metotlu bir arayüz, bir satırlık lambda ile uygulanabilir.
+LAMBDA İLE STRATEJİ  ·  SINIF YAZMADAN
+// OdemeYontemi'nin tek metodu var
+-
+> lambda olur
+zsepet.setOdemeYontemi(
+Št
+-
+>
+System
+.out.println(t +
+" TL kapıda ödenecek"
+)
+š);
+sepet.ode();
+// 120.0 TL kapıda ödenecek
+// Sınıf yok, dosya yok; ama kalıp hl aynı kalıp.
+Listing 3.7  Fonksiyon da bir stratejidir
+JAVA'NIN KENDİSİ DE BÖYLE YAPAR  ·  COMPARATOR
+List
+<
+String
+> isimler =
+new
+ArrayList
+<>(
+List
+.of(
+"Zeynep"
+,
+"Ali"
+,
+"Mert"
+));
+// sort() = Context, Comparator = Strategy
+isimler.sort(
+Comparator
+.naturalOrder());
+// Ali, Mert, Zeynep
+ isimler.sort(
+Comparator
+.reverseOrder());
+// Zeynep, Mert, Ali
+!// Kendi algoritmanız: uzunluğa göre sırala
+isimler.sort((a, b)
+-
+> a.length()
+-
+b.length());
+#// Ali, Mert, Zeynep
+$Listing 3.8  sort() sıralamayı bilir, “neye göre”yi siz verirsiniz
+Ders çıkarımı
+Kalıp bir sınıf şeması değil, bir FİKİRDİR: “algoritmayı seçen taraf ile çalıştıran taraf
+ayrı olsun.” Dil size lambda veriyorsa, en yalın araç çoğu zaman en iyisidir.
+Aynı fikir, üç biçim
+Arayüz + sınıf (klasik) · lambda (Java 8+) · fonksiyon tipi (Go, TypeScript). Değişmeyen:
+Context hangi algoritmanın çalıştığını bilmez.
+26
+
+===== SAYFA 27 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+STRATEGY  ·  4 / 4  ·  NE ZAMAN? DİKKAT!
+Ne zaman kullanılır, bedeli nedir?
+İki varyant varsa ve üçüncüsü ufukta yoksa, basit
+bir if çoğu zaman
+doğru cevaptır.
+NE ZAMAN KULLAN?
+Z•
+Aynı işin 3+ farklı yapılış yolu varsa ve bunlar bağımsız
+değişiyorsa.
+•
+Bir sınıftaki if/switch, “hangi algoritma?” sorusunu
+cevaplıyorsa.
+•
+Algoritmayı çalışırken (kullanıcı seçimine göre) değiştirmek
+gerekiyorsa.
+•
+Alt sınıflar yalnızca TEK bir davranışta farklılaşıyorsa
+—
+kalıtım yerine bileşim.
+DİKKAT  ·  BEDELİ
+•
+İstemci tüm stratejileri tanımalı ve doğru seçimi yapmalı
+—
+seçim yükü ona geçer.
+•
+Her algoritma bir sınıf: 2 varyant için 4 dosya fazladan tören
+olabilir.
+•
+Stratejiler Context'in iç verisine ihtiyaç duyarsa arayüz
+şişmeye başlar.
+27
+
+===== SAYFA 28 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+KAPANIŞ  ·  01
+Üçü yan yana
+Hepsi aynı soruyu sorar: “değişen kısmı nereye koyarım?” Cevapları farklıdır.
+Factory Method
+JBuilder
+ZStrategy
+jAile
+zYaratıcı
+Yaratıcı
+Davranışsal
+Değişen şey
+HANGİ sınıftan nesne yaratılacağı
+Nesnenin NASIL (hangi parçalarla)
+kurulacağı
+HANGİ algoritmanın çalışacağı
+Çözdüğü belirti
+Her yerde tekrar eden “yarat + kullan” if
+zinciri
+7 parametreli / 32 tane kurucu
+Tek sınıfta biriken algoritma if zinciri
+Araç
+Kalıtım: alt sınıf olustur()'u ezer
+Ayrı sınıf + zincirleme çağrı + build()
+Bileşim: Context arayüz tipinde alan tutar
+Kodda nasıl tanırım?
+abstract X olustur();
+$return new SomutX();
+%new XBuilder(...).a().b().build()
+&setStrateji(y); ... y.calistir();
+'Bedeli
+(Sınıf sayısı
+×
+2 (ürün + fabrika)
+Her ürün için ikinci sınıf
+İstemci tüm stratejileri tanımalı
+Java'da gördüğünüz yer
+Calendar.getInstance()
+3StringBuilder.append()
+4list.sort(Comparator)
+56Ortak ders
+Üçü de Açık
+–
+Kapalı ilkesinin uygulamasıdır: yeni davranış = yeni sınıf; eski sınıfa dokunma.
+28
+
+===== SAYFA 29 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+CEVAPLAR
+1 → Builder (çok isteğe bağlı alan)   ·   2 → Strategy (aynı iş, farklı algoritma, çalışırken değişir)   ·   3 → Factory Meth
+od
+(yalnızca yaratılan tür değişiyor)   ·   Ek → Hayır: 2
+sabit varyant için düz if yeterli.
+KAPANIŞ  ·  02  ·  MİNİ TEST
+Hangi kalıp? Neden?
+Üç senaryo. Önce belirtiyi bulun, sonra kalıbı. Cevaplar alt şeritte
+—
+önce kendiniz deneyin.
+1
+ŠKullanıcı kayıt formu
+Kayıt nesnesinde 12 alan var; yalnızca
+e
+-
+posta ve şifre zorunlu, geri kalan
+10'u isteğe bağlı. Kurucu çağrıları
+okunmaz
+halde
+.
+2
+Harita uygulaması
+Rota “araba / yürüyüş / bisiklet / toplu
+taşıma” seçeneklerine göre farklı
+hesaplanıyor. Kullanıcı çalışırken
+seçeneği değiştirebiliyor.
+3
+Oyun: düşman üretimi
+Her bölüm farklı türde düşman
+üretiyor (Goblin, Ork, Ejderha).
+Düşmanı üretip sahneye yerleştiren
+kod bölümden bölüme aynı; yalnızca
+tür değişiyor.
+Ek soru
+!Bir sınıfta yalnızca iki ödeme türü var (kart, nakit) ve üçüncüsü planda yok. Bir arkadaşınız Strategy öneriyor. Kabul eder m
+isi
+niz? Gerekçeniz?
+29
+
+===== SAYFA 30 =====
+Yazılım Mühendisliği  ·  Tasarım Kalıpları  ·  Factory Method · Builder · Strategy
+KAPANIŞ  ·  03
+Özet ve kaynaklar
+Bu derste aklınızda kalması gereken tek cümle: değişeni, değişmeyenden ayır.
+1
+ZFactory Method
+“Hangi nesne?” kararını tek bir metoda (olustur) taşı;
+alt sınıf cevaplasın.
+2
+ŠBuilder
+Çok parçalı nesneyi dev kurucuyla değil, okunur adımlarla kur;
+sonda build().
+3
+Strategy
+Algoritmayı arayüz arkasına al, Context'e dışarıdan tak; if zinciri
+kaybolsun.
+4
+Hepsinin uyarısı
+Varyant azsa kalıp fayda değil yük getirir. Basit çözüm
+yetiyorsa basit çözüm doğrudur.
+DAHA FAZLASI İÇİN
+refactoring.guru/design
+-
+patterns
+Her kalıp için çizimli anlatım + 9 dilde kod. Bu konunun en anlaşılır
+ücretsiz kaynağı.
+Head First Design Patterns (Freeman, Robson)
+ Üniversite 1
+–
+2. sınıf için yazılmış, görsel ağırlıklı kitap. Strategy ile
+başlar.
+java
+-
+design
+-
+patterns.com
+"Her kalıbın çalışan Java projesi (GitHub: iluwatar/java
+-
+design
+-
+patterns).
+#Christopher Okhravi
+—
+YouTube
+$Head First kitabını tahtada anlatan video serisi; Strategy ve Factory
+bölümleri çok iyi.
+Gamma, Helm, Johnson, Vlissides (1994)
+&“Gang of Four”
+—
+kalıpları adlandıran özgün kitap. Referans için; ilk
+okuma için değil.
+30
+
+===== SAYFA 31 =====
+
+EK
+Design Patterns
+*in AI
+-
+Assisted
+:Software Development
+JTasarım kalıpları üretken yapay zek çağında ne ifade ediyor?
+BU BÖLÜMDE
+j•
+Kalıplar hl geçerli mi?
+•
+Değişen şey: yazmak → seçmek
+•
+AI çıktısını incelemek
+•
+Gereksiz karmaşıklık riski
+•
+Ortak dil olarak kalıplar
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 4: Yazılım Kalıpları  ·  K. Köhler
+34
+
+===== SAYFA 32 =====
+
+EK  ·  01
+Kalıplar hl geçerli mi?
+Kısa yanıt: evet. Uzun yanıt: kalıplar kod parçacığı değil, tekrar eden tasarım problemlerine verilen adlandırılmış cevaplard
+ır.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 4: Yazılım Kalıpları  ·  K. Köhler
+35
+PjProblemler değişmedi
+Nesne yaratmanın karmaşıklığı, davranışı
+çalışma zamanında değiştirme ihtiyacı, bir
+değişikliğin sisteme yayılması
+—
+bunların
+hiçbiri yapay zekyla ortadan kalkmadı.
+Değişen şey üretim hızı
+Kod üretmek ucuzladı. Ama kodu
+ANLAMAK, sürdürmek ve doğru yapıyı
+seçmek ucuzlamadı; hatta daha çok kod
+daha çok inceleme demek
+.
+Kalıplar bir sözlüktür
+“Burada bir Strategy var” demek, otuz
+satır açıklama yapmaktan hızlıdır. Bu ekip
+içinde de, yapay zekyla konuşurken de
+geçerlidir.
+„
+Kalıp bilmek, kod yazmayı değil, kodun neden o şekilde olduğunu anlamayı sağlar.
+—
+Bu ekin ana fikri
+Dikkat:
+yapay zek bir kalıbı doğru adlandırabilir ama yanlış yerde önerebilir. Adı bilmek ile yerini bilmek farklı şeylerdir.
+
+===== SAYFA 33 =====
+
+EK  ·  02
+Sizin işiniz nasıl değişti?
+Eskiden sınavda “Factory Method'u yaz” denirdi. Bugün asıl beceri, üretilen tasarımı yargılamaktır.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 4: Yazılım Kalıpları  ·  K. Köhler
+36
+Pj01
+zEzberlemek  →  Seçmek
+Kalıbın iskeletini akıldan yazmak artık ayırt edici bir beceri değil. Ayırt edici olan: bu problem gerçekten bu kalıbı mı ist
+iyo
+r?
+02
+Yazmak  →  İncelemek
+Üretilen tasarımı okuyup “burada hangi kalıp var, doğru mu uygulanmış, eksiği ne?” diye sorabilmek.
+03
+Eklemek  →  Eksiltmek
+Yapay zek genellikle daha ÇOK yapı önerir. Gereksiz katmanı fark edip kaldırmak, katman eklemekten daha değerli bir karar h
+lin
+e geldi.
+ !04
+"Kodu bilmek  →  Sonuçlarını bilmek
+Her kalıbın bir bedeli var (ek sınıf, ek dolaylılık, daha zor izleme). Kitaptaki “Consequences” bölümleri tam da bunun için v
+ar.
+$%Sınav ölçütü de bu:
+sizden bir kalıbın UML'ini ezberden çizmeniz değil, verilen bir problemde hangi kalıbın uygun olduğunu gerekçesiyle
+söylemeniz ve uygun olmayan bir öneriyi savunulabilir biçimde reddetmeniz beklenir.
+
+===== SAYFA 34 =====
+
+EK  ·  03
+AI'nın ürettiği tasarımı incelemek
+Üretilen kodu kabul etmeden önce geçirilecek beş soruluk basit bir süzgeç.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 4: Yazılım Kalıpları  ·  K. Köhler
+37
+Pj01
+zHangi kalıp burada? Adını koyabiliyor muyum?
+Adını koyamıyorsanız ya tanımadığınız bir kalıptır ya da kalıp değildir
+—
+ikisi de durup bakmayı gerektirir.
+02
+Bu kalıbın çözdüğü problem bende gerçekten var mı?
+Kitaptaki “Ne zaman kullanılır?” listesiyle karşılaştırın. Tek bir varyant varsa Strategy'ye, tek bir ürün tipi varsa Factory
+'ye
+gerek yoktur.
+03
+Kaç yeni dosya/sınıf/arayüz geldi? Karşılığı ne?
+Üç satırlık bir if yerine dört sınıf geldiyse, kazanılan esnekliğin gerçekten gerekli olduğunu gösterebilmelisiniz.
+04
+"Bu kod test edilebilir mi?
+#Bağımlılıklar dışarıdan verilebiliyor mu, yoksa içeride mi yaratılıyor? (Singleton burada tipik bir tuzaktır.)
+05
+'Altı ay sonra bunu okuyan biri anlar mı?
+Kalıbın adı kodda görünüyor mu (ör. PaymentStrategy), yoksa yapı gizli mi kalmış?
+Altın kural:
+anlamadığınız bir tasarımı teslim etmeyin. Kabul ettiğiniz her satırın sorumluluğu
+—
+kim yazdıysa yazsın
+—
+sizindir.
+
+===== SAYFA 35 =====
+
+EK  ·  04
+Yeni ve en yaygın risk: gereksiz karmaşıklık
+Yapay
+zeka
+“iyi mühendislik” görüntüsü veren yapıyı üretmeye eğilimlidir
+—
+istenmemiş olsa bile.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 4: Yazılım Kalıpları  ·  K. Köhler
+38
+PjBelirti 1
+—
+Tek gerçeklemeli arayüz
+zBir arayüz var, ama onu gerçekleyen tek bir sınıf var ve ikincisi gündemde
+değil. Bu bir soyutlama değil, fazladan bir dosyadır.
+Belirti 2
+—
+Yaratma zinciri
+Nesneye ulaşmak için Factory → Builder → Director sırayla geçiliyor; oysa
+iki alanlı basit bir yapı yaratılıyor.
+Belirti 3
+—
+Konfigürasyon için kalıp
+Değişmeyecek bir davranış için Strategy; hiç geri alınmayacak işlemler için
+Command.
+Belirti 4
+—
+Adı olmayan kalıp
+Yapı kalıba benziyor ama isimler bunu söylemiyor: Handler'a Manager,
+Observer'a Helper denmiş.
+Karşı ilaç: kitabın kendi uyarıları
+Köhler her kalıbın “Consequences” bölümünde artan karmaşıklığa dikkat çeker
+—
+ve 4.11'de bunun uç hlini anti
+-
+pattern olarak adl
+andırır.
+Basit
+çözüm yeterliyse basit çözüm doğru çözümdür.
+
+===== SAYFA 36 =====
+
+EK  ·  05
+Kalıplar,
+yapay
+zekayla
+konuşurken ortak dildir
+Kalıp adı kullanmak isteğinizi kısaltır ve sonucu denetlenebilir kılar.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 4: Yazılım Kalıpları  ·  K. Köhler
+39
+PjBelirsiz istek
+z“Ödeme kodunu daha esnek yap.”
+Sonuç: ne çıkacağı belirsiz; muhtemelen
+fazladan katman.
+Kalıp adıyla istek
+“Ödeme yöntemlerini Strategy kalıbıyla
+ayır; seçimi çağıran yapsın.”
+Sonuç: beklentiniz nettir
+—
+ve çıktının
+doğru olup olmadığını sınayabilirsiniz.
+Sınırı da söyleyin
+“Yeni arayüz ekleme, var olan üçü kullan.”
+Kısıt vermek, gereksiz yapı üretmenin en
+etkili panzehiridir.
+Ama tersi de doğru
+Kalıp adı vermek doğruluğu garanti etmez
+Yanlış kalıbı çok temiz biçimde uygulamış bir çıktı, doğru kalıbı dağınık
+uygulamış bir çıktıdan daha tehlikelidir.
+Önce problemi tarif edin, sonra kalıbı
+Kalıbı siz seçemiyorsanız, önce problemi anlatıp “hangi kalıp uygun ve
+neden?” diye sorun; gerekçeyi siz denetleyin.
+Bağlantı:
+bu, Bölüm 2.2.1'deki isimlendirme kurallarının doğrudan devamıdır
+—
+tasarım kalıplarının yerleşik adlarını kullanın, yeni ad
+uydurmayın.
+
+===== SAYFA 37 =====
+
+EK  ·  06
+Cargo cult'un yeni
+hali
+*Kitap 4.11.5'te bunu zaten adlandırıyor:
+kodu, ne işe yaradığını tam anlamadan kopyalamak
+.
+:Yazılım Mimarisi ve Tasarımı  ·  Bölüm 4: Yazılım Kalıpları  ·  K. Köhler
+40
+Pj„
+Yazılım geliştirmede cargo cult çoğu kez Stack Overflow ya da ChatGPT ile başlar: çözümler düşünülmeden
+kopyalandığında.
+—
+Köhler, Bölüm 4.11.5
+Etki 1
+—
+Problem çözülmez
+Alınan kod başka bir bağlam için tasarlanmıştır;
+sizin probleminizi çözmeyebilir ya da yanlış
+yapılandırılır.
+Etki 2
+—
+Teknik borç
+Düşünülmeden kopyalanan kod birikir; yazılım
+anlaşılmaz ve bakımı zor hle gelir. Kopyalanan
+kod mimari kararlarınıza da uymalıdır.
+Etki 3
+—
+Öğrenme durur
+Yüzeysel kopyalamada altta yatan kavramlar
+anlaşılmaz; sonraki problemleri çözmek daha
+da zorlaşır.
+Kitabın önerdiği karşı önlemler bugün de aynen geçerli:
+temelleri öğrenmek · çözümleri sorgulamak (code review, eşli programlama) · hata
+ayıklayıcıyla kodu adım adım izleyip davranışını anlamak.
+Ölçüt:
+bir kodu açıklayamıyorsanız, o kod henüz sizin değildir.
+
+===== SAYFA 38 =====
+
+EK  ·  ÖZET
+Bu ekten çıkarılacaklar
+Bu sunumda işlenen kalıplar: Factory Method · Builder · Strategy. (
+bakınız
+:
+https://
+refactoring.guru
+/design
+-
+patterns
+)
+:Yazılım Mimarisi ve Tasarımı  ·  Bölüm 4: Yazılım Kalıpları  ·  K. Köhler
+41
+Pj01
+zKalıplar geçerliliğini koruyor
+Çünkü çözdükleri problemler
+—
+yaratma karmaşıklığı, değişen davranış, yayılmayı sınırlama
+—
+hl duruyor.
+02
+Asıl beceri seçmek
+Doğru kalıbı, doğru problemde, gerekçesiyle seçmek.
+Kod iskeletini üretmek artık işin kolay kısmı.
+03
+İkinci beceri incelemek
+Beş soruluk süzgeç: hangi kalıp · problem gerçek mi · maliyeti ne · test edilebilir mi · okunur mu.
+04
+"Üçüncü beceri eksiltmek
+#Tek gerçeklemeli arayüz, gereksiz yaratma zinciri, adı konmamış kalıp
+—
+hepsi gereksiz karmaşıklığın belirtisi.
+05
+'Sorumluluk devredilmez
+(Anlamadığınız kodu teslim etmeyin. Kabul ettiğiniz her satır sizindir.
+Tartışma sorusu:
+Bir
+yapay
+zeka
+asistanı, iki ödeme yöntemi olan küçük bir sepet için Strategy + Factory Method + Builder'ı birlikte önerdi.
+Hangisini kabul eder, hangisini reddedersiniz
+—
+ve gerekçeniz ne olur?

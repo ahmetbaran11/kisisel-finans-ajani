@@ -1,0 +1,2515 @@
+[toplam 46 sayfa]
+
+===== SAYFA 1 =====
+
+YAZILIM MİMARİSİ VE TASARIMI
+Tasarım Kalıpları
+Adapter · Iterator · Composite · Decorator · Facade · State
+JOkul hayatından örneklerle  ·  Bu ders saatinde ele alınacak kalıplar:
+•
+Adapter
+—
+Uyumsuz sınıfı, beklenen arayüze çeviren bir ara sınıf yaz. Ne eski sınıfı ne de kullanan kodu değiştir
+•
+Iterator
+—
+Bir koleksiyonun içini açmadan, elemanlarını sırayla gezmeyi sağla
+•
+Composite
+—
+Tek parça ile parçalardan oluşan grubu aynı arayüzle kullan; ağaç kendi kendini toplasın
+•
+Decorator
+—
+Bir nesneye, sınıfını değiştirmeden, onu sararak yeni özellik ekle
+•
+Facade
+—
+Karmaşık bir alt sistemin önüne basit, tek bir kapı koy
+•
+State
+—
+Her durumu ayrı bir sınıf yap; nesne ne yapacağını o anki durum nesnesine sorsun
+Bölüm 4 · Kısım III ile eşleşir (anti
+-
+kalıplar kendi sunumunuzda)  ·  Kodlar: tasarim
+-
+kaliplari/src/okul/hafta3/  (Decorator, Fa
+cade: hafta4/  ·  State: hafta5/)
+
+===== SAYFA 2 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+İNFOGRAFİK ÖZET  ·
+Altı kalıp, altı küçük hikye
+Kod yok, terim yok. Her kalıp günlük hayattan tek bir resim; en altta da uzak durulacak beş kötü alışkanlık.
+08
+zAdapter
+ŠAraya uyduran parça
+šFiş prize uymuyor mu? Araya adaptör tak; fişi de
+prizi de değiştirmene gerek kalmaz.
+09
+ Iterator
+ Sıradaki hangisi?
+Çıkartmalara sırayla bak. Nasıl dizildiklerini
+bilmene gerek yok; “sonraki” demen yeter.
+10
+# Composite
+$ Kutu içinde kutu
+% “Kaç oyuncak var?” diye sor: her küçük kutu kendi
+içini sayar, büyük kutu toplar.
+'()0 14
+1 Decorator
+2 Üstüne ekle
+3 Sade dondurmaya sos, sonra fındık ekle.
+Dondurma aynı; her kat yeni bir tat katar.
+15
+9 Facade
+@ Tek tuşla hepsi
+Tek tuşa bas: TV açılır, ışık yanar, ses ayarlanır.
+Arkada neler olduğunu bilmen gerekmez.
+19
+G State
+H Duruma göre davran
+I Işık aynı ışık: kırmızıyken “dur”, yeşilken “geç” der.
+Durumu değişince davranışı değişir.
+BUNLARI
+S YAPMA
+T Big Ball of Mud
+U Her şeyin üst üste yığıldığı oda
+God Object
+W Her işi tek başına yapmaya
+çalışan çocuk
+Spaghetti Code
+` Birbirine dolanmış kulaklık
+kablosu
+b Reinventing the Wheel
+c Bisiklet varken tekerleği baştan
+icat etmek
+e Cargo Cult
+f Anlamadan kopya çekmek
+2
+
+===== SAYFA 3 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+·  YOL HARİTASI
+23 GoF kalıbı içinde neredeyiz?
+Kırmızı kutular bu haftanın kalıplarıdır; H1
+–
+H5 her kalıbın anlatıldığı haftayı gösterir. Decorator, Facade ve State bu haftaya
+alındı.
+YARATICI  ·  5 KALIP
+ZNesne nasıl yaratılır?
+01
+Factory Method
+H1
+€š02
+Builder
+H1
+07
+Singleton
+H2
+11
+Abstract Factory
+H4
+12
+Prototype
+H4
+YAPISAL  ·  7 KALIP
+Nesneler nasıl birleşir?
+08   Adapter
+H3
+!"10   Composite
+H3
+#$13
+Bridge
+H4
+%&14   Decorator
+H3
+'(15   Facade
+H3
+)016
+Flyweight
+H4
+1217
+Proxy
+H4
+34DAVRANIŞSAL  ·  11 KALIP
+Nesneler nasıl iş bölüşür?
+03
+Strategy
+H1
+8904
+Chain of Responsibility
+H2
+@A05
+Command
+H2
+BC06
+Observer
+H2
+DE09   Iterator
+H3
+FG18
+Template Method
+H5
+HI19   State
+H3
+PQ20
+Mediator
+H5
+RS21
+Memento
+H5
+TU22
+Visitor
+H5
+VW23
+Interpreter
+H5
+3
+
+===== SAYFA 4 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+HAFTA 3  ·  PLAN
+Bu sunumun planı
+Altı kalıp, iki soru: nesneleri birbirine nasıl bağlarız, davranışı nasıl esnek tutarız?
+08  Adapter
+ZYapısal  ·  Adaptör
+Uyumsuz sınıfı, beklenen arayüze çeviren bir ara
+sınıf yaz. Ne eski sınıfı ne de kullanan kodu
+değiştir.
+09
+Iterator
+šDavranışsal  ·  Yineleyici
+Bir koleksiyonun içini açmadan, elemanlarını
+sırayla gezmeyi sağla.
+10
+Composite
+Yapısal  ·  Bileşik
+Tek parça ile parçalardan oluşan grubu aynı
+arayüzle kullan; ağaç kendi kendini toplasın.
+14
+Decorator
+Yapısal  ·  Süsleyici
+Bir nesneye, sınıfını değiştirmeden, onu sararak
+yeni özellik ekle.
+ 15
+Facade
+!Yapısal  ·  Ön Yüz
+Karmaşık bir alt sistemin önüne basit, tek bir
+kapı koy.
+19
+State
+%Davranışsal  ·  Durum
+Her durumu ayrı bir sınıf yap; nesne ne
+yapacağını o anki durum nesnesine sorsun.
+4
+
+===== SAYFA 5 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+08
+Adapter
+*Adaptör  ·  Gang of Four
+—
+Yapısal Kalıp
+GÜNLÜK HAYATTA
+JKALIBIN FİKRİ
+Uyumsuz sınıfı, beklenen arayüze çeviren bir ara sınıf yaz. Ne eski
+sınıfı ne de kullanan kodu değiştir.
+5
+
+===== SAYFA 6 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 08  ·  PROBLEM
+Kalıp olmadan nasıl yazardık?
+Amerika'dan
+nakil
+gelen
+öğrencinin
+karnesinde
+A, B, C
+yazıyor
+. Bizim
+sistem
+100'lük not
+bekliyor
+. Araya
+bir
+çevirmen
+lazım
+;
+tıpkı
+priz
+adaptörü
+gibi
+.
+0JÖNCE  ·  KALIPSIZ KOD
+Pjvoid
+yazdir(String ad, Object karne) {
+z
+if
+(karne instanceof TurkKarnesi) {
+Š
+TurkKarnesi t = (TurkKarnesi) karne;
+š
+yaz(t.yuzlukNot("Matematik"));
+}
+else
+if
+(karne instanceof AmerikanKarnesi) {
+AmerikanKarnesi a = (AmerikanKarnesi) karne;
+String harf = a.getLetterGrade("Math");
+if
+(harf.equals("A")) yaz(95);
+else
+if
+(harf.equals("B")) yaz(80);
+// ...
+}
+}
+Bu kod projede yoktur; yalnızca karşılaştırma içindir.
+NEDEN SORUN?
+ !01
+"Çeviri mantığı karneyi yazdıran kodun
+içine karıştı
+02
+%Alman karnesi (1
+-
+6 arası) gelirse bu
+metot yine büyür
+&'03
+(Aynı çeviri başka yerde gerekirse
+kopyala
+-
+yapıştır yapılır
+6
+)0
+
+===== SAYFA 7 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 08  ·  ÇÖZÜM
+Çözümün sınıfları
+Kutular örnekteki gerçek Java sınıflarıdır; sağda her birinin kalıptaki rolü yazıyor.
+YAPI  ·  SINIF DİYAGRAMI
+Şekil 8.1  AdapterDemo.java içindeki sınıflar ve ilişkileri
+KALIPTAKİ ROLLER
+01
+KarneYazici
+İstemci
+02
+NotKaynagi
+Hedef arayüz
+03
+AmerikanKarneAdaptoru
+ Adaptör
+!"04
+#AmerikanKarnesi
+$Uyarlanan
+7
+%
+
+===== SAYFA 8 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 08  ·  ÇÖZÜM
+Çalışma anında akış
+Yukarıdan aşağıya okuyun: her ok bir metot çağrısı, kesikli ok dönen sonuçtur.
+AKIŞ  ·  SIRA DİYAGRAMI
+Şekil 8.2  AdapterDemo.java çalışırken nesneler arasındaki çağrılar
+ADIM ADIM
+01
+Adaptör, istemcinin beklediği
+NotKaynagi arayüzünü uygular
+02
+İçinde uyumsuz AmerikanKarnesi
+nesnesini taşır
+03
+Çağrıyı çevirir: ders adı → course,
+harf → 100'lük puan
+Uyumsuz sınıfı, beklenen arayüze
+çeviren bir ara sınıf yaz.
+Ne eski
+sınıfı ne de kullanan kodu değiştir.
+8
+
+===== SAYFA 9 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 08  ·  ÖRNEK ÇÖZÜM
+Java kodu ve çıktısı
+AdapterDemo.java  ·  1/2
+@Zpublic
+class
+AdapterDemo {
+j
+public
+static
+void
+main(String[] args) {
+z
+KarneYazici yazici =
+new
+KarneYazici();
+Š
+yazici.yazdir("Ali (Ankara)",
+š
+new
+TurkKarnesi());
+// [1]
+AmerikanKarnesi john =
+new
+AmerikanKarnesi();
+System.out.println(
+"John'un asıl karnesi: Math="
++ john.getLetterGrade("Math"));
+// [2]
+// John'un karnesini adaptörle sarıyoruz
+yazici.
+yazdir
+("John (Boston)",
+new
+AmerikanKarneAdaptoru(john));
+// [3]
+}
+}
+// İSTEMCİ: yalnızca NotKaynagi'ni tanır
+class
+KarneYazici {
+!
+void
+yazdir(String ad, NotKaynagi k)
+{
+"
+System.out.println(ad + "
+-
+> Matematik: "
+#
++
+k.yuzlukNot
+("Matematik")
+$
++ ", Fizik: " +
+k.yuzlukNot
+("Fizik"));
+%
+}
+&}
+'// HEDEF ARAYÜZ: sistemin beklediği şey
+interface
+NotKaynagi {
+)
+int
+yuzlukNot
+(String ders);
+0}
+12AdapterDemo.java  ·  2/2
+34// Zaten uyumlu olan sınıf
+class
+TurkKarnesi
+implements
+NotKaynagi {
+6
+public
+int
+yuzlukNot
+(String ders) {
+7
+return
+ders.equals("Matematik") ? 78 : 64;
+8
+}
+9}
+@// UYARLANAN: değiştiremeyiz; harf notu verir
+class
+AmerikanKarnesi
+{
+B
+String getLetterGrade(String course) {
+C
+return
+course.equals("Math") ? "A" : "C";
+D
+}
+E}
+F// ADAPTÖR: NotKaynagi gibi görünür, karneyi sarar
+Gclass
+AmerikanKarneAdaptoru
+implements
+NotKaynagi {
+H
+private
+final
+AmerikanKarnesi
+karne;
+I
+AmerikanKarneAdaptoru(AmerikanKarnesi karne) {
+P
+this
+.karne = karne;
+Q
+}
+R
+public
+int
+yuzlukNot
+(String ders) {
+S
+String course = ders.equals("Matematik")
+T
+? "Math" : "Physics";
+U
+String harf = karne.getLetterGrade(course);
+V
+switch
+(harf) {
+W
+case
+"A":
+return
+95;
+X
+case
+"B":
+return
+80;
+Y
+case
+"C":
+return
+65;
+`
+default
+:
+return
+40;
+a
+}
+b
+}
+c}
+dePROGRAM ÇIKTISI
+fg[1]
+Ali (Ankara)
+-
+> Matematik: 78, Fizik: 64
+h[2]
+John'un asıl karnesi: Math=A
+[3]
+John (Boston)
+-
+> Matematik: 95, Fizik: 65
+pqDİKKAT
+KarneYazici ve AmerikanKarnesi sınıflarında
+tek satır değişmedi. Bütün çeviri adaptörün
+içinde.
+sDosyanın tamamı: önce 1/2, sonra 2/2. Çalıştırma: java AdapterDemo.java (dosyadaki ilk sınıf main içermelidir).
+9
+
+===== SAYFA 10 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 08  ·  DEĞERLENDİRME
+Ne zaman kullanılır? Nelere dikkat edilir?
+NE ZAMAN KULLANILIR?
+0JHazır bir sınıfı kullanmak istiyorsun ama arayüzü
+uymuyorsa
+PjDeğiştiremediğin dış kütüphaneleri sisteme bağlarken
+Eski ve yeni sistemi birlikte çalıştırırken
+DİKKAT ET
+!
+Her uyumsuz sınıf için ayrı adaptör gerekir
+!
+Kendi kodunu değiştirebiliyorsan önce onu
+düzeltmeyi düşün
+MİNİ SORU
+Almanya'dan gelen öğrencinin karnesi 1 (en iyi) ile 6 (en kötü) arasında not veriyor. Sisteme eklemek için ne
+yazarsın?
+Başka bir ülke gelseydi mevcut hiçbir
+sınıfa dokunmaz, yalnızca yeni bir
+adaptör sınıfı eklerdik
+.
+10
+
+===== SAYFA 11 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+15
+Facade
+*Ön Yüz  ·  Gang of Four
+—
+Yapısal Kalıp
+GÜNLÜK HAYATTA
+JSistemdeki
+Bürokrasi
+sorunu
+Okula kayıt olurken muhasebe, kütüphane, servis…
+tek tek dolaşmak yerine kayıt masasına gidersin; o
+hepsini senin için halleder.
+ZKALIBIN FİKRİ
+Karmaşık bir alt sistemin önüne basit, tek bir kapı koy.
+11
+
+===== SAYFA 12 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 15  ·  PROBLEM
+Kalıp olmadan nasıl yazardık?
+Kayıt için dört ayrı birimin doğru sırayla çağrılması gerekiyor. Bunu her kullanan kodun bilmesini istemiyoruz.
+ÖNCE  ·  KALIPSIZ KOD
+Pj//
+Veli her adımı ve sırayı bilmek zorunda
+Muhasebe muhasebe =
+new
+Muhasebe();
+ŠSinifAtama atama =
+new
+SinifAtama();
+šKutuphane kutuphane =
+new
+Kutuphane();
+ServisBurosu servis =
+new
+ServisBurosu();
+muhasebe.odemeAl("Ali");
+String sinif = atama.sinifVer("Ali");
+kutuphane.kartCikar("Ali");
+servis.kaydet("Ali", sinif);
+// Sırayı karıştırırsan?
+Bu kod projede yoktur; yalnızca karşılaştırma içindir.
+NEDEN SORUN?
+ 01
+!Her istemci dört sınıfı da tanımak zorunda
+02
+$Adımların sırası her yerde yeniden yazılıyor
+03
+'Kayıt süreci değişirse bütün istemciler değişir
+12
+
+===== SAYFA 13 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 15  ·  ÇÖZÜM
+Çözümün sınıfları
+Kayıt
+masası
+amacı
+alt
+sistemeleri
+gizlemek
+değil
+, alt
+sistemleri
+kullanmayı
+kolaylaştıran
+basitleştirilmiş
+arayüz
+0JYAPI  ·  SINIF DİYAGRAMI
+Şekil 15.1  FacadeDemo.java içindeki sınıflar ve ilişkileri
+KALIPTAKİ ROLLER
+01
+Veli (main)
+İstemci
+02
+KayitMasasi
+Ön yüz
+03
+Muhasebe · SinifAtama
+ Alt sistem
+!"04
+#Kutuphane · ServisBurosu
+$Alt sistem
+13
+
+===== SAYFA 14 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 15  ·  ÇÖZÜM
+Çalışma anında akış
+Yukarıdan aşağıya okuyun: her ok bir metot çağrısı, kesikli ok dönen sonuçtur.
+AKIŞ  ·  SIRA DİYAGRAMI
+Şekil 15.2  FacadeDemo.java çalışırken nesneler arasındaki çağrılar
+ADIM ADIM
+01
+İstemci yalnızca kayitOl(ad) çağırır
+02
+Ön yüz alt sistemleri doğru sırayla
+çalıştırır
+03
+Alt sistem sınıfları ön yüzden
+habersizdir; hl tek tek de
+kullanılabilir
+Karmaşık bir alt sistemin önüne basit, tek
+bir kapı koy.
+14
+
+===== SAYFA 15 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 15  ·  ÖRNEK ÇÖZÜM
+Java kodu ve çıktısı
+FacadeDemo.java  ·  1/2
+@Z// İSTEMCİ (veli): yalnızca kayıt masasını tanır
+public
+class
+FacadeDemo {
+z
+public
+static
+void
+main(String[] args) {
+Š
+KayitMasasi masa =
+new
+KayitMasasi();
+š
+// altı satırlık çıktı bu tek çağrıdan gelir
+masa.kayitOl("Ali");
+}
+}
+// ÖN YÜZ: dört birimi ve sırayı yalnızca o bilir
+class
+KayitMasasi {
+private
+final
+Muhasebe
+muhasebe
+=
+new
+Muhasebe();
+private
+final
+SinifAtama
+sinifAtama
+=
+new
+SinifAtama();
+private
+final
+Kutuphane
+kutuphane
+=
+new
+Kutuphane();
+private
+final
+ServisBurosu
+servis
+=
+new
+ServisBurosu();
+void
+kayitOl(String ad) {
+System.out.println(
+!
+ad + " kayıt oluyor:");
+// [1]
+"muhasebe.
+odemeAl(ad);
+// [2]
+#
+String
+sinif
+=
+sinifAtama.
+sinifVer(ad);
+// [3]
+$kutuphane.
+kartCikar(ad);
+// [4]
+%servis.
+kaydet(ad, sinif);
+// [5]
+&
+System.out.println("  Kayıt tamam!");
+// [6]
+'
+}
+(}
+)0FacadeDemo.java  ·  2/2
+12// ALT SİSTEM: dört ayrı birim, ön yüzden habersiz
+class
+Muhasebe {
+4
+void
+odemeAl
+(String ad) {
+5
+System.out.println("  Muhasebe: " + ad
+6
++ " ödemesi alındı");
+}
+8}
+9class
+SinifAtama {
+@
+String
+sinifVer(
+String ad) {
+A
+System.out.println("  Sınıf atama: " + ad
++ "
+-
+> 9
+-
+B");
+C
+return
+"9
+-
+B";
+D
+}
+E}
+Fclass
+Kutuphane {
+G
+void
+kartCikar(
+String ad) {
+H
+System.out.println("  Kütüphane: " + ad
+I
++ " için kart basıldı");
+}
+Q}
+Rclass
+ServisBurosu {
+S
+void
+kaydet
+(String ad, String sinif) {
+T
+System.out.println("  Servis: " + ad
+U
++ " (" + sinif + ") eklendi");
+V
+}
+W}
+XYPROGRAM ÇIKTISI
+`a[1]
+Ali kayıt oluyor:
+[2]
+Muhasebe: Ali ödemesi alındı
+[3]
+Sınıf atama: Ali
+-
+> 9
+-
+B
+d[4]
+Kütüphane: Ali için kart basıldı
+[5]
+Servis: Ali (9
+-
+B) eklendi
+f[6]
+Kayıt tamam!
+[n]
+= kodda aynı numarayı taşıyan satırın çıktısı
+DİKKAT
+main tek satır. Sıra, ara değerler (sınıf adı) ve
+dört birim KayitMasasi'nın içinde saklı.
+Dosyanın tamamı: önce 1/2, sonra 2/2. Çalıştırma: java FacadeDemo.java (dosyadaki ilk sınıf main içermelidir).
+15
+
+===== SAYFA 16 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 15  ·  DEĞERLENDİRME
+Ne zaman kullanılır? Nelere dikkat edilir?
+NE ZAMAN KULLANILIR?
+0JKarmaşık bir alt sisteme basit bir giriş noktası gerekiyorsa
+Sık yapılan çok adımlı bir işlemi tek metoda toplamak için
+Katmanlar arasındaki bağımlılığı azaltmak için
+DİKKAT ET
+!
+Ön yüz her işi üstlenip “her şeyi bilen” dev bir sınıfa
+dönüşebilir
+!
+Alt sistemin bütün yeteneklerini sunmaz; özel işler için yetersiz
+kalabilir
+MİNİ SORU
+Facade ile Adapter'ın ikisi de başka sınıfların önünde durur. Bu haftaki
+karne adaptörüyle kayıt masasının farkı nedir?
+Adapter var
+olan
+tek
+bir
+sınıfın
+arayüzünü
+,
+istemcinin
+zaten
+beklediği
+başka
+bir
+arayüze
+çevirir
+;
+amaç
+uyumdur
+.
+Facade
+birçok
+sınıfın
+önüne
+yeni
+ve
+daha
+basit
+bir
+arayüz
+koyar
+;
+amaç
+sadeleştirmektir
+16
+
+===== SAYFA 17 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+10
+Composite
+*Bileşik  ·  Gang of Four
+—
+Yapısal Kalıp
+GÜNLÜK HAYATTA
+JOkul → kademeler → şubeler. “Kaç öğrenci var?”
+sorusunu tek bir şubeye de bütün okula da aynı
+şekilde sorabilirsin.
+KALIBIN FİKRİ
+Tek parça ile parçalardan oluşan grubu aynı arayüzle
+kullan; ağaç kendi kendini toplasın.
+17
+p
+
+===== SAYFA 18 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 10  ·  PROBLEM
+Kalıp olmadan nasıl yazardık?
+Okul iç içe gruplardan oluşan bir ağaç
+.
+Her seviye için ayrı sayma kodu yazmak istemiyoruz
+.
+0JÖNCE  ·  KALIPSIZ KOD
+Pjint
+toplam = 0;
+zfor
+(Kademe k : okul.kademeler) {
+Š
+for
+(Sube s : k.subeler) {
+š
+toplam += s.mevcut;
+}
+}
+// Kademe ile şube arasına "bölüm"
+// (sayısal / sözel) girerse?
+//
+-
+> üçüncü bir for döngüsü...
+Bu kod projede yoktur; yalnızca karşılaştırma içindir.
+NEDEN SORUN?
+01
+Ağaç kaç katlıysa o kadar iç içe döngü
+yazılır
+02
+"Araya yeni bir seviye girince bütün
+döngüler değişir
+03
+%Tek bir kademenin sayısı için ayrı kod
+gerekir
+18
+
+===== SAYFA 19 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 10  ·  ÇÖZÜM
+Çözümün sınıfları
+Kutular örnekteki gerçek Java sınıflarıdır; sağda her birinin kalıptaki rolü yazıyor.
+YAPI  ·  SINIF DİYAGRAMI
+Şekil 10.1  CompositeDemo.java içindeki sınıflar ve ilişkileri
+KALIPTAKİ ROLLER
+01
+CompositeDemo
+İstemci
+02
+OkulBirimi
+Bileşen (arayüz)
+03
+Grup
+ Bileşik: alt birimleri var
+04
+#Sube
+$Yaprak
+19
+
+===== SAYFA 20 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 10  ·  ÇÖZÜM
+Çalışma anında akış
+Yukarıdan aşağıya okuyun: her ok bir metot çağrısı, kesikli ok dönen sonuçtur.
+AKIŞ  ·  SIRA DİYAGRAMI
+Şekil 10.2  CompositeDemo.java çalışırken nesneler arasındaki çağrılar
+ADIM ADIM
+01
+Sube de Grup da OkulBirimi'dir
+02
+Grup, alt birimlerinin her birine
+aynı soruyu sorar
+03
+Alt birim yaprak mı grup mu, Grup
+bunu bilmez (özyineleme)
+Tek parça ile parçalardan oluşan grubu
+aynı arayüzle kullan; ağaç kendi kendini
+toplasın.
+20
+
+===== SAYFA 21 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 10  ·  ÖRNEK ÇÖZÜM
+Java kodu ve çıktısı
+CompositeDemo.java  ·  1/2
+@Zimport
+java.util.ArrayList;
+jimport
+java.util.List;
+zpublic
+class
+CompositeDemo {
+Š
+public
+static
+void
+main(String[] args) {
+šGrup dokuzlar =
+new
+Grup("9. Sınıflar")
+.ekle
+(
+new
+Sube("9
+-
+A", 28))
+.ekle
+(
+new
+Sube("9
+-
+B", 30));
+Grup onlar =
+new
+Grup("10. Sınıflar")
+.ekle
+(
+new
+Sube("10
+-
+A", 25));
+Grup okul =
+new
+Grup("Atatürk Lisesi")
+.ekle
+(dokuzlar).ekle(onlar);
+okul.yazdir("");
+// [1]
+System.out.println("Sadece 9'lar: "
++
+dokuzlar.ogrenciSayisi());
+// [2]
+}
+ }
+!// BİLEŞEN: yaprak da grup da bu arayüzü uygular
+interface
+OkulBirimi
+{
+#
+int
+ogrenciSayisi();
+$
+void
+yazdir(String girinti);
+%}
+&// YAPRAK: tek bir şube, altında başka birim yok
+class
+Sube
+implements
+OkulBirimi
+{
+(
+private
+final
+String ad;
+)
+private
+final
+int
+mevcut;
+0
+Sube(String ad,
+int
+mevcut) {
+1
+this
+.ad = ad;
+this
+.mevcut = mevcut;
+2
+}
+34CompositeDemo.java  ·  2/2
+56public
+int
+ogrenciSayisi() {
+return
+mevcut; }
+7
+public
+void
+yazdir(String girinti) {
+8
+System.out.println(girinti + ad
+9
++ " (" + mevcut + ")");
+@
+}
+A}
+B// BİLEŞİK: alt birimi yaprak mı grup mu, bilmez
+class
+Grup
+implements
+OkulBirimi
+{
+D
+private
+final
+String ad;
+E
+private
+final
+List<OkulBirimi> altBirimler
+F=
+new
+ArrayList<>()
+;
+GGrup(String ad) {
+this
+.ad = ad; }
+H
+Grup ekle
+(
+OkulBirimi birim
+) {
+IaltBirimler.add(birim)
+;
+P
+return
+this
+;
+Q
+}
+R
+public
+int
+ogrenciSayisi()
+{
+S
+int
+toplam = 0;
+T
+for
+(
+OkulBirimi b : altBirimler) {
+Utoplam +=
+b.
+ogrenciSayisi();
+V
+}
+W
+return
+toplam;
+X
+}
+Y
+public
+void
+yazdir(String girinti) {
+`
+System.out.println(girinti + ad
+a
++ " [" + ogrenciSayisi() + "]");
+b
+for
+(OkulBirimi b : altBirimler) {
+c
+b.yazdir(girinti + "   ");
+d
+}
+e
+}
+f}
+ghPROGRAM ÇIKTISI
+ip[1]
+Atatürk Lisesi [83]
+q
+9. Sınıflar [58]
+9
+-
+A (28)
+s
+9
+-
+B (30)
+t
+10. Sınıflar [25]
+10
+-
+A (25)
+v[2]
+Sadece 9'lar: 58
+w[n]
+= kodda aynı numarayı taşıyan satırın çıktısı
+DİKKAT
+okul.ogrenciSayisi() ile dokuzlar.ogrenciSayisi()
+aynı metot. Ağaç ne kadar derin olursa olsun
+çalışır.
+Dosyanın tamamı: önce 1/2, sonra 2/2. Çalıştırma: java CompositeDemo.java (dosyadaki ilk sınıf main içermelidir).
+21
+‚ƒ„
+
+===== SAYFA 22 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 10  ·  DEĞERLENDİRME
+Ne zaman kullanılır? Nelere dikkat edilir?
+NE ZAMAN KULLANILIR?
+0JParça
+-
+bütün (ağaç) yapıları varsa: klasör
+-
+dosya, menü
+-
+alt menü
+PjTek nesneye ve gruba aynı şekilde davranmak istiyorsan
+DİKKAT ET
+!
+Yaprak ve grubun ortak arayüzünü bulmak her zaman kolay değil
+!
+“Bu gruba yalnızca şube eklenebilir” gibi kısıtları koymak zorlaşır
+MİNİ SORU
+Bilgisayarındaki klasörler ve dosyalar bu kalıpla nasıl modellenir?
+Bileşen, yaprak ve bileşik hangileridir? Ortak metot ne olabilir?
+Bileşen =
+DosyaSistemiOgesi
+ , yaprak = Dosya, bileşik =
+Klasor
+! .
+" Ortak metot boyut(): dosya kendi boyutunu, klasör içindekilerin toplamını döndürür.
+22
+
+===== SAYFA 23 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+14
+Decorator
+*Süsleyici  ·  Gang of Four
+—
+Yapısal Kalıp
+GÜNLÜK HAYATTA
+JKantinde sade tost alırsın; üstüne kaşar, sucuk,
+domates ekletirsin. Her ekleme tostu “sarar” ve fiyatı
+biraz artırır.
+KALIBIN FİKRİ
+Bir nesneye, sınıfını değiştirmeden, onu sararak yeni özellik ekle.
+23
+
+===== SAYFA 24 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 14  ·  PROBLEM
+Kalıp olmadan nasıl yazardık?
+Tosta istenen malzemeler istenen sayıda eklenebilmeli.
+Her kombinasyon için ayrı sınıf yazamayız.
+ÖNCE  ·  KALIPSIZ KOD
+Pjclass
+KasarliTost
+extends
+Tost { }
+zclass
+SucukluTost
+extends
+Tost { }
+Šclass
+KasarliSucukluTost
+extends
+Tost { }
+šclass
+KasarliSucukluDomatesliTost ...
+// Çift kaşarlı?
+// Sadece domatesli?
+// 3 malzeme
+-
+> 8 sınıf
+// 5 malzeme
+-
+> 32 sınıf
+Bu kod projede yoktur; yalnızca karşılaştırma içindir.
+NEDEN SORUN?
+01
+Her kombinasyon ayrı bir alt sınıf: sayı katlanarak
+artar
+ !02
+"“Çift kaşar” gibi tekrarlar hiç ifade edilemez
+03
+%Kaşarın fiyatı değişirse birçok sınıf güncellenir
+24
+
+===== SAYFA 25 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 14  ·  ÇÖZÜM
+Çözümün sınıfları
+Kutular örnekteki gerçek Java sınıflarıdır; sağda her birinin kalıptaki rolü yazıyor.
+YAPI  ·  SINIF DİYAGRAMI
+Şekil
+14.1
+DecoratorDemo.java
+içindeki
+sınıflar
+ve
+ilişkileri
+KALIPTAKİ ROLLER
+01
+Domates
+Süsleyici
+02
+Sucuk
+Süsleyici
+03
+Kasar
+ Süsleyici
+!"04
+#SadeTost
+$Asıl bileşen
+25
+
+===== SAYFA 26 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 14  ·  ÇÖZÜM
+Çalışma anında akış
+Yukarıdan aşağıya okuyun: her ok bir metot çağrısı, kesikli ok dönen sonuçtur.
+AKIŞ  ·  SIRA DİYAGRAMI
+Şekil 14.2  DecoratorDemo.java çalışırken nesneler arasındaki çağrılar
+ADIM ADIM
+01
+Her ekstra hem bir Tost'tur hem de
+içinde bir Tost taşır
+02
+fiyat() sorulunca içindekine sorar,
+kendi payını ekler
+03
+İstenen sayıda ve sırada iç içe
+sarılabilir
+Bir nesneye, sınıfını değiştirmeden, onu
+sararak yeni özellik ekle.
+26
+
+===== SAYFA 27 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 14  ·  ÖRNEK ÇÖZÜM
+Java kodu ve çıktısı
+DecoratorDemo.java  ·  1/2
+@Zpublic
+class
+DecoratorDemo {
+j
+static
+void
+fis(Tost t)
+{
+z
+System.out.println(t.tarif()
+Š
++ " = " +
+t.fiyat()
++ " TL");
+š
+}
+public
+static
+void
+main(String[] args) {
+fis
+(
+new
+SadeTost());
+// [1]
+fis
+(
+new
+Kasar(
+new
+SadeTost()));
+// [2]
+//
+içten dışa: tost, kaşar, sucuk, domates
+Tost karisik =
+new
+Domates(
+new
+Sucuk(
+new
+Kasar(
+new
+SadeTost())));
+fis(
+karisik);
+// [3]
+// çift kaşar: aynı süsleyici iki kez
+fis
+(
+new
+Kasar(
+new
+Kasar(
+new
+SadeTost
+())));
+// [4]
+}
+ }
+!// BİLEŞEN: sade de süslenmiş de bir Tost'tur
+interface
+Tost
+{
+#
+String tarif();
+$
+int
+fiyat();
+%}
+&// ASIL BİLEŞEN
+class
+SadeTost
+implements
+Tost
+{
+(
+public
+String tarif() {
+return
+"Tost"; }
+)
+public
+int
+fiyat()    {
+return
+40; }
+0}
+12DecoratorDemo.java  ·  2/2
+34// SÜSLEYİCİ: hem Tost'tur hem içinde Tost taşır
+abstract
+class
+Ekstra
+implements
+Tost
+{
+6
+protected
+final
+Tost ic;
+7
+Ekstra(Tost ic) { this.ic = ic; }
+8}
+9class
+Kasar
+extends
+Ekstra {
+@
+Kasar(Tost ic) {
+super
+(ic); }
+A
+public
+String tarif() {
+B
+return
+ic.tarif() + " + kaşar";
+}
+D
+public
+int
+fiyat()
+{
+return
+ic.fiyat() + 15; }
+E}
+Fclass
+Sucuk
+extends
+Ekstra {
+G
+Sucuk(Tost ic) {
+super
+(ic); }
+H
+public
+String tarif() {
+I
+return
+ic.tarif() + " + sucuk";
+P
+}
+Q
+public
+int
+fiyat()
+{
+return
+ic.fiyat() + 25; }
+R}
+Sclass
+Domates
+extends
+Ekstra {
+T
+Domates(Tost ic) {
+super
+(ic); }
+U
+public
+String tarif() {
+V
+return
+ic.tarif() + " + domates";
+W
+}
+X
+public
+int
+fiyat()
+{
+return
+ic.fiyat() + 5; }
+Y}
+`aPROGRAM ÇIKTISI
+bc[1]
+Tost = 40 TL
+d[2]
+Tost + kaşar = 55 TL
+[3]
+Tost + kaşar + sucuk + domates = 85 TL
+[4]
+Tost + kaşar + kaşar = 70 TL
+[n]
+= kodda aynı numarayı taşıyan satırın çıktısı
+DİKKAT
+Çift kaşar için yeni sınıf gerekmedi: new
+Kasar(new Kasar(new SadeTost())).
+27
+
+===== SAYFA 28 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 14  ·  DEĞERLENDİRME
+Ne zaman kullanılır? Nelere dikkat edilir?
+NE ZAMAN KULLANILIR?
+0JÖzellikleri çalışma anında ekleyip çıkarmak istiyorsan
+Kombinasyon sayısı kalıtımla baş edilemeyecek kadar çoksa
+Sınıfın kendisini değiştiremiyor ya da değiştirmek istemiyorsan
+DİKKAT ET
+!
+Çok sayıda küçük sınıf ve iç içe new'ler okumayı zorlaştırır
+!
+Sarma sırası sonucu etkiliyorsa hata
+yapmak
+kolaydır
+.
+Hata
+izleme
+/log
+izleme
+zordur
+.
+MİNİ SORU
+Decorator ile Composite'in ikisinde de bir nesne aynı arayüzden başka bir
+nesneyi içinde tutar. Fark nedir?
+Decorator
+tek
+bir
+nesneyi
+sarar
+ve
+ona
+özellik
+ekler
+.
+ Composite
+birçok
+çocuğu
+toplar
+ve
+onları
+tek
+nesne
+gibi
+gösterir
+.
+28
+
+===== SAYFA 29 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+09
+Iterator
+*Yineleyici  ·  Gang of Four
+—
+Davranışsal Kalıp
+GÜNLÜK HAYATTA
+JYoklama alırken öğretmen “sıradaki kim?” diye ilerler.
+Listenin defterde mi, tablette mi tutulduğu onu hiç
+ilgilendirmez.
+ZKALIBIN FİKRİ
+Bir koleksiyonun içini açmadan, elemanlarını sırayla gezmeyi
+sağla.
+29
+p
+
+===== SAYFA 30 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 09  ·  PROBLEM
+Kalıp olmadan nasıl yazardık?
+Sinif öğrencileri içeride bir dizide tutuyor. Dışarıdaki kodun bu diziye doğrudan erişmesini
+istemiyoruz
+.
+0JÖNCE  ·  KALIPSIZ KOD
+Pj// Sinif içindeki dizi herkese açık
+class
+Sinif {
+Š
+public
+String[] ogrenciler =
+new
+String[30]; //Dizi
+-
+array
+š
+public
+int
+adet = 0;
+}
+// Yoklama alan kod:
+for
+(
+int
+i = 0; i < sinif.adet; i++) {
+System.out.println(sinif.ogrenciler[i]);
+}
+sinif.ogrenciler[0] = null;
+// oops!
+Bu kod projede yoktur; yalnızca karşılaştırma içindir.
+NEDEN SORUN?
+ 01
+!Herkes diziyi görebiliyor ve bozabiliyor
+"#02
+$Dizi yerine liste kullanmaya geçersek
+bütün döngüler kırılır
+03
+'“adet”i kullanmayı unutup 30'a kadar
+dönen biri null yazdırır
+30
+(Veriler
+farklı
+sekılde
+tutulur
+,
+eğer
+ana
+kod
+verinin
+nasıl
+tutulduğu
+bilip
+ona
+göre
+veriyi
+gezmeye
+kalkarsa
+o
+veri
+yapısına
+göbekten
+bağlanır
+. Veri
+yapısı
+değişirse
+kodda
+patlar
+. İterator
+bu
+iç
+ypaıyı
+dış
+dünyadan
+gizler
+generic
+gezınme
+aracı
+sunar
+
+===== SAYFA 31 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 09  ·  ÇÖZÜM
+Çözümün sınıfları
+Soyutlama
+:
+Bellekte
+nasıl
+tutulduğunu
+gizleyerek
+istemcıye
+gezinme
+fırsatı
+,
+saklama
+ve
+gezinme
+ayrılır
+0JYAPI  ·  SINIF DİYAGRAMI
+Şekil 9.1  IteratorDemo.java içindeki sınıflar ve ilişkileri
+KALIPTAKİ ROLLER
+01
+IteratorDemo
+İstemci
+02
+Iterator<String>
+Yineleyici: hasNext / next
+03
+Sinif
+ Koleksiyon
+!"04
+#String[] ogrenciler
+$Gizli iç yapı
+31
+
+===== SAYFA 32 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 09  ·  ÇÖZÜM
+Çalışma anında akış
+Yukarıdan aşağıya okuyun: her ok bir metot çağrısı, kesikli ok dönen sonuçtur.
+AKIŞ  ·  SIRA DİYAGRAMI
+Şekil 9.2  IteratorDemo.java çalışırken nesneler arasındaki çağrılar
+ADIM ADIM
+01
+Sinif, iterator() ile bir yineleyici
+nesnesi verir
+02
+Yineleyici “neredeyim?” bilgisini
+(sira) kendisi tutar
+03
+İstemci yalnızca hasNext() ve next()
+kullanır
+Bir koleksiyonun içini açmadan,
+elemanlarını sırayla gezmeyi sağla.
+32
+
+===== SAYFA 33 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 09  ·  ÖRNEK ÇÖZÜM
+Java kodu ve çıktısı
+IteratorDemo.java  ·  1/2
+@Zimport
+java.util.Iterator;
+jpublic
+class
+IteratorDemo {
+z
+public
+static
+void
+main(String[] args) {
+ŠSinif sinif9A
+=
+new
+Sinif();
+š
+sinif9A.ekle("Ali");  sinif9A.ekle("Ayşe");
+sinif9A.ekle("Can");  sinif9A.ekle("Deniz");
+System.out.println(
+"Yoklama (for
+-
+each):");
+// [1]
+// for
+-
+each: arka planda hasNext() / next()
+for
+(
+String ad : sinif9A
+) {
+System.out.println("  " + ad
++ "?
+-
+Burada!");
+// [2]
+}
+System.out.println(
+"Sondan başa sözlü sırası:");
+// [3]
+// Aynı işi elle yapalım; dizi hiç görünmüyor
+Iterator<String> it
+= sinif9A.terstenDolas();
+"
+while
+(it.hasNext()) {
+#
+String ad = it.next();
+$
+System.out.println("  " + ad);
+// [4]
+%
+}
+&
+}
+'}
+()IteratorDemo.java  ·  2/2
+01// KOLEKSİYON: içindeki dizi dışarıdan görünmez
+class
+Sinif
+implements
+Iterable<String>
+{
+3
+private
+final
+String[] ogrenciler
+4
+=
+new
+String[30];
+5
+private
+int
+adet = 0;
+6
+void
+ekle(String ad) { ogrenciler[adet++] = ad; }
+7
+// Baştan sona (for
+-
+each bunu kullanır)
+public
+Iterator<String>
+iterator() {
+9
+return
+new
+Iterator<String>() {
+@
+private
+int
+sira = 0;
+A
+public
+boolean
+hasNext() {
+B
+return
+sira < adet;
+C
+}
+D
+public
+String next() {
+E
+return
+ogrenciler[sira++];
+F
+}
+G
+};
+H
+}
+I
+// Sondan başa: aynı arayüz, farklı dolaşma
+Iterator<String>
+terstenDolas() {
+Q
+return
+new
+Iterator<String>() {
+R
+private
+int
+sira = adet
+-
+1;
+S
+public
+boolean
+hasNext() {
+T
+return
+sira >= 0;
+U
+}
+V
+public
+String next() {
+W
+return
+ogrenciler[sira
+--
+];
+X
+}
+Y
+};
+`
+}
+a}
+bcPROGRAM ÇIKTISI
+de[1]
+Yoklama (for
+-
+each):
+f[2]
+Ali?
+-
+Burada!
+g
+Ayşe?
+-
+Burada!
+h
+Can?
+-
+Burada!
+i
+Deniz?
+-
+Burada!
+p[3]
+Sondan başa sözlü sırası:
+[4]
+Deniz
+r
+Can
+s
+Ayşe
+Ali
+u[n]
+= kodda aynı numarayı taşıyan satırın çıktısı
+DİKKAT
+Sinif, Iterable'ı uyguladığı için Java'nın for
+-
+each
+döngüsü doğrudan çalışıyor.
+33
+y€
+
+===== SAYFA 34 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 09  ·  DEĞERLENDİRME
+Ne zaman kullanılır? Nelere dikkat edilir?
+NE ZAMAN KULLANILIR?
+0JKoleksiyonun iç yapısını (dizi, liste, ağaç) gizlemek istiyorsan
+Aynı koleksiyonu farklı şekillerde gezmek gerekiyorsa
+Farklı koleksiyonları aynı döngüyle gezebilmek için
+DİKKAT ET
+!
+Basit bir liste için kendi yineleyicini yazmana
+gerek yok; Java'nınki hazır
+!
+Gezerken koleksiyon değişirse hata çıkabilir
+MİNİ SORU
+Sinif içindeki String[] dizisini ArrayList ile değiştirirsek main içindeki for
+-
+each döngüsünde ne değişir?
+34
+
+===== SAYFA 35 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+19
+State
+*Durum  ·  Gang of Four
+—
+Davranışsal Kalıp
+GÜNLÜK HAYATTA
+JTelefonun çalarsa ne yaparsın? Dersteysen sessize
+alırsın, teneffüsteysen açarsın, sınavdaysan zaten
+kapalıdır. Aynı olay, duruma göre farklı davranış.
+KALIBIN FİKRİ
+Her durumu ayrı bir sınıf yap; nesne ne yapacağını o anki durum
+nesnesine sorsun.
+35
+
+===== SAYFA 36 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 19  ·  PROBLEM
+Kalıp olmadan nasıl yazardık?
+Öğrencinin davranışı içinde bulunduğu duruma bağlı ve durum zil çaldıkça değişiyor. Her metoda if yığmak istemiyoruz.
+ÖNCE  ·  KALIPSIZ KOD
+Pjvoid
+telefonCaldi() {
+z
+if
+(durum.equals("DERSTE")) {
+Š
+sessizeAl();
+š
+}
+else
+if
+(durum.equals("TENEFFUSTE")) {
+telefonuAc();
+}
+else
+if
+(durum.equals("SINAVDA")) {
+// hiçbir şey
+}
+}
+void
+zilCaldi()   { /* aynı
+if
+'ler */ }
+void
+soruSoruldu() { /* yine aynı
+if
+'ler */ }
+Bu kod projede yoktur; yalnızca karşılaştırma içindir.
+NEDEN SORUN?
+ 01
+!Aynı if
+-
+else zinciri her metotta tekrar ediyor
+"#02
+$Yeni bir durum (“öğle arası”) bütün metotları
+değiştirir
+03
+'Durum adını yanlış yazarsan derleyici uyarmaz
+36
+
+===== SAYFA 37 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 19  ·  ÇÖZÜM
+Çözümün sınıfları
+Kutular örnekteki gerçek Java sınıflarıdır; sağda her birinin kalıptaki rolü yazıyor.
+YAPI  ·  SINIF DİYAGRAMI
+Şekil 19.1  StateDemo.java içindeki sınıflar ve ilişkileri
+KALIPTAKİ ROLLER
+01
+Ogrenci
+Bağlam
+02
+Durum
+Durum (arayüz)
+03
+Derste
+ Somut durum
+!"04
+#Teneffuste · Sinavda
+$Diğer durumlar
+37
+
+===== SAYFA 38 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 19  ·  ÇÖZÜM
+Çalışma anında akış
+Yukarıdan aşağıya okuyun: her ok bir metot çağrısı, kesikli ok dönen sonuçtur.
+AKIŞ  ·  SIRA DİYAGRAMI
+Şekil 19.2  StateDemo.java çalışırken nesneler arasındaki çağrılar
+ADIM ADIM
+01
+Ogrenci o anki durum nesnesini
+tutar
+02
+telefonCaldi() işi doğrudan duruma
+devreder
+03
+zilCaldi() bir sonraki durumu
+döndürür: geçiş kuralı durumun
+içinde
+Her durumu ayrı bir sınıf yap; nesne ne
+yapacağını o anki durum nesnesine
+sorsun.
+38
+
+===== SAYFA 39 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 19  ·  ÖRNEK ÇÖZÜM
+Java kodu ve çıktısı
+StateDemo.java  ·  1/2
+@Zpublic
+class
+StateDemo {
+j
+public
+static
+void
+main(String[] args) {
+z
+Ogrenci ali =
+new
+Ogrenci();
+Š
+ali.telefonCaldi();
+// [1]
+durum: Derste
+š
+ali.zilCaldi();
+// [2]
+-
+> Teneffuste
+ali.telefonCaldi();
+// [3]
+aynı çağrı!
+ali.zilCaldi();
+// [4]
+-
+> Sinavda
+ali.telefonCaldi();
+// [5]
+yine aynı çağrı
+}
+}
+//
+BAĞLAM: o anki durumu tutar, işi ona devreder
+class
+Ogrenci {
+private
+Durum durum =
+new
+Derste();
+void
+telefonCaldi() {
+System.out.println("[" + durum.ad()
++ "] Telefon çalıyor...");
+durum.telefonCaldi();
+"
+}
+#
+void
+zilCaldi() {
+$durum
+= durum.
+zilCaldi();
+%
+System.out.println
+("ZIRRR! Yeni durum: "
+&+
+durum
+.ad()
+);
+'
+}
+(}
+)// DURUM ARAYÜZÜ
+0interface
+Durum {
+1
+String ad();
+2
+void
+telefonCaldi();
+3
+Durum zilCaldi();
+// sıradaki durumu döndürür
+}
+56StateDemo.java  ·  2/2
+78class
+Derste
+implements
+Durum {
+9
+public
+String ad() {
+return
+"DERSTE";
+}
+@
+public
+void
+telefonCaldi()
+{
+A
+System.out.println("
+Hemen sessize aldı,"
++ " öğretmen bakıyor!");
+}
+D
+public
+Durum
+zilCaldi()
+{
+E
+return
+new
+Teneffuste();
+F
+}
+G}
+Hclass
+Teneffuste
+implements
+Durum {
+I
+public
+String ad() {
+return
+"TENEFFÜSTE"; }
+P
+public
+void
+telefonCaldi()
+{
+Q
+System.out.println(
+R
+"  Telefonu açtı: 'Alo anne?'");
+}
+T
+public
+Durum
+zilCaldi()
+{
+return
+new
+Sinavda(); }
+U}
+Vclass
+Sinavda
+implements
+Durum {
+W
+public
+String ad() {
+return
+"SINAVDA"; }
+X
+public
+void
+telefonCaldi()
+{
+Y
+System.out.println("  Telefon kapalı ve"
++ " çantada; çalmadı bile.");
+}
+b
+public
+Durum
+zilCaldi()
+{
+return
+new
+Derste(); }
+c}
+dePROGRAM ÇIKTISI
+fg[1]
+[DERSTE] Telefon çalıyor...
+Hemen sessize aldı, öğretmen bakıyor!
+[2]
+ZIRRR! Yeni durum: TENEFFÜSTE
+p[3]
+[TENEFFÜSTE] Telefon çalıyor...
+Telefonu açtı: 'Alo anne?'
+[4]
+ZIRRR! Yeni durum: SINAVDA
+s[5]
+[SINAVDA] Telefon çalıyor...
+Telefon kapalı ve çantada; çalmadı bile.
+[n]
+= kodda aynı numarayı taşıyan satırın çıktısı
+DİKKAT
+Ogrenci sınıfında tek bir if yok. Aynı
+ali.telefonCaldi() çağrısı üç farklı çıktı üretiyor.
+Dosyanın tamamı: önce 1/2, sonra 2/2. Çalıştırma: java StateDemo.java (dosyadaki ilk sınıf main içermelidir).
+39
+
+===== SAYFA 40 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+KALIP 19  ·  DEĞERLENDİRME
+Ne zaman kullanılır? Nelere dikkat edilir?
+NE ZAMAN KULLANILIR?
+0JNesnenin davranışı durumuna göre belirgin şekilde değişiyorsa
+Aynı durum if'leri birçok metotta tekrar ediyorsa
+Durum geçiş kuralları açıkça görülsün isteniyorsa
+DİKKAT ET
+!
+İki
+-
+üç basit durum ve tek metot varsa bir if yeterlidir
+!
+Durum sayısı kadar sınıf oluşur
+MİNİ SORU
+State ile Strategy'nin sınıf yapısı neredeyse aynı. Hafta 1'deki ulaşım örneğiyle bu örnek arasındaki en
+önemli fark nedir?
+İLİŞKİLİ KALIPLAR
+Strategy, Singleton, Flyweight
+40
+
+===== SAYFA 41 =====
+Yazılım Mimarisi ve Tasarımı  ·  Tasarım Kalıpları  ·  Hafta 3
+HAFTA 3  ·  ÖZET
+Tek bakışta bu haftanın kalıpları
+KALIP
+:OKUL ÖRNEĞİ
+TEK CÜMLEYLE
+Z08
+Adapter
+jAmerika'dan nakil gelen öğrencinin
+karnesinde A, B, C yazıyor
+Uyumsuz sınıfı, beklenen arayüze çeviren bir
+ara sınıf yaz. Ne eski sınıfı ne de kullanan
+kodu değiştir.
+09
+Iterator
+šYoklama alırken öğretmen “sıradaki kim?”
+diye ilerler
+Bir koleksiyonun içini açmadan, elemanlarını
+sırayla gezmeyi sağla.
+10
+Composite
+Okul → kademeler → şubeler
+Tek parça ile parçalardan oluşan grubu aynı
+arayüzle kullan; ağaç kendi kendini toplasın.
+14
+Decorator
+Kantinde sade tost alırsın; üstüne kaşar,
+sucuk, domates ekletirsin
+Bir nesneye, sınıfını değiştirmeden, onu
+sararak yeni özellik ekle.
+15
+Facade
+Okula kayıt olurken birimleri tek tek
+dolaşmak yerine kayıt masasına gidersin
+Karmaşık bir alt sistemin önüne basit, tek bir
+kapı koy.
+19
+State
+!Telefonun çalarsa ne yaparsın? Derste,
+teneffüste ve sınavda cevap farklıdır
+Her durumu ayrı bir sınıf yap; nesne ne
+yapacağını o anki durum nesnesine sorsun.
+41
+
+===== SAYFA 42 =====
+
+4.11
+Anti
+-
+Kalıplar
+The Concept of Anti
+-
+Patterns
+:BU BÖLÜMDE
+J•
+Big Ball of Mud
+j•
+God Object
+Š•
+Spaghetti Code
+•
+Reinventing the Wheel
+•
+Cargo Cult Programming
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 4: Yazılım Kalıpları  ·  K. Köhler
+43
+
+===== SAYFA 43 =====
+
+4.11.1
+–
+4.11.3
+Yapıyı bozan üç anti
+-
+kalıp
+Anti
+-
+kalıplar, tasarım kalıplarının karşıtıdır: sıkça kullanılan ama verimsiz, sorunlu veya ters etkili olduğu kanıtlanmış yorda
+mlar.
+:Yazılım Mimarisi ve Tasarımı  ·  Bölüm 4: Yazılım Kalıpları  ·  K. Köhler
+44
+PjBig Ball of Mud
+zTanınabilir bir yapısı ve net sorumluluk ayrımı
+olmayan, düzensiz bir kod tabanı. Ya sistem net
+bir iletişim veya tasarım olmadan başlatılmıştır
+ya da var olan bir sistem mimariyi gözetmeden,
+düşünülmeden genişletilmiştir. Belirleyici
+etkenler çoğu kez iletişim ve tasarım kılavuzu
+eksikliğidir.
+God Object
+Çok sayıda sorumluluğu birleştiren, bu yüzden
+deta
+“her şeye gücü yeten” ama anlaşılmaz ve
+bakımı zor sınıf/bileşen.
+Genellikle sistemde
+merkezî bir rol oynar ve başka bileşenlere çok
+sayıda bağımlılığı vardır; bu da değişiklikleri
+zorlaştırır (Listing 4.72).
+Spaghetti Code
+Denetim akışının izlenmesi ve anlaşılması zor
+olan kaynak kod.
+Adı makarnayı çağrıştırır: işlev
+blokları kaotik biçimde birbirine dolanmıştır
+.
+Belirtileri: yüksek iç içelik derinliğine sahip uzun
+metotlar, çok sayıda bağımlılık, iç içe döngüler
+ve GOTO gibi atlama komutları.
+Ortak negatif etkiler
+Okunabilirlik ve anlaşılabilirlik düşer
+Gereksiz karmaşık ve saydam olmayan yapı, geliştirici verimliliğini de
+düşürür.
+Hataya yatkınlık artar
+İzlenemeyen denetim akışı hem hata olasılığını artırır hem de
+düzeltmeyi zorlaştırır.
+Bakım pahalılaşır
+Bir kısımdaki değişiklik başka kısımları etkileyebileceği için ekip
+değişiklikten korkar hle gelir.
+Yeniden kullanılamaz
+God object'e bağımlı bileşenler, onsuz başka bağlamlarda kullanılamaz.
+
+===== SAYFA 44 =====
+
+4.11.2  ·  GOD OBJECT
+Tek sınıfta beş ayrı sorumluluk
+ApplicationManager: oturum açma, XML ayrıştırma, HTML üretme, hata günlükleme ve SQL çalıştırma
+—
+hepsi bir arada.
+:Yazılım Mimarisi ve Tasarımı  ·  Bölüm 4: Yazılım Kalıpları  ·  K. Köhler
+45
+P`zListing 4.72  ApplicationManager sınıfında God object örneği (Java)
+01
+Güçlü bağlılık
+God object'e ve ondan giden çok sayıda bağımlılık, aslında bağımsız
+olması gereken program parçalarını sıkıca birbirine bağlar.
+Değişiklikler uygulamanın büyük kısmını etkileyebilir.
+02
+Zor test edilebilirlik
+God object'i kullanan bileşenler birim testinde de ona referans
+gerektirir; test çoğu kez kapsamlı yapılandırma veya karmaşık
+mock'lama ister.
+03
+Zor bakım
+Çok sayıda bağımlılık nedeniyle hata düzeltmeleri ve değişiklikler
+daha karmaşık ve risklidir.
+04
+"Karşı önlemler
+Ayrıştırma/modülerleştirme · tek sorumluluk ilkesine uyum · arayüz
+ve soyut sınıflarla bağımlılık azaltma · düzenli refactoring.
+
+===== SAYFA 45 =====
+
+4.11.4
+–
+4.11.5
+Davranışı bozan iki anti
+-
+kalıp
+Öncekiler yapıyla ilgiliydi; bu ikisi doğrudan geliştirme alışkanlıklarıyla ilgili.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 4: Yazılım Kalıpları  ·  K. Köhler
+46
+PjReinventing the Wheel
+—
+Tekerleği yeniden icat etmek
+Kanıtlanmış çözümleri olan bir problem için sıfırdan çözüm geliştirmek.
+Geliştiriciler teknik meydan okumaları sevdiği için teknik konuları yüksek
+ayrıntı düzeyinde kendileri gerçeklemeyi tercih eder.
+Ancak ayrıntılı
+çözümler uzun sürede çalışır hle geldiğinden pratikte tam kapsamıyla
+bitirilemez;
+yarım kalan çözümde hata ve eksiklik olur
+.
+€šCargo Cult Programming
+Programcıların kodu amacını veya işleyişini tam anlamadan körü körüne
+benimsemesi.
+Terim, Melanezya'daki bir hareketten gelir: yerliler II. Dünya
+Savaşı'nda gördükleri eylemleri taklit ederek
+—
+uçak ve havaalanı maketleri
+yaparak
+—
+Batılı malların yeniden geleceğini ummuşlardı; uçaklar veya
+lojistik hakkında teknik bilgileri yoktu.
+Reinventing the Wheel: etkiler ve karşı önlemler
+•
+Kaynak israfı: bu süre başka iş mantığı veya yeni özellikler için kullanılamaz.
+•
+Maliyet: dış uzmanlık gerekiyorsa geliştirme maliyeti hızla artar.
+•
+Daha düşük kalite: var olan çözümler kanıtlanmıştır; kendi gerçeklemeniz önce
+olgunlaşmalıdır.
+•
+Daha yüksek bakım eforu: açık kaynakta destek yükünün çoğunu topluluk
+üstlenir.
+ •
+Karşı önlem: önce araştırın · açık kaynak projeleri kullanın · ticari hizmetleri
+değerlendirin.
+Cargo Cult: etkiler ve karşı önlemler
+•
+Problem çözülmez: alınan kod başka bir bağlam için tasarlanmıştır; yanlış
+kullanılabilir veya yanlış yapılandırılabilir.
+•
+Teknik borç: düşünülmeden kopyalanan kod birikir; yazılım anlaşılmaz ve bakımı
+zor olur.
+'•
+Sınırlı öğrenme: yüzeysel kopyalamada kavramlar anlaşılmaz; sonraki
+problemler zorlaşır.
+•
+Karşı önlem: temelleri öğrenin · çözümleri sorgulayın (code review, eşli
+programlama) · hata ayıklayıcıyla kodu adım adım izleyin.
+
+===== SAYFA 46 =====
+
+ÖZET
+Temel Çıkarımlar
+Altı yapısal/davranışsal kalıp ve beş anti
+-
+kalıp
+—
+aynı madalyonun iki yüzü.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 4: Yazılım Kalıpları  ·  K. Köhler
+47
+Pj01
+zAdapter
+—
+uyumsuz arayüzü çevirir
+Šİki çeşidi vardır: sınıf adaptörü (kalıtım) ve nesne adaptörü (kompozisyon). Asıl değeri protokol/tip dönüşümünü ve dış bağım
+lıl
+ığı tek noktada toplamasıdır.
+02
+Iterator
+—
+dolaşma mantığını dışarı alır
+İstemci koleksiyonun iç yapısını bilmez; aynı koleksiyonda birden çok iterator eşzamanlı çalışabilir. Bedeli: optimize erişim
+i e
+ngelleyebilir.
+03
+Composite
+—
+ağacı tekdüze kılar
+Yaprak da düğüm de aynı arayüzü gerçekler; özyinelemeyi composite kendisi yürütür. Bedeli: arayüzler soyutlaşır ve cast gerek
+ebi
+lir.
+04
+Decorator
+—
+sararak özellik ekler
+ Süsleyici, sardığı nesneyle aynı arayüzü paylaşır; özellikler çalışma anında üst üste eklenir. Bedeli: çok sayıda küçük sınıf
+, s
+ıraya bağlı davranış.
+05
+#Facade
+—
+alt sisteme tek kapı açar
+İstemci alt sistemin sınıflarını ve çağrı sırasını bilmez; bağımlılık tek noktada toplanır. Bedeli: ön yüz büyüyüp God Object
+’e
+dönüşebilir.
+06
+'State
+—
+davranışı durum nesnesine devreder
+Her durum ayrı bir sınıftır; if/switch zincirleri kaybolur, geçişler açıkça görünür. Bedeli: az durumlu basit akışlarda gerek
+siz
+sınıf kalabalığı.
+07
+1Anti
+-
+kalıplar yapıyı ya da alışkanlığı bozar
+Big Ball of Mud, God Object ve Spaghetti Code yapıyı; Reinventing the Wheel ve Cargo Cult Programming geliştirme alışkanlığın
+ı b
+ozar.
+3408
+5Karşı önlemler hep aynı yere çıkıyor
+Mimariyi tanımla ve belgele · tasarım ilkelerini uygula · düzenli code review ve refactoring · tek sorumluluk ilkesi · ekip i
+çi
+iletişim.
+Kalıplar
+sorunu çözmez
+—
+doğru kalıbı doğru yerde seçmek çözer. Yanlış yerdeki kalıp bir anti
+-
+kalıptır.

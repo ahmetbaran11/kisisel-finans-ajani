@@ -1,0 +1,264 @@
+{
+ "deck": "Hafta 11 - Modulerlik ve Mimari Stiller (SAD_h11_Modulerlik_ve_Mimari_Stiller_v2) - Cohesion/Coupling, Layered, Modular Monolith, Hexagonal, Event-Driven, Microservices. Ornek sistem: Ogrenci Bilgi Sistemi (OBS). Kod ornekleri: KatmanliDemo, ModulerDemo, HexagonalDemo, OlayDemo, MikroservisDemo (java Dosya.java ile calisir). 44 slayt.",
+ "anaKonular": [
+  "Mimari stil nedir, tasarim kalibindan farki ne? (Tasarim kalibi birkac sinifi duzenler; mimari stil butun sistemin iskeletini belirler. Benzetme: kalip = bir odanin icini duzenlemek, stil = binanin kat planini secmek. Kalibi sonradan degistirmek gorece kolaydir; stili degistirmek pahalidir, bastan dusunulur.)",
+  "Haftanin olcutu: her stil icin iki soru - 'Ilgili seyleri bir arada tutuyor mu?' (cohesion) ve 'Parcalar arasindaki bagimliligi azaltiyor mu?' (coupling)",
+  "01 Modulerlik: Cohesion ve Coupling - iyi bolmenin iki olcusu",
+  "02 Layered (Katmanli Mimari): Sunum / Is / Veri erisim katmanlari, bagimlilik hep asagi dogru, katman atlamak yok",
+  "03 Modular Monolith (Moduler Monolit): is alanlarina gore moduller, her modul disariya tek kapi (API) acar, tek dagitim",
+  "04 Hexagonal (Ports & Adapters - portlar ve adaptorler, Alistair Cockburn 2005): cekirdek, portlar, adaptorler; bagimlilik disaridan iceriye",
+  "05 Event-Driven (Olay gudumlu mimari): yayinlayan, olay kanali, dinleyenler; Observer'in sistem olcegindeki hali",
+  "06 Microservices (Mikroservis mimarisi): her is alani ayri uygulama, kendi veritabani, ag uzerinden iletisim, bagimsiz olcekleme",
+  "Bes stilin karsilastirma tablosu ve bes stilin birbirini dislamadigi fikri: Ic yapi (Layered, Hexagonal) - Sinir ve dagitim (Modular Monolith, Microservices) - Iletisim (Event-Driven)",
+  "Gelecek hafta baglantisi: bu stiller arasinda nasil seceriz? Kalite nitelikleri, trade-off (bilincli takas) ve karari kayda gecirmek (ADR)"
+ ],
+ "kavramlar": [
+  {
+   "ad": "Modul",
+   "hocaninTanimi": "Birlikte duran bir kod parcasi. Kucukse bir sinif, daha buyukse bir paket, en buyukse ayri bir uygulamadir.",
+   "ornek": "OBS: ONCE tek parca (Not, Harc, Kayit, Borc, Ders, Karne, Burs, Sinav, Donem hepsi bir arada) - SONRA moduller: KAYIT (Kayit, Ders, Donem), NOTLAR (Not, Karne, Sinav), MUHASEBE (Harc, Borc, Burs). 'Her is alani kendi kutusunda.'"
+  },
+  {
+   "ad": "Neden boleriz? (uc neden)",
+   "hocaninTanimi": "01 Anlamak kolaylasir: bir seferde yalnizca bir parcaya bakarsin. 02 Degistirmek kolaylasir: degisiklik tek parcanin icinde kalir. 03 Birlikte calismak kolaylasir: herkes kendi parcasinda calisir. Ama her bolme iyi bolme degildir; iyi mi kotu mu oldugunu iki olcu soyler."
+  },
+  {
+   "ad": "Cohesion (Turkcesi: ic uyum)",
+   "hocaninTanimi": "Bir parcanin icine bakar. Icindekiler ayni ise hizmet ediyorsa cohesion yuksektir; istenen budur. Istenen: YUKSEK.",
+   "ornek": "DUSUK COHESION - HER ISTEN BIRAZ: class OgrenciYardimcisi { ortalamaHesapla(int[] notlar); smsGonder(String tel, String mesaj); karnePdfYazdir(String ogrenci); harcTahsilEt(String ogrenci, int tl); } -> Dort ayri is: not, SMS, PDF, harc. Hangisi degisirse degissin bu sinif acilir. YUKSEK COHESION - TEK IS: class NotHesaplayici { ortalama(); harfNotu(); gectiMi(); } -> Tek is: not hesabi. Yalnizca not kurali degisince acilir."
+  },
+  {
+   "ad": "Coupling (Turkcesi: bagimlilik)",
+   "hocaninTanimi": "Parcalarin arasina bakar. Bir parca degisince digerleri etkilenmiyorsa coupling dusuktur; istenen budur. Istenen: DUSUK.",
+   "ornek": "SIKI BAGLI (yuksek coupling): Kayit, Notlar, Muhasebe, Bildirim - herkes herkese bagli, biri degisince hepsi etkilenir. GEVSEK BAGLI (dusuk coupling): az sayida, belirli baglanti; degisikligin etkisi sinirli kalir."
+  },
+  {
+   "ad": "Sinirsiz erisim / icine uzanmak",
+   "hocaninTanimi": "Bir parcanin baska bir parcanin ic verisine dogrudan uzanmasi. SIKI BAGLI - ICINE UZANIYOR: int borc = muhasebe.borcTablosu.get(ogr); 'Kayit, muhasebenin veriyi nasil tuttugunu biliyor.' GEVSEK BAGLI - YALNIZCA SORUYOR: if (muhasebe.borcuVarMi(ogr)) return; 'Kayit, yalnizca sorunun cevabini biliyor.'",
+   "ornek": "Ne fark eder? Muhasebe borclari tablo yerine dosyada tutmaya karar verirse soldaki kod bozulur; sagdaki hic degismez."
+  },
+  {
+   "ad": "Layered Architecture (Katmanli Mimari)",
+   "hocaninTanimi": "Sistemi yatay katmanlara bol. Her katmanin tek bir isi olsun ve yalnizca bir altindaki katmanla konussun. En yaygin baslangic stili.",
+   "ornek": "Gunluk hayatta: Ogrenci belgesi almak icin ogrenci isleri bankosuna gidersin. Bankodaki gorevli istegini alir, arkadaki memur yonetmelige bakar, arsiv gorevlisi dosyani getirir. Sen arsive girmezsin. Kodda: NotEkrani -> NotServisi -> NotDeposu -> Veritabani."
+  },
+  {
+   "ad": "Modular Monolith (Moduler Monolit)",
+   "hocaninTanimi": "Uygulamayi teknik katmanlara gore degil, is alanlarina gore modullere bol. Her modul disariya tek bir kapi acsin, ici baskalarina kapali olsun. Hepsi yine tek uygulama olarak calissin.",
+   "ornek": "Gunluk hayatta: Okul tek bir binadir ama icinde birimler vardir: ogrenci isleri, muhasebe, kutuphane. Her birimin kendi dolaplari vardir. Ogrenci isleri muhasebenin dolabini karistirmaz; bir sey gerekirse muhasebenin bankosuna sorar. Kodda: KayitModulu yalnizca MuhasebeApi'yi tanir, BorcDefteri sinifini hic tanimaz."
+  },
+  {
+   "ad": "Acik kapi (API)",
+   "hocaninTanimi": "Modulun disariya verdigi soz. Facade kalibinin modul olcegindeki hali.",
+   "ornek": "interface MuhasebeApi { boolean borcuVarMi(String ogrenci); } / interface KayitApi { void dersEkle(String ogrenci, String ders); }"
+  },
+  {
+   "ad": "Ic siniflar (modul ici sinif)",
+   "hocaninTanimi": "Disaridan gorunmez; moduller yalnizca kapidan konusur: dusuk coupling / bagimlilik.",
+   "ornek": "class BorcDefteri (MUHASEBE modulu ici), class DersListesi (KAYIT modulu ici). 'Modul ici sinif: baska modul bunu kullanmaz.'"
+  },
+  {
+   "ad": "Hexagonal Architecture (Ports & Adapters - portlar ve adaptorler)",
+   "hocaninTanimi": "Is kurallarini merkeze koy. Veritabani, ekran ve SMS gibi dis dunyayi arayuzlerin (portlarin) arkasina al. Bagimlilik hep disaridan iceriye baksin. (Alistair Cockburn, 2005)",
+   "ornek": "Gunluk hayatta: Dizustu bilgisayarin USB girisine fare de, bellek de, yazici da takarsin. Bilgisayar hangi markanin takildigini bilmez; yalnizca girisin seklini bilir. Cihaz degisir, bilgisayar ayni kalir."
+  },
+  {
+   "ad": "Cekirdek",
+   "hocaninTanimi": "Is kurallari. Hicbir teknolojiyi tanimaz.",
+   "ornek": "class NotServisi implements NotKullanimi - yalnizca NotDeposu ve Bildirim portlarini tanir."
+  },
+  {
+   "ad": "Port",
+   "hocaninTanimi": "Cekirdegin tanimladigi arayuz: 'bana bunu yapan biri lazim'.",
+   "ornek": "GIRIS PORTU: interface NotKullanimi { void notGir(String ad, int not); } - 'disarisi cekirdegi boyle kullanir'. CIKIS PORTLARI: interface NotDeposu { void kaydet(...); } ve interface Bildirim { void gonder(...); } - 'cekirdegin disaridan istedigi'."
+  },
+  {
+   "ad": "Adaptor",
+   "hocaninTanimi": "Portu belirli bir teknolojiyle gercekleyen sinif. Giris adaptorleri (Web ekrani, Test/Konsol) ve cikis adaptorleri (MySQL deposu, Bellek deposu, SMS bildirimi, Konsol bildirimi).",
+   "ornek": "class BellekNotDeposu implements NotDeposu, class DosyaNotDeposu implements NotDeposu, class KonsolBildirim implements Bildirim, class SmsBildirim implements Bildirim. 'NotServisi iki kez, hic degismeden kullanildi. Degisen yalnizca takilan adaptorler.'"
+  },
+  {
+   "ad": "Bagimliligin yonunu cevirmek",
+   "hocaninTanimi": "Araya bir arayuz koyariz. Arayuzu is kurali tanimlar; veritabani sinifi o arayuze uyar. Ok artik iceriye bakar. ONCE: kural teknolojiye bagli (NotServisi -> MySqlNotDeposu). SONRA: teknoloji kurala bagli (CEKIRDEK NotServisi -> interface NotDeposu <- MySqlNotDeposu).",
+   "ornek": "Hoca: 'Bu fikri zaten biliyorsunuz. Strategy: somut sinifa degil arayuze baglan. Adapter: uyumsuz sinifi beklenen arayuze uydur.'"
+  },
+  {
+   "ad": "Neden altigen?",
+   "hocaninTanimi": "Kenar sayisinin anlami yok. Clean Architecture ve Onion Architecture ayni fikrin baska cizimleridir.",
+   "ornek": "Butun oklar iceri bakar. Cekirdekten disariya bagimlilik cikmaz."
+  },
+  {
+   "ad": "Event-Driven Architecture (Olay gudumlu mimari)",
+   "hocaninTanimi": "Bilesenler birbirini dogrudan cagirmak yerine 'su oldu' diye olay yayinlar. Ilgilenen olayi dinler ve kendi isini yapar. Yayinlayan, dinleyeni tanimaz. Observer'in sistem olcegindeki hali.",
+   "ornek": "Gunluk hayatta: Mudur yardimcisi duyuruyu panoya asar ve gider. Kimin okuyacagini, okuyanin ne yapacagini bilmez. Servis soforu saatini ayarlar, kantinci hazirligini yapar, ogrenci planini degistirir."
+  },
+  {
+   "ad": "Olay",
+   "hocaninTanimi": "'Su oldu' bilgisi. Gecmis zamanla adlandirilir: NotGirildi.",
+   "ornek": "class NotGirildi { final String ogrenci; final int not; }"
+  },
+  {
+   "ad": "Olay kanali",
+   "hocaninTanimi": "Olayi alir, abone olan herkese iletir. Iceriyle ilgilenmez. Kucuk sistemlerde program ici bir sinif, buyuk sistemlerde ayri bir mesaj kuyrugu yazilimidir.",
+   "ornek": "class OlayKanali { void aboneOl(Consumer<NotGirildi> d); void yayinla(NotGirildi o); } - 'yayinlayan ile dinleyen arasindaki pano'."
+  },
+  {
+   "ad": "Yayinlayan ve dinleyen",
+   "hocaninTanimi": "Biri olayi kanala birakir, digerleri kanala abone olur. Birbirlerini tanimazlar. Yayinlayan da dinleyen de yalnizca kanali ve olayi tanir; birbirine giden ok yoktur.",
+   "ornek": "Yayinlayan: NotServisi (yayinla(olay)). Dinleyenler: SmsServisi, KarneServisi, VeliPortali, BursServisi (dinle(olay)). BursServisi sonradan eklendi: eklenirken baska hicbir sinif degismedi."
+  },
+  {
+   "ad": "Microservices (Mikroservis mimarisi)",
+   "hocaninTanimi": "Her is alanini ayri bir uygulama (servis) yap. Her servisin kendi veritabani olsun, ayri dagitilsin ve digerleriyle yalnizca ag uzerinden konussun.",
+   "ornek": "Gunluk hayatta: Okulun birimleri sehre dagilmis ayri binalardadir. Her binanin kendi arsivi ve kendi calisma saati vardir. Biri tadilattayken digerleri aciktir; ama bir sey sormak icin artik koridora cikmak yetmez, telefon etmek gerekir."
+  },
+  {
+   "ad": "Servis / Kendi veritabani / Ag cagrisi / Bagimsiz olcekleme",
+   "hocaninTanimi": "01 Servis: Bir is alaninin tamami. Ayri uygulama olarak calisir ve ayri dagitilir. 02 Kendi veritabani: Her servis yalnizca kendi verisine erisir; ortak tablo yoktur. 03 Ag cagrisi: Servisler birbirinin metodunu cagiramaz; HTTP ya da olay ile konusur. 04 Bagimsiz olcekleme: Yogun olan servis cogaltilir; digerleri oldugu gibi kalir.",
+   "ornek": "MUHASEBE SERVISI (borcTablosu kendi veritabani) <-HTTP-> KAYIT SERVISI (dersler) <-HTTP-> NOTLAR SERVISI (notlar). 'Her kesikli cerceve ayri bir uygulamadir: ayri dagitilir, ayri olceklenir, ayri coker.'"
+  },
+  {
+   "ad": "Bilesen diyagrami",
+   "hocaninTanimi": "Sistemin buyuk parcalarini ve baglantilarini gosteren cizime bilesen diyagrami denir. (Kirmizi serit modulun disariya actigi kapi, gri kutular ic siniflardir.)"
+  },
+  {
+   "ad": "Servis (dagitim) diyagrami",
+   "hocaninTanimi": "Mikroservislerde servisleri, kendi veritabanlarini ve aralarindaki ag cagrilarini gosteren diyagram."
+  }
+ ],
+ "terminoloji": [
+  "mimari stil",
+  "tasarim kalibi",
+  "bütün sistemin iskeleti",
+  "modülerlik",
+  "modül",
+  "cohesion (iç uyum)",
+  "coupling (bağımlılık)",
+  "yüksek cohesion",
+  "düşük coupling",
+  "sıkı bağlı",
+  "gevşek bağlı",
+  "içine uzanıyor",
+  "yalnızca soruyor",
+  "Layered / Katmanlı Mimari",
+  "sunum katmanı",
+  "iş katmanı",
+  "veri erişim katmanı",
+  "katman atlamak yok",
+  "bağımlılık hep aşağı doğrudur",
+  "istek ↓ cevap ↑",
+  "sorumluluk ayrımı",
+  "Modular Monolith / Modüler Monolit",
+  "iş alanı",
+  "açık kapı (API)",
+  "iç sınıflar",
+  "tek dağıtım",
+  "bileşen diyagramı",
+  "Hexagonal / Ports & Adapters (portlar ve adaptörler)",
+  "çekirdek",
+  "port",
+  "giriş portu",
+  "çıkış portu",
+  "adaptör",
+  "giriş adaptörleri",
+  "çıkış adaptörleri",
+  "bağımlılığı çevir",
+  "bütün oklar içeri bakar",
+  "Clean Architecture",
+  "Onion Architecture",
+  "Event-Driven / Olay güdümlü mimari",
+  "olay",
+  "olay kanalı",
+  "yayınlayan",
+  "dinleyen",
+  "abone ol",
+  "yayınla",
+  "mesaj kuyruğu",
+  "Microservices / Mikroservis mimarisi",
+  "servis",
+  "kendi veritabanı",
+  "ağ çağrısı",
+  "bağımsız ölçekleme",
+  "servis (dağıtım) diyagramı",
+  "kazanç ve bedel",
+  "akraba kalıp",
+  "trade-off (bilinçli takas)",
+  "ADR",
+  "kalite nitelikleri"
+ ],
+ "sablonlar": [
+  "HER STIL ICIN IKI SORU (haftanin olcutu): 1) Ilgili seyleri bir arada tutuyor mu? 2) Parcalar arasindaki bagimligi azaltiyor mu?",
+  "COHESION / COUPLING KARSILASTIRMA TABLOSU (satir basliklari birebir): [Nereye bakar?] COHESION: Bir parcanin icine | COUPLING: Parcalarin arasina. [Sordugu soru] COHESION: Icindekiler birbiriyle ilgili mi? | COUPLING: Parcalar birbirine ne kadar bagli? [Istenen] COHESION: YUKSEK | COUPLING: DUSUK. [Kendine sor] COHESION: Ne is yaptigini 've' demeden soyleyebiliyor muyum? | COUPLING: Bunu degistirirsem kac yer daha degisir? [Gunluk hayatta] COHESION: Cantada her dersin ayri gozu | COUPLING: Fisle takilan kulaklik: telefon degisse de calisir",
+  "KATMANLARIN GOREVI (Layered, uc katman birebir): 01 Sunum - Kullaniciyla konusur; kural bilmez. 02 Is - Kurallar buradadir; ekrani ve SQL'i bilmez. 03 Veri erisim - Saklar ve getirir; kural bilmez. (+ Bagimlilik hep asagi dogrudur: her katman yalnizca bir altindakini tanir.)",
+  "MODULER MONOLIT PARCALARI (dort madde birebir): 01 Modul - Bir is alaninin butun kodu bir arada durur: yuksek cohesion. 02 Acik kapi (API) - Modulun disariya verdigi soz. Facade kalibinin modul olcegindeki hali. 03 Ic siniflar - Disaridan gorunmez; moduller yalnizca kapidan konusur: dusuk coupling / bagimlilik. 04 Tek dagitim - Hepsi tek uygulama olarak derlenir ve calisir.",
+  "HEXAGONAL PARCALARI (uc madde birebir): 01 Cekirdek - Is kurallari. Hicbir teknolojiyi tanimaz. 02 Port - Cekirdegin tanimladigi arayuz: 'bana bunu yapan biri lazim'. 03 Adaptor - Portu belirli bir teknolojiyle gercekleyen sinif. (+ Butun oklar iceri bakar. Cekirdekten disariya bagimlilik cikmaz.)",
+  "HEXAGONAL YAPI SEMASI: GIRIS ADAPTORLERI (Web ekrani, Test / Konsol) -> GIRIS PORTU (NotKullanimi) -> CEKIRDEK (NotServisi - is kurallari) -> CIKIS PORTLARI (NotDeposu, Bildirim) -> CIKIS ADAPTORLERI (MySQL deposu, Bellek deposu, SMS bildirimi, Konsol bildirimi)",
+  "EVENT-DRIVEN PARCALARI (uc madde birebir): 01 Olay - 'Su oldu' bilgisi. Gecmis zamanla adlandirilir: NotGirildi. 02 Olay kanali - Olayi alir, abone olan herkese iletir. Iceriyle ilgilenmez. 03 Yayinlayan ve dinleyen - Biri olayi kanala birakir, digerleri kanala abone olur. Birbirlerini tanimazlar.",
+  "EVENT-DRIVEN YAPI SEMASI: YAYINLAYAN (NotServisi - yayinla(olay)) -> OLAY (NotGirildi: ogrenci, not) -> OLAY KANALI (OlayKanali - aboneOl(), yayinla()) -> DINLEYENLER (dinle(olay)): SmsServisi, KarneServisi, VeliPortali, [BursServisi = kesikli kutu, sonradan eklenen dinleyici]",
+  "MICROSERVICES PARCALARI (dort madde birebir): 01 Servis - Bir is alaninin tamami. Ayri uygulama olarak calisir ve ayri dagitilir. 02 Kendi veritabani - Her servis yalnizca kendi verisine erisir; ortak tablo yoktur. 03 Ag cagrisi - Servisler birbirinin metodunu cagiramaz; HTTP ya da olay ile konusur. 04 Bagimsiz olcekleme - Yogun olan servis cogaltilir; digerleri oldugu gibi kalir.",
+  "BES STIL KARSILASTIRMA TABLOSU - SUTUNLAR BIREBIR: [STIL] [NEYE GORE BOLER?] [NEYI BIR ARADA TUTAR? (COHESION)] [BAGIMLILIGI NASIL AZALTIR? (COUPLING)] [BEDELI]",
+  "KARSILASTIRMA TABLOSU SATIRLARI: Layered | Teknik goreve | Ayni teknik isi: ekran, kural, veri | Her katman yalnizca bir altindakini tanir | Bir ozellik butun katmanlara dagilir. --- Modular Monolith | Is alanina | Ayni is alanini: kayit, notlar, muhasebe | Moduller yalnizca acik kapidan (API) konusur | Siniri disiplin korur; ayri olceklenemez. --- Hexagonal | Kural / teknoloji | Is kurallarini cekirdekte | Cekirdek yalnizca arayuzleri tanir; teknoloji disarida | Daha cok arayuz ve sinif. --- Event-Driven | Yayinlayan / dinleyen | Her dinleyici kendi isini | Yayinlayan, dinleyeni tanimaz | Akisi izlemek zorlasir; veri bir sure eski kalir. --- Microservices | Is alanina, ayri dagitimla | Bir is alanini kendi verisiyle | Servisler yalnizca ag uzerinden konusur; ortak veritabani yok | Ag hatalari, isletme yuku, dagitik veri.",
+  "UC SORU AYRIMI (stiller birbirini dislamaz): Ic yapi: Layered, Hexagonal - Sinir ve dagitim: Modular Monolith, Microservices - Iletisim: Event-Driven",
+  "OZET TABLOSU SUTUNLARI: [KONU] [GUNLUK HAYATTAN] [TEK CUMLEYLE] [AKRABA KALIP]. Satirlar: 01 Cohesion/Coupling | Cantanin gozleri; fisle takilan kulaklik | Ilgili seyleri bir arada tut, parcalari birbirine az bagla. | —. 02 Layered | Ogrenci isleri: banko, memur, arsiv. Sen arsive girmezsin | Yatay katmanlara bol; her katman yalnizca bir altindakiyle konussun. | —. 03 Modular Monolith | Tek bina, ayri birimler: muhasebenin dolabini baskasi karistirmaz | Is alanlarina gore modullere bol; her modul disariya tek kapi acsin. | Facade. 04 Hexagonal | USB girisi: cihaz degisir, bilgisayar ayni kalir | Kurali merkeze koy; teknolojiyi arayuzun arkasina al. | Adapter, Strategy. 05 Event-Driven | Duyuru panosu: asan kisi kimin okuyacagini bilmez | Dogrudan cagirmak yerine olay yayinla; ilgilenen dinlesin. | Observer. 06 Microservices | Sehre dagilmis ayri binalar | Her modulu ayri uygulama yap; kendi verisi olsun, ag uzerinden konussun. | —.",
+  "HER STIL ICIN DEGERLENDIRME SLAYT SABLONU: 'NE ZAMAN KULLANILIR?' (iki madde) + 'Kazanc: ...' (tek cumle) + 'DIKKAT ET' (iki unlemli madde) + 'MINI SORU'",
+  "HER STIL ICIN KOD SLAYT SABLONU: 'ONCE' (problem kodu, uzerinde 'Bu kod projede yoktur; yalnizca karsilastirma icindir.' notu) -> 'YAPI' (diyagram + PARCALAR listesi) -> 'ORNEK COZUM' (Java kodu 1/2, 2/2) -> 'PROGRAM CIKTISI' ([n] = kodda ayni numarayi tasiyan satirin ciktisi) -> 'DIKKAT' + 'KAZANC VE BEDEL' (+ / −)"
+ ],
+ "kodOrnekleri": [
+  "KatmanliDemo.java - Layered: NotEkrani (SUNUM: kullaniciyla konusur, kural bilmez) -> NotServisi (IS: kurallar burada; ekrani, SQL'i bilmez; not < 0 || not > 100 ise IllegalArgumentException) -> NotDeposu (VERI ERISIM: yalnizca saklar ve getirir, LinkedHashMap). Cikti: [2]'de hatali not (120) depoya hic ulasmadi.",
+  "Siki/gevsek bagimlilik karsilastirmasi: class KayitServisi -> SIKI: int borc = muhasebe.borcTablosu.get(ogr); // Muhasebenin ic verisine uzaniyor. GEVSEK: if (muhasebe.borcuVarMi(ogr)) return; // Yalnizca soruyor; icini bilmiyor",
+  "Dusuk/yuksek cohesion karsilastirmasi: class OgrenciYardimcisi (ortalamaHesapla, smsGonder, karnePdfYazdir, harcTahsilEt) vs class NotHesaplayici (ortalama, harfNotu, gectiMi)",
+  "Katmansiz kotu ornek: class NotEkrani { void kaydetTiklandi() { ... // EKRAN ... // KURAL ... Connection c = DriverManager.getConnection(\"jdbc:mysql://...\") // VERITABANI } } - uc farkli is tek metotta",
+  "ModulerDemo.java - Modular Monolith: interface MuhasebeApi { boolean borcuVarMi(String ogrenci); } / class MuhasebeModulu implements MuhasebeApi (ic sinif: BorcDefteri) / interface KayitApi { void dersEkle(String ogrenci, String ders); } / class KayitModulu implements KayitApi (private final MuhasebeApi muhasebe; ic sinif: DersListesi). 'KayitModulu, BorcDefteri sinifini hic tanimiyor.'",
+  "Katmana gore paket yapisi (kotu ornek): obs/ ├── ekran/ (KayitEkrani, NotEkrani, HarcEkrani) ├── servis/ (KayitServisi, NotServisi, HarcServisi) └── depo/ (KayitDeposu, NotDeposu, HarcDeposu) -> her servis her depoya erisebiliyor: sinir yok",
+  "HexagonalDemo.java: interface NotKullanimi (giris portu), interface NotDeposu + interface Bildirim (cikis portlari), class NotServisi implements NotKullanimi (cekirdek, constructor ile NotDeposu + Bildirim alir), adaptorler: BellekNotDeposu, DosyaNotDeposu, KonsolBildirim, SmsBildirim. main'de AYNI cekirdek iki farkli adaptor setiyle kuruluyor.",
+  "Hexagonal ONCE (kotu ornek): class NotServisi { private final MySqlNotDeposu depo = new MySqlNotDeposu(); } - somut sinifa dogrudan bagli; kurali test etmek icin calisan bir MySQL gerekir",
+  "OlayDemo.java - Event-Driven: class NotGirildi (olay, gecmis zaman adi), class OlayKanali { List<Consumer<NotGirildi>> dinleyenler; void aboneOl(Consumer<NotGirildi> d); void yayinla(NotGirildi o) } , class NotServisi (yalnizca kanali tanir: kanal.yayinla(new NotGirildi(ad, not))), dinleyenler: SmsServisi, KarneServisi, VeliPortali, BursServisi (kanal.aboneOl(new BursServisi()::dinle) - NotServisi'ne dokunulmadi)",
+  "Event-Driven ONCE (kotu ornek): class NotServisi { private final SmsServisi sms = new SmsServisi(); private final KarneServisi karne = new KarneServisi(); private final VeliPortali portal = new VeliPortali(); void notGir(...) { sms.gonder(...); // SMS yavassa burada bekler karne.guncelle(...); portal.yenile(...); // Burs uyarisi da istenirse? Bu sinif yeniden acilir. } }",
+  "MikroservisDemo.java: class Ag (HTTP simulasyonu: ac(adres, servis), kapat(adres), istek(adres, yol) -> 'Ag: GET http://...'), class MuhasebeServisi (kendi veritabani borcTablosu, ag.ac(\"muhasebe\", this::cevapla)), class KayitServisi (ag.istek(\"muhasebe\", \"/borc/\" + o), IllegalStateException yakalar). [3]'te muhasebe servisi kapaliyken hata."
+ ],
+ "degerlendirmeIpuclari": [
+  "Cohesion kendine sor sorusu: 'Bu sinifin ne is yaptigini tek cumleyle, \"ve\" demeden soyleyebiliyor muyum?'",
+  "Coupling kendine sor sorusu: 'Bu parcayi degistirirsem baska kac yeri de degistirmem gerekir?'",
+  "Ama her bolme iyi bolme degildir. Iyi mi kotu mu oldugunu iki olcu soyler.",
+  "LAYERED - DIKKAT ET: (1) Bir is alaninin kodu uc katmana dagilir: yeni ozellik cogu zaman ucunu de degistirir. (2) Is katmani veri katmanina siki baglidir: kurali veritabani olmadan denemek zordur.",
+  "LAYERED - Kazanc ve bedel: + Ekran degisince kural degismez. − Is katmani hala depoya bagli.",
+  "MODULAR MONOLITH - DIKKAT ET: (1) Siniri disiplin korur: kimse 'bir seferlik' diye baska modulun ic sinifina uzanmamali. (2) Moduller ayri ayri olceklenemez; hepsi tek uygulamadir.",
+  "MODULAR MONOLITH - GERCEK PROJEDE: Her modul ayri bir pakettir ve ic siniflar public yapilmaz. Tek dosyalik ornekte bu siniri yorumlarla gosterdik.",
+  "HEXAGONAL - DIKKAT ET: (1) Daha cok arayuz ve sinif demektir; basit bir 'ekle-listele' uygulamasi icin fazla gelir. (2) Cekirdege teknoloji sizmamali: cekirdek sinifinda SQL ya da HTTP kodu gorulmemeli.",
+  "HEXAGONAL - Kazanc ve bedel: + Cekirdek, bellek deposuyla veritabani olmadan test edilir. − Uc arayuz, dort adaptor: sinif sayisi artti.",
+  "EVENT-DRIVEN - DIKKAT ET: (1) Akis tek yerde gorunmez: 'not girilince ne olur?' sorusunun cevabi dinleyenlere dagilmistir. (2) Olay hemen islenmeyebilir: veli portali bir sure eski notu gosterebilir.",
+  "EVENT-DRIVEN - Kazanc ve bedel: + Yeni dinleyici eklenince yayinlayan degismez. + SMS yavassa not girisi beklemez. − Akisi izlemek zorlasir: kim neyi dinliyor? − Olay hemen islenmeyebilir; veri bir sure eski kalir.",
+  "MICROSERVICES - DIKKAT ET: (1) Ag guvenilmezdir: her cagri gecikebilir ya da basarisiz olabilir; bunun kodu yazilmalidir. (2) Isletme yuku buyuktur: cok sayida dagitim, izleme ve veritabani yonetilir; kucuk ekip icin fazla gelir.",
+  "MICROSERVICES - DIKKAT: [3]'te Ali'nin borcu yok, ama ders eklenemedi: muhasebe servisi kapaliydi. Monolitte bu durum hic yasanmaz.",
+  "Mimari stili sonradan degistirmek pahalidir; bastan dusunulur. (Kalibi degistirmek gorece kolaydir.)",
+  "Bes stil uc ayri soruya cevap verir; bu yuzden birbirini dislamaz. Ic yapi: Layered, Hexagonal. Sinir ve dagitim: Modular Monolith, Microservices. Iletisim: Event-Driven.",
+  "MINI SORU (cohesion): Bir 'Yardimci' sinifinda tarih bicimlendirme, e-posta gonderme ve not ortalamasi hesaplama metotlari var. Cohesion acisindan sorun ne? Nasil bolerdiniz?",
+  "MINI SORU (Layered): OBS'ye 'devamsizlik takibi' ozelligi eklenecek. Katmanli mimaride hangi katmanlarda degisiklik gerekir? Bu, cohesion acisindan size ne soyluyor?",
+  "MINI SORU (Modular Monolith): OBS'ye 'kutuphane' modulu eklenecek ve borcu olan ogrenci kitap alamayacak. Kutuphane modulu borc bilgisini nereden ve nasil ogrenmeli?",
+  "MINI SORU (Hexagonal): OBS'de SMS firmasi degisti. Hexagonal mimaride hangi siniflar degisir, hangileri hic degismez? Is sinifi SMS sinifini dogrudan yaratsaydi cevabiniz ne olurdu?",
+  "Katmanli mimaride 'katman atlamak yok': istek yukaridan girer, asagi dogru iner; cevap ayni yoldan geri doner.",
+  "Kotu ornek etiketi: hocanin 'ONCE' kodlarinin uzerinde 'Bu kod projede yoktur; yalnizca karsilastirma icindir.' notu var - raporda bu ayrimi koru."
+ ],
+ "projeyeBaglanti": [
+  "Mimari stil secimi ADR'ye yazilacak: Kisisel Finans Otomasyon Ajani icin Hexagonal (Ports & Adapters) + Modular Monolith birlikte secilecek. Hocanin 'bes stil birbirini dislamaz' ayrimiyla gerekcelendir: ic yapi = Hexagonal/Clean Architecture, sinir ve dagitim = Modular Monolith (tek uygulama, tek dagitim; mikroservis degil), iletisim = isleme hattinin adimlari arasinda Event-Driven (dosya izleme -> ice aktarildi -> siniflandirildi -> butce asildi olaylari).",
+  "Hexagonal CEKIRDEK = use-case katmani (EkstreIceAktar, IslemleriSiniflandir, ButceKontrolEt, RaporUret). Cekirdekte hicbir teknoloji olmayacak: SQL, HTTP, LLM SDK cagrisi cekirdek sinifinda gorulmeyecek (hocanin 'Cekirdege teknoloji sizmamali' uyarisi).",
+  "GIRIS PORTLARI (hocanin NotKullanimi karsiligi): EkstreIceAktarmaKullanimi, SiniflandirmaKullanimi, ButceRaporuKullanimi. GIRIS ADAPTORLERI: dosya izleyici (klasor watcher), CLI komutu, test/konsol adaptoru.",
+  "CIKIS PORTLARI (hocanin NotDeposu/Bildirim karsiligi): IslemDeposu (Repository), EkstreOkuyucu, SiniflandiriciPortu, ButceKuraliDeposu, RaporCikti/Bildirim. CIKIS ADAPTORLERI: SqliteIslemDeposu, BellekIslemDeposu (test icin), CsvEkstreOkuyucu, PdfEkstreOkuyucu, BankaAEkstreOkuyucu/BankaBEkstreOkuyucu (Adapter kalibi), KuralTabanliSiniflandirici, LlmSiniflandirici, KonsolRapor, DosyaRapor.",
+  "DIP istergesinin birebir karsiligi hocanin HexagonalDemo'sudur: 'NotServisi iki kez, hic degismeden kullanildi. Degisen yalnizca takilan adaptorler.' Bizde: use-case sinifi KuralTabanliSiniflandirici ve LlmSiniflandirici ile hic degismeden iki kez kurulacak; ayni sozlesme testi (contract test) iki adaptore de uygulanacak. Demo/test ciktisinda bu iki kurulum [1] ve [2] olarak gosterilecek.",
+  "Bellek adaptoru zorunlu: hocanin 'Cekirdek, bellek deposuyla veritabani olmadan test edilir' kazanci icin BellekIslemDeposu ile use-case testleri veritabanisiz saniyeler icinde kosacak. Bu, kalite nitelikleri bolumunde test edilebilirlik senaryosu olarak raporlanacak.",
+  "Modular Monolith moduller (is alanina gore, teknik katmana gore degil): ekstre (ice aktarma), siniflandirma, butce, raporlama, ortak/cekirdek. Her modul disariya TEK KAPI (API) acacak: EkstreApi, SiniflandirmaApi, ButceApi, RaporApi. Ic siniflar public/export edilmeyecek (hocanin 'ic siniflar public yapilmaz' notu).",
+  "Hocanin 'icine uzanma, yalnizca sor' kurali butce modulunde uygulanacak: raporlama modulu butce modulunun ic veri yapisina (kural tablosuna) erismeyecek, yalnizca butceApi.asildiMi(kategori, donem) gibi bir soru soracak. Bu, Specification kalibiyla birlestirilecek: kural nesnesi butce modulunun icinde kalir.",
+  "Modul sinirlari bir BILESEN DIYAGRAMI ile cizilecek (hocanin terimi): kirmizi serit = modulun acik kapisi (API), gri kutular = ic siniflar. Bu diyagram C4 Seviye 3 (Component) gorunumu olarak dokumantasyona girecek ve 4+1'in Mantiksal/Gelistirme gorunumunu besleyecek.",
+  "Event-Driven isleme hattinda kullanilacak: dosya izleyici 'EkstreBulundu' olayini yayinlar; ice aktarma dinler ve 'IslemlerIceAktarildi' yayinlar; siniflandirma dinler ve 'IslemlerSiniflandirildi' yayinlar; butce kontrolu dinler ve 'ButceAsildi' yayinlar; raporlama ve bildirim dinler. Olaylar hocanin kuralina gore GECMIS ZAMANLA adlandirilacak (NotGirildi -> EkstreIceAktarildi, ButceAsildi).",
+  "Hocanin 'Yeni dinleyici eklenince yayinlayan degismez' kazanci projede gosterilecek: BursServisi ornegindeki gibi, sonradan eklenen bir 'AylikOzetDinleyicisi' veya 'AnomaliUyariDinleyicisi' hicbir mevcut sinifi degistirmeden kanala abone olacak. Demo ciktisinda [1] (uc dinleyici) ve [2] (dort dinleyici) karsilastirmasi yapilacak.",
+  "Event-Driven bedeli ADR'de durustce yazilacak: 'Akis tek yerde gorunmez' riskine karsi olay akisini gosteren bir siralama/akis diyagrami (4+1 Sureç gorunumu) dokumantasyona eklenecek; kanal bu projede ayri bir mesaj kuyrugu degil, program ici OlayKanali sinifi olacak (hocanin 'kucuk sistemlerde program ici bir sinif' notu).",
+  "Microservices REDDEDILEN secenek olarak ADR'ye yazilacak. Gerekce birebir hocanin dikkat maddeleri: 'Ag guvenilmezdir', 'Isletme yuku buyuktur: kucuk ekip icin fazla gelir' ve 'Mikroservisin getirdigi ag ve isletme yukunu kaldiracak ekip yoksa Modular Monolith'. Tek kisilik ogrenci projesinde bagimsiz olceklemeye ihtiyac yok.",
+  "Layered de REDDEDILEN (veya kismen kullanilan) secenek olarak ADR'ye girecek: hocanin 'Bir is alaninin kodu uc katmana dagilir' ve 'Is katmani veri katmanina siki baglidir: kurali veritabani olmadan denemek zordur' maddeleri, siniflandirici dogrulugunu etiketli veriyle olcme isterimizle celisir; bu yuzden Hexagonal tercih edildi.",
+  "Trade-off tablosu hocanin bes stil karsilastirma tablosunun sutunlariyla ayni formatta yazilacak: [STIL] [NEYE GORE BOLER?] [NEYI BIR ARADA TUTAR? (COHESION)] [BAGIMLILIGI NASIL AZALTIR? (COUPLING)] [BEDELI] - satirlarda Layered, Modular Monolith, Hexagonal, Event-Driven, Microservices icin bizim projeye ozgu degerlendirme.",
+  "Cohesion testi her module uygulanacak: 'Bu modulun ne is yaptigini tek cumleyle, \"ve\" demeden soyleyebiliyor muyum?' Ornegin 'EkstreIceAktarma: ekstre dosyasini okur ve islem kayitlarina cevirir' tek is olmali; 'EkstreYardimcisi' gibi dosya okuma + maskeleme + raporlama yapan bir sinif yazilmayacak (hocanin OgrenciYardimcisi kotu ornegi).",
+  "Coupling testi degisiklik senaryolarina baglanacak: 'Yeni bir banka ekstre bicimi eklersem kac yeri degistirmem gerekir?' Cevap Adapter sayesinde 'yalnizca yeni bir EkstreOkuyucu adaptoru' olmali; 'LLM saglayicisi degisirse?' cevabi 'yalnizca LlmSiniflandirici adaptoru, cekirdek hic degismez' olmali. Bu, hocanin SMS firmasi mini sorusunun proje karsiligidir.",
+  "Idempotent ice aktarma cekirdek is kuralidir, adaptorde degil: ayni ekstre iki kez islenmez kurali use-case katmaninda (ekstre karmasi/hash ile) duracak; depo adaptoru yalnizca saklar ve getirir (hocanin 'veri erisim kural bilmez' kurali).",
+  "Kisisel bilgi maskeleme LLM adaptorunun onunde, cekirdegin tanimladigi bir port araciligiyla yapilacak (MaskelemePortu); boylece gizlilik kurali teknolojiden bagimsiz kalir ve kural tabanli siniflandirici kullanilirken de ayni sozlesme gecerlidir.",
+  "Her kod demosu icin hocanin sunum formati taklit edilecek: ONCE (kotu kod, 'yalnizca karsilastirma icindir' notuyla) -> YAPI diyagrami + PARCALAR listesi -> ORNEK COZUM kodu -> PROGRAM CIKTISI ([n] isaretleriyle) -> DIKKAT + KAZANC VE BEDEL (+/−). Proje raporunun mimari bolumu bu akisla yazilacak."
+ ]
+}

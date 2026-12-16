@@ -1,0 +1,3 @@
+Bu klasör, `izle` komutunun izlediği yerdir. Boş olduğu için git normalde
+saklamaz; belgelerdeki `izle veri/gelen` komutu kutudan çıktığı gibi
+çalışsın diye bu dosya duruyor.

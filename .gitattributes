@@ -1,0 +1,14 @@
+# Varsayılan: metin dosyalarında satır sonlarını depoda LF olarak sakla.
+* text=auto
+
+# PDF İKİLİ dosyadır. `text=auto` onu metin sanıp satır sonlarını
+# dönüştürürse içerik BOZULUR: akış uzunlukları (/Length) kayar ve
+# dosya okunamaz hâle gelir. Bu, üretilen ekstre PDF'inde gerçekten
+# oldu — git "LF will be replaced by CRLF" uyarısı verdi.
+*.pdf  -text -diff
+*.db   -text
+*.sqlite3 -text
+
+# Diyagram kaynakları metindir, fark alınabilsin.
+*.dsl  text
+*.puml text

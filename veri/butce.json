@@ -1,0 +1,54 @@
+{
+  "surum": 1,
+  "aciklama": "Bütçe kalemleri. Kapsam alanı kurallar.json ile AYNI Belirtim sözdizimini kullanır; ek olarak kategori_esittir ve kategori_icinde düğümleri vardır. Limit değiştirmek kod değişikliği değildir.",
+  "kalemler": [
+    {
+      "ad": "Market",
+      "donem": "AYLIK",
+      "limit_tl": 3000,
+      "kapsam": { "tur": "kategori_esittir", "deger": "MARKET" }
+    },
+    {
+      "ad": "Dışarıda yemek",
+      "donem": "AYLIK",
+      "limit_tl": 1500,
+      "kapsam": { "tur": "kategori_esittir", "deger": "YEMEK" }
+    },
+    {
+      "ad": "Eğlence (abonelikler hariç)",
+      "donem": "AYLIK",
+      "limit_tl": 800,
+      "kapsam": {
+        "tur": "ve",
+        "ogeler": [
+          { "tur": "kategori_esittir", "deger": "EGLENCE" },
+          {
+            "tur": "degil",
+            "oge": { "tur": "aciklama_icerir", "deger": "abonelik" }
+          }
+        ]
+      }
+    },
+    {
+      "ad": "Zorunlu giderler",
+      "donem": "AYLIK",
+      "limit_tl": 9000,
+      "kapsam": {
+        "tur": "kategori_icinde",
+        "degerler": ["KIRA", "FATURA", "ULASIM"]
+      }
+    },
+    {
+      "ad": "Haftalık market",
+      "donem": "HAFTALIK",
+      "limit_tl": 900,
+      "kapsam": { "tur": "kategori_esittir", "deger": "MARKET" }
+    },
+    {
+      "ad": "Büyük harcamalar (500 TL üstü)",
+      "donem": "AYLIK",
+      "limit_tl": 5000,
+      "kapsam": { "tur": "tutar_araligi", "alt": 50000 }
+    }
+  ]
+}

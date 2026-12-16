@@ -1,0 +1,261 @@
+{
+ "deck": "SAD_h12_Kalite_Nitelikleri_Tradeoff_ADR (Hafta 12 - Kalite Nitelikleri, Trade-off ve ADR; 36 slayt; ornek sistem: Ogrenci Bilgi Sistemi (OBS); kod ornegi: TradeOffDemo.java)",
+ "anaKonular": [
+  "Gecen haftanin ozeti: bes mimari stil tek bakista (Layered, Modular Monolith, Hexagonal, Event-Driven, Mikroservis) - her stilin bir KAZANC ve bir BEDEL'i var",
+  "Gecen haftanin ozeti: iyi bolmenin iki olcusu - Cohesion (ic uyum, istenen: YUKSEK) ve Coupling (bagimlilik, istenen: DUSUK)",
+  "Kopru slaydi: 'Gecen hafta secenekleri gorduk: simdi nasil secegiz?' - Hangisini, neye gore secerim? Hepsini birden en iyi yapamam: hangisinden vazgecerim? Verdigim karari ve nedenini nereye yazarim?",
+  "Sunumun plani: Uc adim, tek fikir - mimari, kalite nitelikleri arasinda bilincli takas yapmaktir. 01 Kalite Nitelikleri (Ne kadar iyi?), 02 Trade-off (Neyi neye tercih ederim?), 03 ADR (Karari nereye yazarim?), 04 4+1 Gorunum (Tek bakis)",
+  "KONU 01 - Kalite Nitelikleri (Quality Attributes): 'Ne yapar?' degil, 'ne kadar iyi yapar?'",
+  "Islev mi, kalite mi? Temel ayrim: islevsel gereksinim (ne yapar) vs kalite niteligi (ne kadar iyi yapar). Iki sistem ayni islevleri sunabilir; onlari ayiran ve mimariyi belirleyen kalite nitelikleridir",
+  "En sik karsilasacaginiz 6 kalite niteligi: Performans, Olceklenebilirlik, Erisilebilirlik, Guvenlik, Degistirilebilirlik, Test edilebilirlik",
+  "Her ekranin oncelikleri farklidir: ayni OBS'nin iki ekrani (karne ekrani / not giris ekrani) alti kalite niteligine farkli onem verir; hicbir cizgi her kosede en dista degil",
+  "'Hizli olsun' bir gereksinim degildir: belirsiz sifati uc parcali olculebilir senaryoya cevirme (Hangi durumda? Ne oluyor? Ne kadar iyi?)",
+  "Kalite niteligi kodda nasil gorunur: calisan ama kalitesi dusuk kod ornegi (kural + SQL + SMS ayni metotta) ve zarar goren nitelikler",
+  "KONU 02 - Trade-off (Bilincli Takas / Odunlesim): Bir seyi kazanmak icin baska bir seyden vazgecmek",
+  "Tipik catismalar: Guvenlik<->Kullanim kolayligi, Performans<->Guncellik, Esneklik<->Basitlik, Erisilebilirlik<->Maliyet",
+  "Somut problem: karne ekrani yavas (5.000 ogrenci x 10 yenileme = 50.000 okuma); iki secenek: A olduğu gibi birak, B onbellek (cache) ekle",
+  "TradeOffDemo.java kod ornegi ve cikti: onbelleksiz 5 gidis ~500 ms, onbellekli 1 gidis ~100 ms, ama onbellekli eski notu (70) gosteriyor. Kazanilan: performans / Verilen: guncellik",
+  "Karar tablosu (dort adim): oncelikleri sirala, secenekleri yaz, her secenegi degerlendir (+ / - / o), sec ve nedenini yaz",
+  "Kantindeki ucgen (Hizli-Ucuz-Lezzetli) karne ekraninda (Hizli-Basit-Guncel): uc koseden ancak ikisini tam alabilirsin",
+  "Karar tablosunun stillere uygulanmasi: Layered / Modular Monolith / Hexagonal / Event-Driven'in Basitlik, Degistirilebilirlik, Test edilebilirlik puanlari ve en uygun oldugu durum",
+  "KONU 03 - ADR (Architecture Decision Record / Mimari Karar Kaydi), Michael Nygard, 2011",
+  "Karar kaydedilmezse ne olur: 6 ay sonra kodda kalan tek iz ('TODO: Neden 5 dakika? Bilmiyorum. DOKUNMAYIN!')",
+  "Bir ADR'nin bes bolumu: Baslik, Durum, Baglam, Karar, Sonuclar",
+  "Ornek ADR dosyasi: docs/adr/0001-mimari-stil.md (OBS mimari stili: moduler monolit)",
+  "ADR'nin yasami: Onerildi -> Kabul edildi -> Yerini birakti; Reddedildi de saklanir. Dort basit kural: kodla ayni depoda, kisa, degistirilmez, yalnizca onemli kararlar",
+  "KONU 04 - 4+1 Gorunum: tek diyagram yetmez; farkli kisiler icin farkli cizimler",
+  "Mantiksal gorunum (sinif diyagrami), Gelistirme gorunumu (paket/bilesen diyagrami), Surec gorunumu (sira/sequence diyagrami), Fiziksel gorunum (dagitim/deployment diyagrami), +1 Senaryolar (kullanim durumu/use case diyagrami)",
+  "Bir senaryoyu dort cizimde de izleyebiliyorsaniz gorunumler birbiriyle tutarlidir",
+  "Iki haftanin ana fikri: En iyi mimari yoktur; baglama uygun mimari vardir. Kalite nitelikleriyle karsilastir, bedeli bilerek sec, karari yaz"
+ ],
+ "kavramlar": [
+  {
+   "ad": "Kalite niteligi (Quality Attribute)",
+   "hocaninTanimi": "Islev, sistemin ne yaptigini soyler. Kalite niteligi, bunu ne kadar iyi yaptigini soyler. Mimariyi asil belirleyen ikincisidir.",
+   "ornek": "Okul secerken 'derslik var mi?' diye sormazsin; her okulda vardir. 'Kac ogrenci aliyor, depreme dayanikli mi, servisle ulasim kolay mi?' diye sorarsin."
+  },
+  {
+   "ad": "Islevsel gereksinim (NE YAPAR?)",
+   "hocaninTanimi": "Sistemin ne yaptigini soyleyen gereksinim.",
+   "ornek": "OBS'de: Ogretmen not girer / Ogrenci karnesini gorur / Ogrenci derse kaydolur"
+  },
+  {
+   "ad": "Performans (Performance)",
+   "hocaninTanimi": "Ne kadar hizli cevap veriyor?",
+   "ornek": "OBS'DE: Karne ekrani 2 saniyede aciliyor mu? / Not girisi 1 saniyeden kisa surer"
+  },
+  {
+   "ad": "Olceklenebilirlik (Scalability)",
+   "hocaninTanimi": "Yuk artinca ayakta kaliyor mu?",
+   "ornek": "OBS'DE: Kayit haftasinda kullanici 10 katina cikinca ne oluyor? / Not ilan gecesi 5.000 ogrenci ayni anda girse de ekran acilir"
+  },
+  {
+   "ad": "Erisilebilirlik (Availability)",
+   "hocaninTanimi": "Ihtiyac oldugunda calisiyor mu?",
+   "ornek": "OBS'DE: Not ilan gecesi sistem cokuyor mu?"
+  },
+  {
+   "ad": "Guvenlik (Security)",
+   "hocaninTanimi": "Yetkisiz kisi veriye ulasabiliyor mu?",
+   "ornek": "OBS'DE: Ogrenci kendi notunu degistirebiliyor mu? / Bir ogrenci baskasinin adina kayit yapamaz"
+  },
+  {
+   "ad": "Degistirilebilirlik (Modifiability)",
+   "hocaninTanimi": "Yeni istek ne kadar kolay ekleniyor?",
+   "ornek": "OBS'DE: Harf notuna gecis kac dosyayi degistiriyor?"
+  },
+  {
+   "ad": "Test edilebilirlik (Testability)",
+   "hocaninTanimi": "Dogrulugu kolayca sinanabiliyor mu?",
+   "ornek": "OBS'DE: Not hesabi veritabani olmadan denenebiliyor mu?"
+  },
+  {
+   "ad": "Olculebilir senaryo",
+   "hocaninTanimi": "Olcemedigimiz seyi test edemeyiz. Belirsiz sifati, uc parcali olculebilir bir senaryoya ceviririz: HANGI DURUMDA? (kosul ve ortam) - NE OLUYOR? (olay) - NE KADAR IYI? (olculebilir cevap)",
+   "ornek": "'Sistem hizli olsun' -> 'Kayit haftasinda 5.000 ogrenci bagliyken ders listesi 2 saniye icinde acilir.'"
+  },
+  {
+   "ad": "Trade-off (Odunlesim / Bilincli Takas)",
+   "hocaninTanimi": "Bir seyi kazanmak icin baska bir seyden vazgecmek. Her mimari karar bir kalite niteligini iyilestirirken bir baskasindan bedel alir. Iyi mimar bedelsiz cozum arayan degil, bedeli bilerek secen kisidir.",
+   "ornek": "Kantinden yemek alirken uc sey istersin: hizli, ucuz ve lezzetli olsun. Genelde ancak ikisini alabilirsin."
+  },
+  {
+   "ad": "Onbellek (cache)",
+   "hocaninTanimi": "Ilk cevabi akilda tut, sonrakilere onu ver. Cok hizli; ama not degisince bir sure eski deger gorunur. Onbellekteki eski deger, suresi dolana kadar gosterilir.",
+   "ornek": "TradeOffDemo.java: Onbelleksiz depoya 5 gidis ~500 ms; onbellekli 1 gidis ~100 ms. Ama ogretmen notu 85 yapinca onbellekli hala 70 gosteriyor. Kazanilan: performans, Verilen: guncellik."
+  },
+  {
+   "ad": "Karar tablosu",
+   "hocaninTanimi": "Secenekleri kalite niteliklerine gore karsilastiran tablo. Her nitelik icin: iyilestiriyor mu (+), bozuyor mu (-)?",
+   "ornek": "Karne ekrani icin A (onbellek yok) / B (5 dakikalik onbellek) / C (onbellek + not degisince sil) seceneklerinin Performans, Guncellik, Basitlik'e gore karsilastirilmasi. KARAR: B"
+  },
+  {
+   "ad": "ADR (Architecture Decision Record / Mimari Karar Kaydi)",
+   "hocaninTanimi": "Michael Nygard, 2011. Onemli her mimari karari kisa bir metinle kaydet: hangi durumda, neye karar verdik, neden ve bedeli ne? Kod neyi yaptigini soyler; nedenini ADR soyler.",
+   "ornek": "Ogretmenler kurulunun bir karar defteri vardir. 'Telefonlar derste neden toplaniyor?' diye soran yeni ogretmen deftere bakar; karari, tarihini ve gerekcesini orada bulur."
+  },
+  {
+   "ad": "4+1 Gorunum",
+   "hocaninTanimi": "Mimari tek diyagramla anlatilmaz; farkli kisiler icin farkli cizimler gerekir. Her kutu ayni sisteme baska bir gozle bakar.",
+   "ornek": "Okul binasinin kat plani, tesisat semasi ve tahliye plani ayri cizimlerdir."
+  },
+  {
+   "ad": "Mantiksal gorunum (Logical view)",
+   "hocaninTanimi": "Hangi kavramlar var? Binadaki karsiligi kat plani: hangi oda var, hangisi hangisine aciliyor. Yazilimda cogu zaman sinif diyagramiyla cizilir. KIM BAKAR? Analist ve tasarimci: 'sistem hangi kavramlardan olusuyor?'",
+   "ornek": "OBS'DE: Ogrenci, Ders, Not siniflari ve aralarindaki iliskiler"
+  },
+  {
+   "ad": "Gelistirme gorunumu (Development view)",
+   "hocaninTanimi": "Kod nasil bolunmus? Binadaki karsiligi insaat ekiplerinin is bolumu: kim hangi bolumu yapiyor. Yazilimda paket ya da bilesen diyagramiyla cizilir. KIM BAKAR? Gelistirici ve takim lideri: 'hangi kod nerede, kim neye bagli?'",
+   "ornek": "OBS'DE: obs.kayit, obs.notlar, obs.muhasebe, obs.ortak paketleri; kesikli ok = bagimlilik ('kullanir')"
+  },
+  {
+   "ad": "Surec gorunumu (Process view)",
+   "hocaninTanimi": "Calisirken ne oluyor? Binadaki karsiligi zil calinca ogrenci akisi: kim, ne zaman, nereye gidiyor. Yazilimda sira (sequence) diyagramiyla cizilir. KIM BAKAR? Performans ve entegrasyon sorumlusu: 'hangi is hangisini bekliyor?'",
+   "ornek": "OBS'DE: Not girilince SMS'in arka planda gonderilmesi. Ogretmen 4 numarali cevabi alir; SMS'in gitmesini beklemez."
+  },
+  {
+   "ad": "Fiziksel gorunum (Physical view)",
+   "hocaninTanimi": "Hangi makinede calisiyor? Binadaki karsiligi vaziyet plani: bina arsada nerede, yola nasil baglaniyor. Yazilimda dagitim (deployment) diyagramiyla cizilir. KIM BAKAR? Sistem yoneticisi: 'kac sunucu gerek, hangisi cokerse ne olur?'",
+   "ornek": "OBS'DE: Ogrencinin telefonu, Ogretmenin bilgisayari, Web sunucusu, Veritabani sunucusu, SMS firmasi"
+  },
+  {
+   "ad": "+1 Senaryolar (Kullanim durumlari)",
+   "hocaninTanimi": "Dort gorunumu birbirine baglar. Binadaki karsiligi bir ogrencinin okuldaki bir gunu: butun cizimlerden gecer. Yazilimda kullanim durumu (use case) diyagramiyla cizilir.",
+   "ornek": "OBS'DE: 'Ogretmen not girer, ogrenci gorur' senaryosu dort gorunumde de izlenir"
+  },
+  {
+   "ad": "Cohesion (ic uyum)",
+   "hocaninTanimi": "Bir parcanin icindekiler birbiriyle ne kadar ilgili? Istenen: YUKSEK. Kendine sor: Ne is yaptigini 've' demeden soyleyebiliyor muyum?",
+   "ornek": "Hedef: yuksek cohesion, dusuk coupling"
+  },
+  {
+   "ad": "Coupling (bagimlilik)",
+   "hocaninTanimi": "Parcalar birbirine ne kadar bagli? Istenen: DUSUK. Kendine sor: Bunu degistirirsem kac yer daha degisir?",
+   "ornek": "Az sayida, belirli baglanti"
+  }
+ ],
+ "terminoloji": [
+  "Kalite nitelikleri (Quality Attributes)",
+  "Islevsel gereksinim",
+  "Trade-off (odunlesim / bilincli takas)",
+  "ADR (Mimari Karar Kaydi / Architecture Decision Record)",
+  "4+1 gorunum",
+  "Performans (Performance)",
+  "Olceklenebilirlik (Scalability)",
+  "Erisilebilirlik (Availability)",
+  "Guvenlik (Security)",
+  "Degistirilebilirlik (Modifiability)",
+  "Test edilebilirlik (Testability)",
+  "Guncellik",
+  "Basitlik",
+  "Esneklik",
+  "Kullanim kolayligi",
+  "Maliyet",
+  "Olculebilir senaryo",
+  "Belirsiz istek",
+  "KAZANC / BEDEL",
+  "Kazanilan / Verilen",
+  "Onbellek (cache)",
+  "Karar tablosu",
+  "Oncelikleri siralamak",
+  "Baslik / Durum / Baglam / Karar / Sonuclar",
+  "Onerildi / Kabul edildi / Yerini birakti / Reddedildi",
+  "Degerlendirilen secenekler",
+  "Ne zaman yeniden bakilir?",
+  "docs/adr/ klasoru",
+  "Mantiksal gorunum (Logical view)",
+  "Gelistirme gorunumu (Development view)",
+  "Surec gorunumu (Process view)",
+  "Fiziksel gorunum (Physical view)",
+  "+1 Senaryolar",
+  "Sinif diyagrami",
+  "Paket (bilesen) diyagrami",
+  "Sira (sequence) diyagrami",
+  "Dagitim (deployment) diyagrami",
+  "Kullanim durumu (use case) diyagrami",
+  "Cohesion (ic uyum)",
+  "Coupling (bagimlilik)",
+  "Layered",
+  "Modular Monolith / Moduler monolit",
+  "Hexagonal",
+  "Event-Driven",
+  "Mikroservis",
+  "Kim bakar?",
+  "Nasil okunur?"
+ ],
+ "sablonlar": [
+  "OLCULEBILIR SENARYO SABLONU (uc parca): 1) HANGI DURUMDA? - Kosul ve ortam (or. 'Kayit haftasinda, 5.000 ogrenci bagliyken') 2) NE OLUYOR? - Olay (or. 'Bir ogrenci ders listesini aciyor') 3) NE KADAR IYI? - Olculebilir cevap (or. 'Liste 2 saniye icinde geliyor')",
+  "BELIRSIZ ISTEK -> OLCULEBILIR SENARYO ORNEKLERI (birebir): 'Sistem hizli olsun' -> 'Kayit haftasinda 5.000 ogrenci bagliyken ders listesi 2 saniye icinde acilir.' | 'Sistem guvenli olsun' -> 'Ogrenci, baska bir ogrencinin karne adresini yazdiginda yetkiniz yok cevabi alir ve deneme kayda gecer.' | 'Kolay degissin' -> 'Yeni bir not turu (or. proje notu) eklemek bir gelistiricinin bir gununu alir ve en cok uc sinif degisir.'",
+  "ALTI KALITE NITELIGI VE SORULARI (birebir): 01 Performans (Performance) - Ne kadar hizli cevap veriyor? | 02 Olceklenebilirlik (Scalability) - Yuk artinca ayakta kaliyor mu? | 03 Erisilebilirlik (Availability) - Ihtiyac oldugunda calisiyor mu? | 04 Guvenlik (Security) - Yetkisiz kisi veriye ulasabiliyor mu? | 05 Degistirilebilirlik (Modifiability) - Yeni istek ne kadar kolay ekleniyor? | 06 Test edilebilirlik (Testability) - Dogrulugu kolayca sinanabiliyor mu?",
+  "TIPIK CATISMALAR TABLOSU - SUTUNLAR: 'BIR NITELIK | KARSISINDAKI | OBS'DE ORNEGI'. Satirlar: Guvenlik <-> Kullanim kolayligi ('Her giriste SMS kodu istemek hesabi korur ama ogrenciyi yavaslatir.') | Performans <-> Guncellik ('Notlari onbellekte tutmak ekrani hizlandirir ama bir sure eski not gosterebilir.') | Esneklik <-> Basitlik ('Her seyi arayuz arkasina almak degisimi kolaylastirir ama sinif sayisini artirir.') | Erisilebilirlik <-> Maliyet ('Yedek bir sunucu kesintiyi azaltir ama faturayi ikiye katlar.')",
+  "KARAR VERME - DORT ADIM: 01 Oncelikleri sirala (Bu ekran icin en onemli iki-uc kalite niteligi hangisi?) | 02 Secenekleri yaz (En az iki secenek. 'Hicbir sey yapma' da bir secenektir.) | 03 Her secenegi degerlendir (Her nitelik icin: iyilestiriyor mu (+), bozuyor mu (-)?) | 04 Sec ve nedenini yaz (Vazgectigin seyi de acikca belirt.)",
+  "TRADE-OFF TABLOSU SUTUNLARI (birebir): 'SECENEK | 1. PERFORMANS | 2. GUNCELLIK | 3. BASITLIK' - yani sol sutun secenek, diger sutunlar ONCELIK SIRASIYLA NUMARALANMIS kalite nitelikleri. Hucreler + / - / o (Orta) isaretleri ve kisa aciklama tasir ('-  Yavas', '+  Her zaman guncel', '+  En basit', '-  5 dk eski olabilir', '-  En karmasik'). Tablonun altinda tek satir: 'KARAR: B' + gerekce ('Not ilan gecesi hiz birinci oncelik; 5 dakikalik gecikme kabul edilebilir. C, sikayet gelirse atilacak sonraki adim.')",
+  "STIL KARSILASTIRMA TABLOSU SUTUNLARI (birebir): 'STIL | BASITLIK | DEGISTIRILEBILIRLIK | TEST EDILEBILIRLIK | EN UYGUN OLDUGU DURUM'. Dolu daire (dolu/bos daire, 3 uzerinden) sayisi arttikca stil o nitelikte daha gucludur. Satirlar: Layered (3/1/1) - 'Kucuk uygulama, mimariye yeni ekip'; Modular Monolith (2/2/2) - 'Buyuyen sistem, tek dagitim'; Hexagonal (1/3/3) - 'Karmasik ve uzun omurlu is kurallari'; Event-Driven (1/3/2) - 'Bir olaya bircok bilesen tepki veriyorsa'. Not: 'Daireler kesin olcum degildir; kabaca yon gosterir.'",
+  "ADR SABLONU - BES BOLUM (birebir alan adlari ve alt aciklamalari): 01 Baslik - 'Kisa ve numarali; kararin kendisini soyler' (or. 'ADR-0007: Karne ekraninda 5 dakikalik onbellek') | 02 Durum - 'Onerildi · Kabul edildi · Yerini birakti' (or. 'Kabul edildi') | 03 Baglam - 'Hangi sorun, hangi kisit, hangi oncelik?' | 04 Karar - 'Ne yapacagiz? Tek ve net bir cumle' | 05 Sonuclar - 'Ne kazandik, neyden vazgectik?' (+ ve - maddeleri olarak yazilir)",
+  "ADR DOSYA ORNEGI (birebir baslik yapisi): docs/adr/0001-mimari-stil.md icinde su markdown basliklari: '# ADR-0001: OBS mimari stili: moduler monolit', '## Durum', '## Baglam' (icinde 'Onceliklerimiz: 1. ... 2. ... 3. ...' numarali oncelik listesi), '## Degerlendirilen secenekler' (A. / B. / C. seklinde, her birinin yanina tek satir degerlendirme), '## Karar', '## Sonuclar' (+ ve - maddeleri), '## Ne zaman yeniden bakilir?'",
+  "ADR DURUM YASAM DONGUSU: Onerildi -> Kabul edildi -> Yerini birakti ('Bkz. ADR-0012: not degisince onbellegi sil' seklinde yeni ADR'ye atif). Ayrica Reddedildi durumu: 'Reddedilen oneri de saklanir: ayni fikir tekrar gundeme geldiginde neden vazgecildigi gorulur.'",
+  "ADR DORT BASIT KURAL: 01 Kodla ayni depoda - 'docs/adr/ klasorunde durur; kodla birlikte surumlenir.' | 02 Kisa - 'Bir sayfa. Uzun belge okunmaz, okunmayan belge ise yaramaz.' | 03 Degistirilmez - 'Eski karar silinmez; yenisi yazilir, eskisi isaretlenir.' | 04 Yalnizca onemli kararlar - 'Geri donmesi pahali olanlar: veritabani, mimari stil, dis servis.'",
+  "4+1 GORUNUM ADLARI (birebir, Turkce + Ingilizce + soru + UML diyagram tipi + kim bakar): 01 Mantiksal / Logical view - 'Hangi kavramlar var?' - sinif diyagrami - Analist ve tasarimci | 02 Gelistirme / Development view - 'Kod nasil bolunmus?' - paket (bilesen) diyagrami - Gelistirici ve takim lideri | 03 Surec / Process view - 'Calisirken ne oluyor?' - sira (sequence) diyagrami - Performans ve entegrasyon sorumlusu | 04 Fiziksel / Physical view - 'Hangi makinede calisiyor?' - dagitim (deployment) diyagrami - Sistem yoneticisi | +1 Senaryolar / Kullanim durumlari - kullanim durumu (use case) diyagrami",
+  "UML DIYAGRAM TIPLERI (sunumda gecenler): Sinif diyagrami (kutu = kavram/sinif, cizgi = iliski, 1 ve * = kac tane), Paket (bilesen) diyagrami (sekmeli kutu = paket, kesikli ok = bagimlilik/'kullanir'), Sira (sequence) diyagrami (yukaridan asagi zaman akar, duz ok cagri kesikli ok cevap, kirmizi ok = arka planda), Dagitim (deployment) diyagrami (kutu = cihaz ya da sunucu, ok = ag baglantisi), Kullanim durumu (use case) diyagrami (aktor + oval kullanim durumlari + sistem kutusu)",
+  "BIR SENARYONUN DORT GORUNUMDE IZLENMESI SABLONU ('Ogretmen not girer' ornegi): 01 Mantiksal - hangi siniflar kullanilir | 02 Gelistirme - hangi paket calisir, gerekirse kime sorar | 03 Surec - ne kaydedilir, cevap ne zaman doner, ne arka planda gider | 04 Fiziksel - hangi makineden hangi makineye (ok zinciri)",
+  "GORUNUM SLAYTLARININ IC SABLONU (her gorunum slaydi ayni uc bolumle anlatiliyor): 'ORNEK · <DIYAGRAM ADI>' (cizim) + 'NASIL OKUNUR?' (3 madde) + 'KIM BAKAR?' (tek cumle, rol + sordugu soru). Ayrica her gorunumun bir 'binadaki karsiligi' benzetmesi var.",
+  "DEGERLENDIRME SLAYT SABLONU (her konunun sonunda ayni yapi): 'NE ZAMAN / NEDEN ONEMLI?' (3 madde) + 'DIKKAT ET' (! isaretli 2 uyari) + 'MINI SORU'"
+ ],
+ "projeyeBaglanti": [
+  "Kalite nitelikleri secimi: Proje isteri 4'te zaten iki nitelik veriliyor (dogruluk/accuracy ve gizlilik). Hocanin alti niteliginden en onemli uc tanesini secip yazmak gerek: Degistirilebilirlik (yeni banka ekstre bicimi eklemek), Test edilebilirlik (siniflandirici veritabani ve LLM olmadan denenebiliyor mu?), Guvenlik/Gizlilik (LLM'e giden veride kisisel bilgiler maskelenir). Hocanin '6 nitelik' listesinden adlari BIREBIR kullan.",
+  "Olculebilir senaryo yazimi (uc parcali sablon) - projedeki her kalite niteligi icin docs/ icinde 'kalite-senaryolari.md' yazilmali. Ornekler: (a) PERFORMANS: 'Ay sonu, 3.000 satirlik bir CSV ekstresi ice aktarilirken, kullanici ice aktarmayi baslatiyor; butun islemler 10 saniye icinde siniflandirilip kaydedilir.' (b) DEGISTIRILEBILIRLIK: 'Yeni bir banka PDF bicimi eklemek bir gelistiricinin bir gununu alir ve en cok uc sinif degisir (yalnizca yeni bir Adapter + kayit satiri).' (c) GIZLILIK/GUVENLIK: 'Bir islem LLM siniflandiriciya gonderildiginde, istek govdesinde IBAN, kart numarasi ve ad-soyad maskelenmis olur; maskeleme testi bu alanlari ham haliyle bulursa test kirmizi olur.' (d) TEST EDILEBILIRLIK: 'Kural tabanli ve LLM tabanli siniflandiricinin dogrulugu, etiketli ornek veri kumesiyle veritabani olmadan olculebilir.' (e) IDEMPOTENCY: 'Ayni ekstre dosyasi iki kez ice aktarildiginda islem sayisi degismez.'",
+  "Trade-off tablosu (proje isteri 5'te acikca isteniyor) - hocanin sutun yapisini birebir kullan: 'SECENEK | 1. <nitelik> | 2. <nitelik> | 3. <nitelik>' + altta 'KARAR: X' ve gerekce. Projede yazilacak en az uc trade-off tablosu: (1) Siniflandirici secimi: A yalnizca kural tabanli / B yalnizca LLM tabanli / C kural once, emin degilse LLM (hibrit) -> nitelikler: 1. Dogruluk, 2. Gizlilik, 3. Maliyet/Performans. (2) Ekstre deposu: A dosya tabanli JSON / B SQLite / C PostgreSQL -> nitelikler: 1. Basitlik, 2. Sorgulanabilirlik, 3. Isletme yuku. (3) Dosya izleme: A periyodik tarama (polling) / B isletim sistemi dosya olayi (watchdog) -> nitelikler: 1. Guncellik, 2. Basitlik, 3. Kaynak tuketimi.",
+  "ADR'ler (proje isteri 5: 'en az 4 ADR') - hocanin BES BOLUMLU sablonuyla, docs/adr/ klasorunde, 'kodla ayni depoda' kurali geregi. Onerilen dosyalar: docs/adr/0001-mimari-stil-clean-architecture.md (Baglam: use-case katmani tek bir siniflandirici portuna bagli; Degerlendirilen secenekler: A Layered, B Clean Architecture/Hexagonal, C Mikroservis; Karar: Clean Architecture; Sonuclar: + is kurallari LLM ve veritabani olmadan test edilir, - daha cok arayuz ve sinif). docs/adr/0002-siniflandirici-portu-dip.md (iki siniflandirici ayni sozlesme testini gecer). docs/adr/0003-ekstre-bicimleri-adapter.md (CSV, PDF, farkli bankalar). docs/adr/0004-butce-kurallari-specification.md. docs/adr/0005-kategori-duzeltme-command-undo.md. docs/adr/0006-llm-verisinde-maskeleme.md (gizlilik kararinin bedeli: maskelenmis veriyle LLM dogrulugu bir miktar duser -> net bir trade-off). docs/adr/0007-idempotent-ice-aktarma.md (ekstre hash'i ile tekrar isleme engeli).",
+  "ADR'nin 'Degerlendirilen secenekler' bolumu zorunlu: hocanin 'Tek secenekle verilen karar, karar degildir: en az iki secenek karsilastirin' kuralı geregi her ADR'de en az iki, tercihen uc secenek (A/B/C) ve her birinin tek satirlik degerlendirmesi olmali. 'Hicbir sey yapma' da bir secenektir.",
+  "ADR'nin 'Sonuclar' bolumunde bedel gizlenmemeli: her ADR'de en az bir eksi (-) madde olmali. Ornek: 0002 numarali ADR'de '- LLM cagrilari ucretli ve yavas; kural tabanli siniflandiriciya gore gecikme artar', '- Port soyutlamasi fazladan arayuz ve sahte (fake) uygulama gerektirir'.",
+  "ADR'ye 'Ne zaman yeniden bakilir?' bolumu eklenmeli (hocanin ornek dosyasinda var). Ornek: '0001: Ekstre sayisi ayda 10.000 islemi gecer ve ice aktarma ayri olceklenmesi gerekirse, isleme hatti ayri bir surece cikarilmasi degerlendirilecek.'",
+  "ADR durumu alani: baslangicta yazilan ADR'ler 'Kabul edildi'. Proje gelistikce degisen bir karar olursa eski ADR silinmeyip 'Yerini birakti' olarak isaretlenip 'Bkz. ADR-00XX' atifi eklenmeli. Reddedilen bir fikir (or. 'yalnizca LLM ile siniflandirma') de ayri bir ADR'de 'Reddedildi' durumuyla saklanabilir - bu hocaya gosterilecek guclu bir ayrinti.",
+  "4+1 gorunumleri (proje isteri 5'te acikca isteniyor) - docs/views/ altinda bes diyagram, hocanin adlariyla: (1) MANTIKSAL (sinif diyagrami): Islem, Kategori, Ekstre, Butce, ButceKurali, Hesap siniflari ve iliskileri (1 ve * isaretleriyle). (2) GELISTIRME (paket/bilesen diyagrami): domain, usecase (application), adapters/ekstre, adapters/siniflandirici, adapters/repository, ortak paketleri; kesikli oklar yalnizca iceri dogru (Clean Architecture bagimlilik kurali gorsel olarak kanitlanir - ok almayan domain paketi 'ozgurdur'). (3) SUREC (sira/sequence diyagrami): Dosya izleyici -> IceAktarmaUseCase -> EkstreAdapter -> SiniflandiriciPort -> IslemDeposu -> RaporUseCase; LLM cagrisi ve rapor uretimi arka planda (kirmizi ok) gosterilir. (4) FIZIKSEL (dagitim/deployment diyagrami): Kullanicinin bilgisayari (izlenen klasor), uygulama sureci, yerel veritabani (SQLite) ve okul disindaki bir servis olarak LLM saglayicisi - hocanin 'SMS firmasi: okul disindaki bir servis' kutusunun projedeki karsiligi; 'zayif nokta burada gorunur': LLM servisi cokerse kural tabanli siniflandiriciya dusulur. (+1) SENARYOLAR (kullanim durumu/use case diyagrami): aktorler Kullanici ve Dosya Izleyici; kullanim durumlari 'Ekstre ice aktar', 'Islemleri kategorilendir', 'Kategori duzelt / geri al', 'Butce tanimla', 'Butce asim raporu uret'.",
+  "4+1 tutarlilik kontrolu: hocanin 'Bir senaryoyu dort cizimde de izleyebiliyorsaniz gorunumler birbiriyle tutarlidir' olcutu geregi, 'Yeni ekstre klasore birakilir ve butce asim raporu uretilir' senaryosunu dort gorunumde de tek tek yaz (docs/views/senaryo-izleme.md): Mantiksal (hangi siniflar), Gelistirme (hangi paketler), Surec (sira diyagramindaki akis), Fiziksel (hangi makine/servis zinciri).",
+  "Kalite niteligi kodda nasil gorunur (slayt 12'nin projedeki karsiligi): 'kural + dosya okuma + LLM cagrisi ayni metotta' seklindeki kotu ornegin projede OLMAMASI gerekiyor. SiniflandirmaUseCase icinde ne dosya yolu, ne API anahtari, ne SQL bulunmali. API anahtari koda gomulmemeli (hocanin 'Sunucu adresi ve sifre kodun icinde acikca yaziyor' uyarisinin karsiligi) - ortam degiskeninden okunmali ve bu bir ADR'ye baglanmali.",
+  "Trade-off ornegi olarak onbellek (cache): LLM siniflandirici cagrilari icin bir onbellek eklenebilir (ayni aciklama metni daha once siniflandirildiysa tekrar LLM'e gitme). Hocanin tam ornegine denk duser: Kazanilan: performans ve maliyet / Verilen: guncellik (kullanici kategori duzeltmesi yaptiktan sonra onbellek eski kategoriyi dondurebilir). Bu, Command kalibiyla yapilan 'kategori duzeltme ve geri alma' isteriyle dogrudan catisir -> cok guclu bir trade-off tablosu + ADR konusu olur. Cozum C'ye karsilik gelen 'duzeltme olunca onbellegi sil' secenegi de tabloda yer almali.",
+  "Cohesion / Coupling olcutleri: Clean Architecture katmanlarini 'yuksek cohesion, dusuk coupling' hedefiyle savun. Hocanin 'Kendine sor: Ne is yaptigini ve demeden soyleyebiliyor muyum?' testini her use-case sinifina uygula (IceAktarUseCase, SiniflandirUseCase, ButceKontrolUseCase, RaporUretUseCase ayri ayri - proje isteri 3'teki 'adimlar ayridir' maddesinin kalite gerekcesi budur).",
+  "Stil karsilastirma tablosu (slayt 21) projede ADR-0001'in 'Degerlendirilen secenekler' bolumunun dayanagi olarak kullanilmali: Layered (basit ama her ozellik 3 katmani degistirir), Modular Monolith, Hexagonal/Clean (karmasik ve uzun omurlu is kurallari icin en uygun; test edilebilirlik en yuksek), Event-Driven. Proje 'uzun omurlu is kurallari + iki farkli siniflandirici + test edilebilirlik' onceliklerine sahip oldugu icin Hexagonal/Clean kazanir - bu gerekce ADR'ye birebir yazilmali.",
+  "Oncelik radar grafigi (slayt 10) projede iki ayri akis icin yapilabilir: ice aktarma akisi (oncelik: dogruluk/idempotency ve test edilebilirlik) vs rapor akisi (oncelik: performans ve basitlik). Hocanin 'Her ekran ya da modul icin once en onemli uc niteligi secin' talimatina uygun."
+ ],
+ "kodOrnekleri": [
+  "SLAYT 12 - KOTU ORNEK (projede olmamali, yalnizca karsilastirma icin): class NotServisi { void notKaydet(String ad, int not) { // Kural, SQL ve SMS ayni metotta; if (not < 0 || not > 100) return; MySqlBaglanti db = new MySqlBaglanti(\"10.0.0.5\", \"root\", \"1234\"); db.calistir(\"INSERT INTO notlar ...\"); new XFirmasiSms().gonder(ad, \"Notun: \" + not); } } -- Zarar goren nitelikler: 01 Degistirilebilirlik (SMS firmasi degisirse is kuralinin bulundugu sinif da degisir), 02 Test edilebilirlik (not kuralini denemek icin gercek veritabani ve SMS hatti gerekir), 03 Guvenlik (sunucu adresi ve sifre kodun icinde acikca yaziyor). Hocanin vurgusu: 'Kod calisiyor. Sorun islevde degil, kalitede.'",
+  "SLAYT 16 - ONCE: her istekte veritabani: class NotServisi { private final NotDeposu depo; int notGetir(String ogrenci) { // Her cagri veritabanina gider: ~100 ms; return depo.oku(ogrenci); } } // Not ilan gecesi: 5.000 ogrenci x 10 yenileme = 50.000 okuma",
+  "SLAYT 17 - TradeOffDemo.java (tek dosya, 'java TradeOffDemo.java' ile calisir): interface NotServisi { int notGetir(String ogrenci); } -- NotDeposu (yavas kaynak, her okuma ~100 ms, okumaSayisi sayaci) -- SECENEK A: class DogrudanServis implements NotServisi { public int notGetir(String o) { return depo.oku(o); } } -- SECENEK B: class OnbellekliServis implements NotServisi { private final Map<String,Integer> onbellek = new HashMap<>(); public int notGetir(String o) { return onbellek.computeIfAbsent(o, depo::oku); } } -- main icinde olc(\"Onbelleksiz\", dogrudan, depo) ve olc(\"Onbellekli \", onbellekli, depo) 5'er cagri yapar, sonra depo.notGuncelle(\"Ali\", 85) ve iki servis karsilastirilir.",
+  "SLAYT 17 - PROGRAM CIKTISI: [1] Onbelleksiz: depoya 5 gidis, ~500 ms | [2] Onbellekli : depoya 1 gidis, ~100 ms | [3] Ogretmen notu 85 yapti | [4] Onbelleksiz gosterir: 85 | [5] Onbellekli  gosterir: 70. DIKKAT: 'Onbellek depoya gidisi 5'ten 1'e dusurdu. Ama [5]'te ogrenci hala eski notu (70) goruyor.' TAKAS: Kazanilan: performans / Verilen: guncellik. (Sureler, her depo okumasi 100 ms sayilarak hesaplanir.)",
+  "SLAYT 24 - KARAR KAYDEDILMEZSE (6 ay sonra kodda kalan tek iz; projede olmamali): class OnbellekliServis implements NotServisi { // TODO: Neden 5 dakika? Bilmiyorum. // Degistirince bir seyler bozuluyor. // DOKUNMAYIN! private static final int SURE_DK = 5; ... }",
+  "SLAYT 26 - docs/adr/0001-mimari-stil.md tam ADR metni: '# ADR-0001: OBS mimari stili: moduler monolit' / '## Durum: Kabul edildi' / '## Baglam: OBS'de kayit, notlar ve muhasebe islemleri var. Sistemi 4 kisilik tek bir ekip gelistirecek. Okul her donem yeni istekle geliyor; kod sik degisecek. Onceliklerimiz: 1. Degistirilebilirlik 2. Basitlik (kucuk ekip) 3. Test edilebilirlik' / '## Degerlendirilen secenekler: A. Layered - En basit; ama her ozellik 3 katmani degistirir. B. Moduler monolit - Net modul sinirlari; tek uygulama. C. Mikroservis - Kesin sinirlar; ama isletmesi 4 kisiye agir' / '## Karar: OBS tek uygulama olarak, is alanlarina gore modullere bolunerek gelistirilecek (Secenek B). Moduller birbirine yalnizca acik kapilari (API) uzerinden erisecek.' / '## Sonuclar: + Bir moduldeki degisiklik digerlerine sizmaz. + Tek uygulama: kurulumu ve isletmesi kolay. - Moduller ayri ayri olceklenemez. - Siniri arac degil disiplin korur; kod incelemesinde kontrol edilmeli.' / '## Ne zaman yeniden bakilir? Kayit haftasinda yalnizca kayit modulunun buyutulmesi gerekirse, o modulun ayri bir servise cikarilmasi degerlendirilecek.'"
+ ],
+ "degerlendirmeIpuclari": [
+  "KONU 01 DIKKAT ET: 'Hizli, guvenli, esnek' gibi sifatlar tek basina gereksinim degildir.",
+  "KONU 01 DIKKAT ET: Her niteligi en ust duzeye cikarmaya calismak maliyeti ve karmasikligi patlatir.",
+  "KONU 01 - NE ZAMAN/NEDEN ONEMLI: Mimari kararlari islevler degil, kalite nitelikleri yonlendirir. Olculemeyen nitelik test edilemez: sifat yerine senaryo yazin. Once en onemli uc niteligi secin; hepsi birden birinci olamaz.",
+  "Hicbir cizgi her kosede en dista degil: Alti niteligin hepsi birden birinci oncelik olamaz. Oncelikleri siz belirlersiniz - her ekran ya da modul icin once en onemli uc niteligi secin.",
+  "KONU 02 DIKKAT ET: Tek secenekle verilen karar, karar degildir: en az iki secenek karsilastirin.",
+  "KONU 02 DIKKAT ET: Oncelikler degisirse karar da degisir; sinav haftasinin dogrusu tatilin dogrusu olmayabilir.",
+  "KONU 02 - NE ZAMAN/NEDEN ONEMLI: 'En iyi mimari' yoktur; bu baglam icin en uygun mimari vardir. Secenekleri kisisel zevke gore degil, kalite niteliklerine gore karsilastirin. Vazgectiginiz seyi yazin; karar ancak o zaman tamamdir.",
+  "Karar tablosunda 'Hicbir sey yapma' da bir secenektir - en az iki secenek yazilmali.",
+  "Iyi mimar bedelsiz cozum arayan degil, bedeli bilerek secen kisidir.",
+  "Ikisi de 'dogru'. Hangisinin daha dogru oldugunu kalite oncelikleri belirler.",
+  "Uc koseden ancak ikisini tam alabilirsin; karsi kosedeki ozellik bedel olarak odenir.",
+  "Stil tablosundaki daireler kesin olcum degildir; kabaca yon gosterir.",
+  "KONU 03 DIKKAT ET: Her kucuk secim ADR degildir; degisken adi icin ADR yazilmaz.",
+  "KONU 03 DIKKAT ET: ADR karar verilirken yazilir. Aylar sonra yazilan gerekce hatirlanmaz, uydurulur.",
+  "KONU 03 - NE ZAMAN ADR YAZILIR: Geri donmesi pahali bir karar veriyorsaniz (veritabani, mimari stil, dis servis). Ekipte ayni tartisma ikinci kez acildiysa. Yeni gelen biri 'bunu neden boyle yaptiniz?' diye sorduysa.",
+  "ADR KONTROL LISTESI (slayt 26 'NELERE DIKKAT?'): 01 Oncelik sirasi yazili - karar bu siraya gore verildi. 02 Secenekler yazili - neyin reddedildigi de belli. 03 Eksiler de yazili - bedel gizlenmiyor. 04 Bir sayfayi gecmiyor - okunmayan belge ise yaramaz.",
+  "ADR dort kural: Kodla ayni depoda (docs/adr/, kodla birlikte surumlenir) · Kisa (bir sayfa) · Degistirilmez (eski karar silinmez; yenisi yazilir, eskisi isaretlenir) · Yalnizca onemli kararlar.",
+  "Bir ADR yazildiktan sonra degistirilmez. Karar degisirse yeni bir ADR yazilir ve eskisi 'Yerini birakti' olarak isaretlenir, yeni ADR'ye atif verilir ('Bkz. ADR-0012: ...').",
+  "Reddedilen oneri de saklanir: ayni fikir tekrar gundeme geldiginde neden vazgecildigi gorulur.",
+  "KOTU ORNEK (karar kaydedilmezse): kodda '// TODO: Neden 5 dakika? Bilmiyorum. // Degistirince bir seyler bozuluyor. // DOKUNMAYIN!' Neden sorun: 01 Kod neyi yaptigini soyler, nedenini soylemez. 02 Karari veren kisi ayrilinca gerekce de onunla gider. 03 Ayni tartisma her yeni gelenle bastan yapilir.",
+  "KOTU KOD ORNEGI (slayt 12): Kural, SQL ve SMS ayni metotta; baglanti adresi ve sifre kodun icinde acikca yaziyor. 'Kod calisiyor. Sorun islevde degil, kalitede.'",
+  "4+1 TUTARLILIK KONTROLU: Bir senaryoyu dort cizimde de izleyebiliyorsaniz gorunumler birbiriyle tutarlidir.",
+  "Tek diyagram yetmez: mimari tek diyagramla anlatilmaz; farkli kisiler icin farkli cizimler gerekir. Her gorunum icin 'KIM BAKAR?' sorusunu cevaplayin.",
+  "Gelistirme gorunumunde: 'Ok almayan paket ozgurdur - kimseye bagli degilse tek basina degisir.' (Clean Architecture'da domain katmaninin kanitidir.)",
+  "Fiziksel gorunumde: 'Zayif nokta burada gorunur - bir kutu cokerse kimler etkilenir?'",
+  "TEMEL CIKARIMLAR (6 madde): 01 Kalite nitelikleri mimariyi belirler. 02 Sifat yerine senaryo yazin. 03 Her kararin bir bedeli vardir - bedelsiz cozum aramayin, bedeli bilerek secin. 04 En az iki secenek karsilastirin. 05 Karari ADR ile kaydedin - Kod neyi yaptigini soyler; nedenini ADR soyler. 06 Tek diyagram yetmez.",
+  "IKI HAFTANIN ANA FIKRI: En iyi mimari yoktur; baglama uygun mimari vardir. Kalite nitelikleriyle karsilastir, bedeli bilerek sec, karari yaz.",
+  "MINI SORU 1 (kalite nitelikleri): Okulun yemekhane karti sistemi icin en onemli uc kalite niteligini secin ve birini 'hangi durumda, ne oluyor, ne kadar iyi' biciminde senaryo olarak yazin.",
+  "MINI SORU 2 (trade-off): OBS'ye giriste her seferinde SMS kodu istensin mi? Iki secenegi guvenlik ve kullanim kolayligi acisindan karsilastirin. Ogrenci girisi ile ogretmen girisi icin kararimiz ayni mi?"
+ ]
+}

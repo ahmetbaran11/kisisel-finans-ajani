@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+*.db
+*.sqlite3
+.env
+docs/c4/generated/*.tmp
+
+# Gerçek banka dekontları — KİŞİSEL VERİ, asla sürüm kontrolüne girmez.
+dekont_ornekleri/
+
+# Kişisel hesap profili (kendi IBAN ve ad bilgisi) — KİŞİSEL VERİ.
+veri/profil.json
+
+# İZLENEN KLASÖR — buraya GERÇEK banka ekstresi bırakılır (belgeler öyle
+# diyor: `izle veri/gelen`). İçindekiler asla sürüm kontrolüne girmez.
+# Klasörün kendisi .gitkeep ile korunur ki komut kutudan çıktığı gibi
+# çalışsın.
+veri/gelen/*
+!veri/gelen/.gitkeep

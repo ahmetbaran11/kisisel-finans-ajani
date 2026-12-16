@@ -1,0 +1,855 @@
+[toplam 25 sayfa]
+
+===== SAYFA 1 =====
+YAZILIM MİMARİSİ VE TASARIMI
+BÖLÜM 3
+:Mimariyi Görselleştirmek ve Kod Gibi
+Yönetmek
+@ZBölüm III
+—
+C4 Modeli ve Doc
+-
+as
+-
+Code
+jKitap kısımları 3.4
+–
+3.5  ·  Bu ders saatinde ele alınacak konular:
+•
+Simon Brown'ın C4 modeli ve dört soyutlama düzeyi (3.4)
+•
+System Context · Container · Component · Code (3.4.1
+–
+3.4.4)
+•
+Doc
+-
+as
+-
+code: dokümantasyonu kaynak kod gibi yönetmek (3.5)
+•
+AsciiDoc (3.5.1) · PlantUML (3.5.2) · Structurizr (3.5.3)
+Kaynak: Kevin Köhler, “Software Architecture and Design”
+—
+Bölüm 3
+Doç
+. Dr. İbrahim KÖK
+-
+İBTÜ
+-
+Software Engineering
+
+===== SAYFA 2 =====
+
+BÖLÜM 3.4
+–
+3.5 · YOL HARITASI
+Bu sunumun planı
+3.3'te UML'in diyagram türlerini gördük. Şimdi iki soru kaldı: hangi ayrıntı düzeyinde ne çizilir ve bu diyagramlar nasıl gün
+cel
+kalır?
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+1
+Pj3.4  C4 Modeli
+zSimon Brown'ın hafif görselleştirme yaklaşımı. Dört hiyerarşik soyutlama
+düzeyi ve her düzeyin yanıtladığı sorular.
+Figure 3.19
+–
+3.27
+3.5  Doc
+-
+as
+-
+Code
+Dokümantasyonu kaynak kod gibi görmek, oluşturmak ve yönetmek.
+AsciiDoc, PlantUML ve Structurizr.
+Listing 3.21
+–
+3.24 · Figure 3.28
+–
+3.31
+İki kısmı birbirine bağlayan fikir
+C4 “neyi” çizeceğinizi söyler
+Hangi soyutlama düzeyinde hangi bilginin görüneceğini standartlaştırır.
+UML'e alternatif değil, onu tamamlar.
+Doc
+-
+as
+-
+code “nasıl” güncel kalacağını
+Diyagramlar metin dosyası olarak sürüm kontrolünde tutulursa, her
+sürümle birlikte otomatik üretilir.
+ !Ortak sorun
+"Ayrı araçlarla üretilen dokümantasyon geliştirme sürecine entegre
+edilemez ve hızla eskir.
+Ortak çözüm
+%Diyagram da doküman da düz metindir; build hattının parçası olur ve
+teslim edilen bir artefakta dönüşür.
+Kaynak:
+Simon Brown, “Software Architecture for Developers” (2012)
+—
+C4 modelinin tanıtıldığı kitap.
+
+===== SAYFA 3 =====
+
+3.4
+C4 Modeli
+*C4 Model for Representing Software Architecture
+:BU BÖLÜMDE
+J•
+Neden C4?
+j•
+Dört soyutlama düzeyi
+Š•
+System Context (3.4.1)
+•
+Container (3.4.2)
+•
+Component (3.4.3)
+•
+Code (3.4.4)
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+2
+
+===== SAYFA 4 =====
+
+3.4  ·  GIRIŞ
+Kutu
+-
+ve
+-
+çizgi eleştirisi
+C4
+, bağımsız İngiliz yazılım mimarı Simon Brown'ın yazılım mimarilerini görselleştirmek için tasarladığı hafif bir yaklaşımdır.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+3
+Pj„
+Diyagramlar, yazılım geliştiricilerin karmaşık bir kod
+tabanında yol bulmasını sağlayan haritalardır.
+—
+Simon Brown
+šBrown'a göre diyagramlar, ek açıklamaya gerek kalmadan
+dışarıdan birine de açık ve anlaşılır olmalıdır.
+Notasyon belirsiz
+Bir mimarinin kutu
+-
+ve
+-
+çizgiyle
+gösterimi kolayca kafa
+karışıklığına yol açar; çünkü
+notasyon ve anlamı net biçimde
+ifade edilmemiştir.
+Ayrıntı düzeyleri karışık
+Her diyagramda genellikle farklı
+ayrıntı düzeyleri birbirine karışır.
+Bilgi tutarsız
+Kullanılan teknolojiler veya
+protokoller gibi içerilen bilgi,
+diyagramdan diyagrama değişir.
+Sonuç
+!Birçok diyagram ek bağlam
+olmadan anlaşılamaz. C4, arc42
+şablonuna alternatif olarak da
+kullanılabilir.
+Neden yayıldı?
+2012'de yayımlanan “Software Architecture for Developers” kitabında Brown, pragmatik yaklaşımı sayesinde
+geliştiriciler arasında hızla popülerleşen bu dokümantasyon seçeneğini tanıttı.
+
+===== SAYFA 5 =====
+
+3.4  ·  DÖRT DÜZEY
+Neden “C4”?
+C4 modeli,
+yazılım sistemlerini dört hiyerarşik soyutlama düzeyi
+ve bunlara bağlı ayrıntı düzeyleriyle temsil eder
+—
+düzeylerin anahtar
+terimlerinin hepsi C harfini içerir.
+:Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+4
+PjC1
+zSystem Context
+—
+Sistem Bağlamı
+Yazılım sisteminin geri kalan sistem manzarasına nasıl oturduğuna dair genel bakış sunar.
+Düzey 1
+C2
+Container
+—
+Konteyner
+Sistemin, kaba taneli teknik bileşenler (container) ve bunların birbirleriyle ilişkileri biçiminde büyütülmüş ve daha ayrıntı
+lı
+gösterimi.
+Düzey 2
+C3
+Component
+—
+Bileşen
+Bir konteynerin, iç bileşenleriyle birlikte büyütülmüş görünümünü sağlar.
+Düzey 3
+"#$C4
+%Code
+—
+Kod
+&Bir bileşenin daha da büyütülmesi ve gerçeklemesinin klasik biçimde
+—
+örneğin UML sınıf diyagramlarıyla
+—
+gösterilmesi.
+'Düzey 4
+()İki önemli not:
+Bu düzeylerin her biri için, yalnızca o düzeyin belirli bir kesitini gösteren birden çok görünüm (view) oluşturulabilir. Önce
+den
+tanımlı düzeylere bölünme, bir mimarinin tekil yapı taşları için standartlaşmış bir terminoloji yaratır ve bir gösterim için
+kar
+şılık gelen ayrıntı
+düzeylerini betimler.
+
+===== SAYFA 6 =====
+
+3.4  ·  GENEL BAKIŞ
+Düzey 1: bağlam ve lejant
+Figure 3.19 ile 3.23 arası, C4 gösterimlerinin ayrıntı düzeyine ve kapsamına genel bir bakış sunar; kesin ayrıntılar bu genel
+ba
+kışta henüz
+görünmez.
+:Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+5
+PjC1 · BAĞLAM  ·  FIGURE 3.19
+Figure 3.19  C4 modeli: System Context (Düzey 1)
+C1 · LEJANT  ·  FIGURE 3.20
+Figure 3.20  C4 modeli: System Context (Düzey 1), lejant
+Lejant neden gerekli?
+UML'in aksine C4 diyagramları için sabit bir notasyon ya da tasarım dili öngörülmemiştir; kendi öğelerinizi veya tasarımların
+ızı
+tanımlayıp kullanabilirsiniz. Ama Brown'ın önerdiği gibi
+kendi öğelerinizi yaratıyorsanız
+, ya doğrudan diyagramın içinde ya da ayrı bir açıklamada bir
+lejant
+oluşturmalısınız.
+
+===== SAYFA 7 =====
+
+3.4  ·  GENEL BAKIŞ
+Düzey 2 ve 3: konteyner ve bileşen
+Her düzey bir öncekinin içine yakınlaşır
+(“zoom in”).
+Ayrıntı arttıkça kapsam daralır.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+6
+PjC2 · KONTEYNER  ·  FIGURE 3.21
+p€šFigure 3.21  C4 modeli: Container (Düzey 2)
+C3 · BİLEŞEN  ·  FIGURE 3.22
+Figure 3.22  C4 modeli: Component (Düzey 3)
+
+===== SAYFA 8 =====
+
+3.4  ·  GENEL BAKIŞ
+Düzey 4: kod
+*En yüksek ayrıntı düzeyi. Bu düzeyde tek bir bileşenin kod düzeyinde nasıl kurulduğu ve içeride nasıl çalıştığı gösterilir.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+7
+P`zFigure 3.23  C4 modeli: Code (Düzey 4)
+€š01
+Harita benzetmesi
+C4 diyagramları sıkça haritalarla
+—
+örneğin Google
+Haritalar'la
+—
+karşılaştırılır: farklı ayrıntı düzeylerinde farklı
+bilgi gösterilir, özel görünümler seçili ayrıntıları sunar.
+02
+Neyi göstermez?
+Bir demiryolu haritası otoyol ağı hakkında bilgi içermez
+—
+bu
+bağlamda ilgili değildir.
+Daha fazla bilgi için yakınlaşır, genel
+bakış için uzaklaşırsınız.
+03
+Etkileşimli gezinme
+Çeşitli araçlarla modelleri, gösterim sırasında ilgili
+ayrıntılandırma düzeyine geçebileceğiniz biçimde
+sunabilirsiniz; izleyici model içinde etkileşimli olarak
+gezinebilir.
+
+===== SAYFA 9 =====
+
+3.4  ·  NOTASYON
+Kullanılan gösterimin lejantı
+Örnekler için Structurizr ile üretilen C4 diyagramı notasyonu yaygın olarak kullanılır. Structurizr, ortak bir metinsel model
+den
+farklı görünümler
+üretmeyi sağlayan bir modelleme aracıdır.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+8
+P`zFigure 3.24  Kullanılan gösterimin lejantı
+01
+Name
+—
+Ad
+Her öğenin bir adı vardır.
+02
+Element Type
+—
+Öğe türü
+Belirlenmiş bir öğe türü: Person, Software System, Container,
+Component…
+03
+Description
+—
+Açıklama
+Öğenin ne yaptığını anlatan kısa bir betimleme.
+04
+"Technology
+—
+Teknoloji
+#Teknik ayrıntılar da eklenebilir; görünümün ayrıntı düzeyine göre gösterilir.
+05
+&Renk ve sınır
+Renkler sunumu destekler: dış sistemler örneğin
+gri
+ile vurgulanır. Örnekte
+senkron ve asenkron çağrılar ayrılmamıştır
+—
+ama ilişki oklarına farklı
+renkler seçilerek bu da gösterilebilirdi.
+
+===== SAYFA 10 =====
+
+3.4.1  ·  SYSTEM CONTEXT (C1)
+Büyük resim
+*Sistem bağlamı diyagramı, hem teknik hem teknik olmayan ilgili taraflara sistemin genel bir görünümünü vermeyi amaçlar.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+9
+P`zFigure 3.25  C4 sistem bağlamı örneği
+01
+Yanıtladığı sorular
+Oluşturulmuş ya da oluşturulacak yazılım sistemi nedir? Sistemi kim
+kullanıyor? Sistem manzarasına nasıl oturuyor?
+02
+Nasıl çizilir?
+Sistem merkezî bir kutu olarak gösterilir; diğer katılımcılar onun
+etrafına dizilir.
+03
+İlişkiler
+Dış sistemlere ve kullanıcılara olan tüm bağımlılıklar diyagrama
+çizilir; ideal olarak her ilişkiye, iletişimin neden ve nasıl
+gerçekleştiğine dair kısa bir bilgi eklenir.
+04
+"Ayrıntı düzeyi
+Bu düzeyde yalnızca birkaç ayrıntı gösterilir. Amaç, sistemin ve
+bağımlılıklarının kaba bir genel görünümünü
+—
+büyük resmi
+—
+vermektir.
+
+===== SAYFA 11 =====
+
+3.4.2  ·  CONTAINER (C2)
+Kaba yapı ve teknoloji kararları
+İkinci soyutlama düzeyinde konteyner diyagramları, yazılım mimarisinin kaba yapısını ve içerdiği tekil bileşenlerin sorumlulu
+kla
+rını gösterir.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+10
+P`zFigure 3.26  Bir C4 konteyner diyagramı örneği
+01
+Yanıtladığı sorular
+Sistemin yazılım mimarisi nasıl yapılandırılmış? Yüksek soyutlama
+düzeyinde hangi teknoloji kararları alındı? Sorumluluklar bileşenlere nasıl
+dağıtılmış? Konteynerler birbiriyle nasıl iletişiyor? Geliştirme ekibi işlevi
+hangi konteynerde gerçeklemeli?
+02
+Örnekte ne görüyoruz?
+Training Fellow uygulaması, bir mesajlaşma sistemi üzerinden
+birbirleriyle asenkron iletişen üç ayrı konteynerden oluşuyor; mesajlar
+konteyner ile mesajlaşma sistemi arasında TCP/IP bağlantısıyla
+değişiliyor.
+03
+Ayrıntı düzeyi serbest
+Konteyner diyagramının ayrıntı düzeyi açıkça belirlenmemiştir ve kullanıcı
+tarafından saptanabilir. Teknik ayrıntı vermek zorunlu değildir
+—
+ama
+daha fazla bilgi sunmak kimi kararları daha anlaşılır kılar.
+
+===== SAYFA 12 =====
+
+3.4.3  ·  COMPONENT (C3)
+Bir konteynerin içi
+*Üçüncü düzey, tekil bileşenleri teknolojileri ve iç yapılarına dair ek ayrıntılarla gösterir. Diyagram her zaman tek bir kont
+eyn
+eri gösterir.
+:Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+11
+P`zFigure 3.27  C4 modelinde Course Material bileşeni
+01
+Yanıtladığı sorular
+Bir konteyner hangi bileşenlerden oluşur? Tüm bileşenler bir konteynere atanmış
+mı? Yazılımın nasıl çalıştığı soyut düzeyde net mi?
+02
+Örnekteki üç bileşen
+Kullanıcılarla HTTP tabanlı iletişimden sorumlu iki handler gerçeklemesi ve iş
+mantığını içeren bir servis bileşeni. Her bileşenin kendi sorumlulukları ve iç teknik
+ayrıntıları vardır.
+03
+Teknoloji ayrıntısı
+Konteyner diyagramı uygulamanın Go tabanlı olduğunu gösterir; ek ayrıntılardan
+handler gerçeklemeleri için Gin web framework'ünün kullanıldığı net biçimde
+görülür.
+ !04
+"Neler dışarıda bırakıldı?
+Günlükleme gibi altyapı bileşenleri veya kesişen ilgiler burada listelenmemiştir;
+çünkü bu kullanım durumu için iş açısından kritik değildirler. Kritikse eklenir ya da
+bir notla belirtilir.
+
+===== SAYFA 13 =====
+
+3.4.4  ·  CODE (C4)
+Kod düzeyi
+—
+ve Brown'ın önerisi
+C4 diyagramlarındaki son ve en yüksek ayrıntı düzeyi kod düzeyindeki diyagramlardır.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+12
+PjNe göstermeli?
+zBu diyagramlar, tekil bir bileşenin kod
+düzeyinde nasıl kurulduğunu veya
+yapılandırıldığını ve içeride nasıl çalıştığını
+göstermelidir.
+€šHangi gösterim?
+Bu düzeydeki gösterimler için UML diyagramları
+veya UML diyagramlarından kesitler
+kullanılabilir. Özellikle sınıf diyagramları veya
+sıra diyagramları uygundur.
+Brown'ın önerisi
+Simon Brown bu düzeyi modele dhil
+etmemeyi önerir: içerik büyük ölçüde araçlarla
+kaynak koddan otomatik üretilebilir; düzeyi elle
+oluşturmanın maliyeti faydasına kıyasla çok
+yüksektir.
+C4 diyagramları nasıl üretilir?
+C4 modelleri oluşturmak için hiçbir araç gerekli ya da zorunlu değildir
+—
+bir beyaz tahta ve lejant yeterlidir. Ancak 3.5.2 ve 3
+.5.3'te tanıtılacak
+PlantUML ve Structurizr araçlarıyla C4 modellerini metin olarak betimleyip görselleştirebilirsiniz.
+Köprü:
+tam da bu noktada 3.5 devreye giriyor
+—
+diyagramı metin olarak yazarsanız, onu kaynak kod gibi sürümleyebilir ve build
+hattında otomatik üretebilirsiniz.
+
+===== SAYFA 14 =====
+
+3.5
+Doc
+-
+as
+-
+Code
+*Dokümantasyonu kaynak kod gibi yönetmek
+:BU BÖLÜMDE
+J•
+Eski yöntemin sorunları
+•
+Doc
+-
+as
+-
+code yaklaşımı
+•
+AsciiDoc (3.5.1)
+•
+PlantUML (3.5.2)
+•
+Structurizr (3.5.3)
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+13
+
+===== SAYFA 15 =====
+
+3.5  ·  GIRIŞ
+Ayrı araçların bedeli
+Geçmişte yazılım ve mimari dokümantasyonu çoğu kez geliştirmeye paralel biçimde ayrı araçlarla üretilir ve yönetilirdi: bağım
+sız
+UML editörleri,
+PowerPoint, Word ya da Confluence gibi Wiki sistemleri.
+:Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+14
+Pj01
+zGeliştirme ortamından kopma
+Bu araçlar geliştirme sürecine ya hiç ya da çok kötü entegre edilir; geliştiriciler tanıdık ortamlarını terk edip dokümantasy
+on
+araçlarına geçmek zorunda kalır.
+02
+Platform sorunu
+Gerekli araçlar geliştirme platformunda mevcut olmayabilir; o zaman sanal makineler veya uzak bağlantılar gerekir.
+03
+Sürekli güncel tutma yükü
+Yeni veya uyarlanmış özellikler tutarlı biçimde ya da sonradan ayrıca belgelenmelidir. Ekip gerekli disipline sahip olsa bile
+, d
+okümantasyonu güncel ve
+eksiksiz tutmak büyük efor ister.
+ !04
+"İşbirliği engeli
+Bazı araçların dosya biçimleri aynı anda birden çok kişi tarafından düzenlenemez veya yayın sürecinde elle iş akışları gereki
+r.
+UML diyagramları PNG görsel
+olarak eklendiyse üzerinde ortak çalışılamaz.
+Sonuç:
+dokümantasyon geliştirme sürecinin dışında kaldıkça hem eskir hem de üretmesi pahalılaşır. Doc
+-
+as
+-
+code tam olarak bu iki
+sorunu hedefler.
+
+===== SAYFA 16 =====
+
+3.5  ·  DOC
+-
+AS
+-
+CODE
+Dokümantasyonu kaynak kod gibi görmek
+*Doc
+-
+as
+-
+code, dokümantasyonu kaynak kod olarak görüp buna göre oluşturma, düzenleme ve yönetme yaklaşımını benimser.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+15
+PjHafif metin biçimleri
+zTekil belgeler hafif metin biçimlerinde
+oluşturulur; kullanılan kaynak kod deposunda
+sürümlenir ve yönetilir.
+€šAlışıldık araçlar
+Farklı sürümler her zamanki geliştirme araçlarıyla
+karşılaştırılabilir ve gerekirse belirli bir duruma
+geri yüklenebilir.
+Pull request ve review
+Belgelerdeki değişiklikler, tıpkı kaynak kod
+değişiklikleri gibi ekip üyeleriyle koordine
+edilebilir ve pull request veya inceleme
+süreçleriyle entegre edilebilir.
+Çoklu çıktı biçimi
+Ağırlıklı olarak düz metin biçimlerinden, var olan
+build süreçlerine entegre edilerek çeşitli çıktı
+biçimleri veya kapsamları üretilebilir.
+Hedef kitleye özel çıktı
+Aynı metin kaynağından her hedef kitle için uygun
+içeriğe sahip özel bir çıktı belgesi sağlanabilir.
+Bilgi toplulaştırma
+Birden çok metin dosyasından ve kaynak koddan
+bilgi bir araya getirilebilir. Otomatik üretilen UML
+diyagramları doğrudan dokümantasyona entegre
+edilir; ayrıca güncellenmeleri veya artık
+saklanmaları gerekmez.
+Continuous documentation:
+bunun yerine, bir uygulamanın her sürümüyle birlikte güncel dokümantasyon otomatik olarak oluşturulur ve
+teslim edilir. Dokümantasyonun kendisi, teslim edilecek bir artefakta dönüşür ve çevik geliştirme sürecine entegre olur.
+
+===== SAYFA 17 =====
+
+3.5.1  ·  ASCIIDOC
+Metinden PDF'e
+*AsciiDoc, yapılandırılmış dokümantasyon için düz metin belgeleri oluşturmaya yarayan bir metin biçimidir; Markdown'a benzer a
+ma
+çok daha
+fazla işlev ve net tanımlı bir sözdizimi içerir.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+16
+PjKAYNAK  ·  LISTING 3.21
+p€šListing 3.21  AsciiDoc örneği
+ÇIKTI  ·  FIGURE 3.28
+Figure 3.28  AsciiDoc dosyasından üretilen PDF belgesi
+AsciiDoc ve Asciidoctor:
+AsciiDoc, düz metin ile HTML veya LaTeX gibi karmaşık işaretleme dilleri arasındaki boşluğu kapatmak için geliştirildi;
+belgelerden HTML, PDF, Word veya EPUB gibi çeşitli çıktı biçimleri üretilebilir. Dönüşümü, kendi build hattınıza kolayca ente
+gre
+edilebilen
+Asciidoctor gerçekleştirir (asciidoctor.org).
+
+===== SAYFA 18 =====
+
+3.5.1  ·  ASCIIDOC
+Mimari dokümantasyonu için avantajları
+Mimari dokümantasyonu gibi teknik belgeler üretirken AsciiDoc'un avantajları, kendi build hattınıza kolayca entegre edilebile
+n a
+raçlar ve
+standartlaşmış sözdizimidir.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+17
+Pj01
+zTanımlı bir sözdizimi
+—
+birden çok gramer değil
+Markdown'ın aksine tek ve net tanımlı bir spesifikasyon vardır (asciidoc.org).
+02
+Çeşitli çıktı biçimleri üretilebilir
+HTML, PDF, Word, EPUB. Araçların çekirdeği, AsciiDoc'u bu biçimlere çeviren Asciidoctor metin işlemcisidir.
+03
+Build hattına entegrasyon için kapsamlı araçlar
+Yaygın geliştirme ortamları için düzenlemeyi destekleyen ve belgelerin önizlenmesini sağlayan eklentiler mevcuttur.
+04
+"Dış dosyalardan içerik kolayca dhil edilir
+Görseller, grafikler, kaynak kod, başka AsciiDoc belgeleri ve daha fazlası.
+05
+'Belgelerde değişken kullanımı mümkündür
+Sürüm numarası, ürün adı gibi değerler tek yerden yönetilir.
+06
+2Hedef kitleye yönelik dokümantasyon
+3İçeriğin özelleştirilmiş biçimde toplulaştırılmasıyla her hedef kitleye özgü belge üretilir.
+Sözdizimi:
+AsciiDoc biçimi diğer işaretleme dillerine oldukça benzer; tablo, liste gibi bilinen tüm işaretlemeleri içerir ve dış içeriği
+n
+eklenmesini de mümkün kılar.
+
+===== SAYFA 19 =====
+
+3.5.2  ·  PLANTUML
+Metinden diyagram üretmek
+*PlantUML açık kaynak bir projedir; basit metin betimlemelerinden çeşitli grafik gösterimler üretmenizi sağlar.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+18
+PjNe destekler?
+zBirçok UML diyagramının yanı sıra
+wireframe veya zihin haritası gibi
+başka diyagram türlerini de destekler.
+Kesin konuşursak
+PlantUML bir çizim aracıdır:
+oluşturulan modeller veya çizimler
+doğrulanmaz ve tutarlılık açısından
+denetlenmez.
+Nasıl üretilir?
+Metin betimlemeleri hazır olduğunda,
+komut satırı aracıyla örneğin PNG
+veya SVG dosyalarına
+dönüştürülebilir. PlantUML, kendi
+yapılandırmanızla ezmediğiniz sürece
+diyagramların tüm yerleşimini
+üstlenir.
+Sözdizimi
+Farklı diyagram türleri için oldukça
+benzerdir: öğeler doğrudan ya da
+örtük olarak tanımlanır ve ilişkiler
+üzerinden birbirine bağlanır.
+PlantUML'in desteklediği gösterimler
+Sıra diyagramları · sınıf diyagramları · etkinlik diyagramları · dağıtım
+diyagramları · zamanlama diyagramları · YAML verisi gösterimi · Salt/wireframe
+· Gantt şemaları · iş kırılım yapıları (WBS) · varlık
+-
+ilişki diyagramları · use case
+diyagramları · nesne diyagramları · bileşen diyagramları · durum diyagramları ·
+JSON verisi gösterimi · ağ diyagramları · ArchiMate diyagramları · zihin
+haritaları · matematik
+Mermaid
+—
+PlantUML'e alternatif
+!JavaScript tabanlı bir diyagram ve grafik aracı; o da metin dosyalarını işleyip
+grafik olarak gösterir. Sözdizimleri benzer olsa da bazı kullanıcılar
+Mermaid'i daha kullanıcı dostu ve öğrenmesi daha kolay bulur
+(mermaid.js.org).
+"#Eklentiler:
+çoğu geliştirme ortamı için sözdizimi vurgulama ve diyagramların doğrudan önizlemesini sağlayan eklentiler mevcuttur.
+
+===== SAYFA 20 =====
+
+3.5.2  ·  PLANTUML
+Örnek 1: sıra diyagramı
+Alice ve Bob öğeleri örtük olarak tanımlanır ve ok (
+--
+>) biçiminde betimlenen çağrılarla iletişir.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+19
+PjKAYNAK  ·  LISTING 3.22
+p€šListing 3.22  Bir sıra diyagramı için PlantUML örneği
+ÜRETİLEN  ·  FIGURE 3.29
+Figure 3.29  Üretilen PlantUML sıra diyagramı
+Okuyun
+:
+-
+> düz (senkron)
+ok,
+--
+> ise kesik çizgili yanıt okudur
+. Diyagramın yerleşimini PlantUML kendisi belirler
+—
+siz yalnızca ilişkileri
+yazarsınız.
+
+===== SAYFA 21 =====
+
+3.5.2  ·  PLANTUML
+Örnek 2: sınıf diyagramı ve notlar
+Öğelerin açık tanımı, sınıfın öznitelik ve metotları olduğunda yararlıdır.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+20
+PjKAYNAK  ·  LISTING 3.23
+p€šListing 3.23  PlantUML'de bir sınıfın tanımı: açık ve örtük
+ÜRETİLEN  ·  FIGURE 3.30
+Figure 3.30  Üretilen PlantUML sınıf diyagramı
+Okuyun:
+A sınıfı counter özniteliği ve soyut start metoduyla AÇIK olarak tanımlanmış; B sınıfı ise ÖRTÜK olarak tanımlanıp A'yı geniş
+let
+iyor (A
+<|
+--
+B). note right of A::counter blokları, üretilen diyagrama UML notu olarak eklenir. Böylece doc
+-
+as
+-
+code, diagrams
+-
+as
+-
+code ya
+klaşımına da
+genişler.
+
+===== SAYFA 22 =====
+
+3.5.3  ·  STRUCTURIZR
+C4 modelini metin olarak yazmak
+*Structurizr, eksiksiz C4 tabanlı yazılım mimarisi modellerini metin dosyası olarak betimlemek ve kod gibi yönetmek için bir D
+SL'
+dir (Domain
+Specific Language).
+:Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+21
+P`zFigure 3.31  Structurizr modeli ve görünümleri
+€š01
+Tek model, çok görünüm
+Oluşturulan her mimari model için farklı ayrıntı düzeylerinde
+birden çok görünüm veya diyagram üretebilirsiniz.
+02
+workspace
+Modelin başlangıç noktası. model alanında C4'ten bilinen
+component, container veya softwareSystem bileşenleri
+tanımlanır.
+03
+views
+Çeşitli görünümler ve içerikleri, views öğesinin altında
+tanımlanır.
+04
+"Nasıl üretilir?
+Diyagramlar ya Structurizr komut satırı aracıyla ya da kendi
+yönettiğiniz veya bulut hizmeti olarak kullandığınız bir sunucu
+üzerinden üretilir.
+
+===== SAYFA 23 =====
+
+3.5.3  ·  STRUCTURIZR
+Bir mimari modelin anatomisi
+*User kullanıcısını ve Software System adlı yazılım sistemini içeren bir mimari model. Sistem, Web Application ve Database kon
+tey
+nerlerinden
+oluşuyor.
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+22
+P`zListing 3.24  Bir Structurizr mimari modeli örneği
+01
+model { ... }
+person, softwareSystem ve container tanımları burada yapılır.
+02
+İlişkiler:
+-
+>
+Bileşenler arasındaki ilişkiler oklarla betimlenir ve modele dhil
+edilir. Örnekte User, Web Application konteynerini çağırır
+(“Uses”).
+03
+views { ... }
+views alanında iki görünüm tanımlanmış; her birinde tüm
+bileşenlerin gösterilmesi isteniyor: systemContext ve container.
+04
+"Entegrasyon
+#Structurizr diyagramları da AsciiDoc belgelerine kolayca entegre
+edilebilir ve araçlarla koddan üretilebilir.
+
+===== SAYFA 24 =====
+
+ÖZET
+Temel Çıkarımlar
+3.4 ve 3.5, Bölüm 3'ün iki pratik sorusunu yanıtlıyor: ne çizeyim ve nasıl güncel tutayım?
+Yazılım Mimarisi ve Tasarımı  ·  Bölüm 3: Kaynak Kod ve Yazılım Geliştirmenin Belgelenmesi  ·  K. Köhler
+23
+Pj01
+zC4, kutu
+-
+ve
+-
+çizginin belirsizliğine yanıttır
+Notasyon net değilse, ayrıntı düzeyleri karışıyorsa ve bilgi diyagramdan diyagrama değişiyorsa hiçbir diyagram bağlamsız anla
+şıl
+amaz.
+02
+Dört düzey, dört soru kümesi
+C1 Context:
+sistem nedir, kim kullanır, manzaraya nasıl oturur?
+C2 Container
+: yapı, teknoloji kararları, sorumluluklar.
+C3 Component:
+bir konteynerin içi.
+C4 Code:
+bir bileşenin kodu.
+03
+C4 notasyon dayatmaz
+—
+ama lejant ister
+UML'in aksine sabit bir tasarım dili yoktur. Kendi öğelerinizi yaratıyorsanız diyagramda ya da ayrı bir açıklamada mutlaka le
+jan
+t verin.
+ !04
+"Kod düzeyini elle çizmeyin
+#Brown'ın önerisi: C4 düzeyi araçlarla koddan üretilebildiği için elle oluşturmanın maliyeti faydasını aşar.
+05
+'Doc
+-
+as
+-
+code dokümantasyonu artefakta çevirir
+(AsciiDoc metni, PlantUML/Structurizr diyagramı
+—
+hepsi sürüm kontrolünde yaşar, pull request'le incelenir ve her sürümde otomati
+k üretilir: continuous
+documentation.
+)0Bölüm 3 kapanışı:
+yorumdan mimari dokümantasyonuna kadar tek bir çizgi var
+—
+dokümantasyon, geliştirme sürecinin dışında kaldığı anda eskimeye başlar
+.
+
+===== SAYFA 25 =====
+
+SORULAR
+Sorular & Tartışma
+Bir sonraki derse kadar: bu bölümdeki ilkeleri kendi kodunuzda
+Jarayın
+—
+hangisini ihlal ettiğinizi fark ettiniz?
+OKUMA LİSTESİ
+Köhler, Bölüm 3.4
+–
+3.5
+zBu sunumun kaynağı
+—
+Figure 3.19
+–
+3.31, Listing 3.21
+–
+3.24.
+ŠS. Brown, Software Architecture for Developers
+(2012)
+šC4 modelinin tanıtıldığı kitap.
+asciidoc.org · asciidoctor.org
+Dil spesifikasyonu ve dönüştürücü.
+plantuml.com · mermaid.js.org
+Metinden diyagram üreten iki araç.
+structurizr.com
+C4 modellerini DSL olarak yazmak ve görünümler üretmek.
