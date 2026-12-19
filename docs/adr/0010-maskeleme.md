@@ -16,6 +16,29 @@ EFT GONDERIM TR33 0006 1005 1978 6457 8413 26 AYSE YILMAZ 0532 111 22 33
 
 IBAN, ad-soyad, telefon. Bunların modele gitmemesi gerekiyor.
 
+> **Düzeltme (2026-12-19).** Yukarıdaki cümle, yazıldığı gün hedefi
+> anlatıyordu; gerçekleşen kapsam DAHA DARDIR ve bunu burada söylemek
+> gerekir. `DesenMaskeleyici` yedi deseni maskeler — `eposta`, `iban`,
+> `iban-genel`, `telefon`, `kart`, `tckn`, `uzun-sayi` — yani yapısal
+> kimlikleri. **AD-SOYAD maskelenmez.**
+>
+> Nedeni teknik: maskeleyici desen tabanlıdır ve serbest metindeki bir
+> kişi adı, bir işyeri adından desenle ayırt edilemez. `AHMET YILMAZ`
+> ile `AHMET BAKKAL` aynı biçimdedir; birincisini silip ikincisini
+> bırakacak bir düzenli ifade yoktur. Ad maskelemek bir ad listesi ya
+> da varlık tanıma modeli gerektirir — ikincisi, gizlilik için kurulan
+> sınırın arkasına ikinci bir model koymak olurdu.
+>
+> **Bedeli açıkça yazılmalı:** yerel modele giden metinde kişi adları
+> kalır. Ollama `localhost`'ta koştuğu sürece veri makineden çıkmaz;
+> ama portun arkasına bulut sağlayıcı takılırsa bu bir sızıntıdır.
+> Böyle bir adaptör eklendiğinde maskeleme kapsamı yeniden
+> değerlendirilmelidir — bu ADR'nin açık koşuludur.
+>
+> Bulunma biçimi: tanıtım aracı (`araclar/demo.py`) yazılırken çıktı
+> gerçek maskeleyiciyle karşılaştırıldı ve belgenin fazla söz verdiği
+> görüldü.
+
 **Yerel model gizlilik sınırını kaldırmaz.** Ollama `localhost`'ta koşuyor;
 veri makineden çıkmıyor. Yine de maskeleme uygulanıyor, çünkü sınır **ağ
 sınırı değil, port sınırıdır**: `LlmIstemcisi` portunun arkasına yarın

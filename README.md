@@ -21,7 +21,19 @@ Planın kendisi ve kararların gerekçesi: **[PROJE-PLANI.md](PROJE-PLANI.md)**
 
 **Beş günün beşi de tamam.** Çalışan bir sistem, 12 tasarım kalıbı, 19 ADR,
 C4 ve 4+1 belgeleri. **2129 test geçiyor** (Ollama testleri gerçek
-modelle koşuyor; model inmemişse atlanır); `pyflakes` temiz.
+modelle koşuyor; model inmemişse atlanır); `pyflakes` temiz; satır
+kapsamı **%89** (iş kuralları katmanı %96, kullanım durumları %97).
+
+**Sistemi görmek için tek komut** — geçici klasörde çalışır, sizin
+verinize dokunmaz:
+
+```powershell
+python araclar/demo.py
+```
+
+Sentetik ekstre üretir, içe aktarır, aynı dosyayı ikinci kez vererek
+idempotentliği gösterir, sınıflandırır, maskelemeyi ve aynı porta takılı
+iki gerçeklemeyi yan yana koyar, raporu basar.
 
 Gerçek banka dekontları incelendi; dördü tasarımı değiştiren dört bulgu
 için bkz. [docs/calisma-notlari/07-gercek-dekont-bulgulari.md](docs/calisma-notlari/07-gercek-dekont-bulgulari.md).

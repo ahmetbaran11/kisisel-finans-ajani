@@ -25,3 +25,8 @@ veri/profiller/
 # çalışsın.
 veri/gelen/*
 !veri/gelen/.gitkeep
+
+# Kapsam ölçümünün veri dosyası — ölçüm sonucu belgede, ham veri depoda değil.
+.coverage
+.coverage.*
+htmlcov/

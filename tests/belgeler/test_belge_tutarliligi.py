@@ -371,9 +371,13 @@ class TestBelgeSayilariGuncel:
         # "en az 4 ADR" hocanın İSTERİ, projenin sayısı değil — dışlanır.
         # Aynı şekilde "Plan 16 ADR öngörüyordu" bir plan kaydıdır.
         desen = re.compile(r"(?<!en az )(?<!Plan )(\d+) ADR")
+        # Sayı 'ADR'den SONRA da yazılabiliyor: "| ADR sayısı | 19 |".
+        # Bu biçim ilk denetimde gözden kaçtı ve TESLIM.md bir sürüm
+        # boyunca 18 dedi; desen o yüzden iki yönlü.
+        ters_desen = re.compile(r"ADR sayısı\s*\|\s*(\d+)")
         for belge in ("README.md", "TESLIM.md"):
             metin = (KOK / belge).read_text(encoding="utf-8")
-            for yazan in desen.findall(metin):
+            for yazan in desen.findall(metin) + ters_desen.findall(metin):
                 assert int(yazan) == gercek, (
                     f"{belge} '{yazan} ADR' diyor; gerçek {gercek}. "
                     "Belgeyi güncelleyin."

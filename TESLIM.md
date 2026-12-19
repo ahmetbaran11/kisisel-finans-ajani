@@ -13,12 +13,29 @@ komutla doğrulanabilir.
 | | |
 |---|---|
 | Kaynak kod | 6785 satır, 76 dosya |
-| Test kodu | 4377 satır, 37 dosya |
+| Test kodu | 4381 satır, 37 dosya |
 | **Test sonucu** | **2129 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
 | Statik denetim | `pyflakes` temiz |
+| Test kapsamı | **%89** satır kapsamı (3088 satırın 346'sı test edilmiyor) — ayrıntı aşağıda |
 | Harici bağımlılık | **Yok** (yalnızca standart kütüphane) |
-| ADR sayısı | 18 (hocanın alt sınırı 4) |
+| ADR sayısı | 19 (hocanın alt sınırı 4) |
 | Tasarım kalıbı | 12 (hocanın istediği 4 dâhil) |
+
+### İster → kanıt haritası
+
+Her isterin karşısında **kodun, testin ve kararın** nerede olduğu. Aşağıdaki
+yolların hepsi `tests/belgeler` tarafından denetlenir: var olmayan bir dosyaya
+atıf verilirse süit kırılır.
+
+| Hocanın isteri | Kod | Testi | Kararı |
+|---|---|---|---|
+| **1** — Clean Architecture, tek port, iki gerçekleme aynı sözleşmeyi geçer | `src/finans_ajani/uygulama/portlar/siniflandirici.py` | `tests/sozlesme/sozlesme_temeli.py` (S1-S10) · `tests/mimari/test_bagimlilik_yonu.py` | ADR-0001, ADR-0003 |
+| **2** — Repository, Specification, Command, Adapter | `src/finans_ajani/altyapi/depo/` · `src/finans_ajani/uygulama/komutlar/kategori_duzelt.py` · `src/finans_ajani/altyapi/okuyucu/` | `tests/birim/` · `tests/komut/` | ADR-0005 - ADR-0008 · `docs/kaliplar/README.md` |
+| **3** — Ayrı hat aşamaları, idempotent içe aktarma | `src/finans_ajani/uygulama/kullanim_durumlari/ekstreyi_ice_aktar.py` · `src/finans_ajani/arayuz/izleyici/klasor_izleyici.py` | `tests/idempotentlik/` | ADR-0009, ADR-0011 |
+| **4** — Doğruluk karşılaştırması, maskeleme | `araclar/dogruluk_olc.py` · `veri/altin_kume.csv` · `src/finans_ajani/altyapi/gizlilik/desen_maskeleyici.py` | `tests/dogruluk/` · `tests/gizlilik/` | ADR-0010, ADR-0012, ADR-0017 |
+| **5** — C4, 4+1, trade-off, en az 4 ADR | — | `tests/belgeler/` | `docs/c4/` · `docs/gorunumler/` · `docs/trade-off.md` · `docs/adr/` (19 ADR) |
+
+Her isterin ayrıntısı aşağıdaki kendi bölümündedir.
 
 ### Tek komutla doğrulama
 
@@ -256,6 +273,42 @@ python araclar/dogruluk_olc.py --bolum degerlendirme --istemci ollama --maskelem
 **Karar:** [ADR-0010](docs/adr/0010-maskeleme.md)
 
 ---
+
+### 4c — Test kapsamı
+
+Doğruluk ölçülüyordu ama testlerin kodun ne kadarına dokunduğu hiç
+ölçülmemişti. `coverage` ile ölçüldü (pytest ve pyflakes gibi bir
+**geliştirme** aracı; ADR-0002 yalnızca çalışan sistemi bağlar):
+
+```powershell
+python -m coverage run --source=src -m pytest --ignore=tests/ollama -q
+python -m coverage report
+```
+
+**Toplam: %89** (3088 satır, 346'sı kapsanmıyor).
+
+Asıl söyleyici olan toplam değil, KATMAN DAĞILIMI:
+
+| Katman | Satır | Kapsam |
+|---|---|---|
+| `uygulama/` — kullanım durumları, portlar | 610 | **%97** |
+| `kurulum/` — bileşim kökü | 206 | **%97** |
+| `alan/` — iş kuralları, değer nesneleri | 497 | **%96** |
+| `arayuz/` — CLI, izleyici | 502 | %87 |
+| `altyapi/` — okuyucular, depo, LLM, PDF | 1273 | %82 |
+
+Dağılımın yönü Clean Architecture'ın beklediği yöndür: **içeri gidildikçe
+kapsam artar.** İş kuralları saf ve bağımlılıksız olduğu için kolay
+sınanır; dış halka dosya biçimi, ağ ve tarayıcı gibi sınanması pahalı
+şeylere dokunur. Bu bir savunma değil, ölçülen olgunun mimariyle
+uyuştuğunun kaydıdır.
+
+**En düşük iki dosya ve nedenleri:**
+
+| Dosya | Kapsam | Neden |
+|---|---|---|
+| `altyapi/okuyucu/pdf_dusuk_seviye.py` | %58 | Elde yazılan PDF ayrıştırıcı. PDF'in pek çok kodlama/sıkıştırma dalı var; sınanan, gerçek dekontlarda görülenler. Görülmemiş dallar sentetik veriyle sınanabilirdi ama o test, gerçeği değil kendi kurgusunu doğrulardı |
+| `altyapi/llm/ollama_istemcisi.py` | %33 | Bu ölçüm `--ignore=tests/ollama` ile alındı; o 96 test dahil edildiğinde rakam yükselir. Ollama'lı tam ölçüm çok uzun sürdüğü için ayrı koşulmadı ve **buradaki sayı olduğu gibi bırakıldı** — düzeltilmiş gibi göstermek yanlış olurdu |
 
 ## Ek — Kişi profilleri (ADR-0018)
 
