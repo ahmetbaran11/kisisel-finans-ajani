@@ -2,6 +2,11 @@
 
 Soru: **Finans Ajanı kiminle konuşuyor?**
 
+![C1 — Sistem bağlam diyagramı](gorseller/c1-baglam.svg)
+
+<details>
+<summary>Diyagramın Mermaid kaynağı</summary>
+
 ```mermaid
 graph TB
     kullanici["<b>Kullanıcı</b><br/><i>[Kişi]</i><br/>Harcamalarını izlemek isteyen<br/>banka müşterisi"]
@@ -23,6 +28,8 @@ graph TB
     style llm fill:#999,stroke:#6b6b6b,color:#fff
     style sinir fill:none,stroke:none
 ```
+
+</details>
 
 ## Okunması gereken üç şey
 

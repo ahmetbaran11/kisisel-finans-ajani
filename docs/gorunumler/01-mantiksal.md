@@ -4,6 +4,11 @@ Alan modelinin çekirdeği. Kodun tamamı değil, **kavram haritası**
 ([ADR-0016](../adr/0016-c4-kod-duzeyi.md): kod düzeyi diyagramı
 modellenmiyor, çünkü elle bakımı erozyona uğrar).
 
+![Mantıksal görünüm — sınıf diyagramı](gorseller/01-mantiksal.svg)
+
+<details>
+<summary>Diyagramın Mermaid kaynağı</summary>
+
 ```mermaid
 classDiagram
     class Islem {
@@ -106,6 +111,8 @@ classDiagram
     Belirtim <|-- AciklamaKesikIcerir
     Belirtim <|-- KendiHesabina
 ```
+
+</details>
 
 ## Üç tasarım kararı bu diyagramda görünüyor
 

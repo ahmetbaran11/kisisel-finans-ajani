@@ -400,7 +400,7 @@ değerlendirme koşuluyla birlikte yazılı.
 | **C4** | [docs/c4/](docs/c4/README.md) | C1, C2, C3 · C4 (Code) bilinçli dışarıda ([ADR-0016](docs/adr/0016-c4-kod-duzeyi.md)) |
 | **4+1 görünümleri** | [docs/gorunumler/](docs/gorunumler/README.md) | Beşi de + durum diyagramları |
 | **Trade-off tablosu** | [docs/trade-off.md](docs/trade-off.md) | 13 takas, her birinde bedel |
-| **ADR (≥4)** | [docs/adr/](docs/adr/README.md) | **18** (7'si tam metin, 2'si red kaydı) |
+| **ADR (≥4)** | [docs/adr/](docs/adr/README.md) | **19 ADR** — hepsi Bağlam / Karar / Sonuçlar yapısında, 2'si red kaydı (ADR-0013, ADR-0014) |
 | Kalıp fişleri | [docs/kaliplar/](docs/kaliplar/README.md) | 12 kalıp |
 | Sözlükçe | [docs/sozlukce.md](docs/sozlukce.md) | TR↔EN eşlemesi dâhil |
 

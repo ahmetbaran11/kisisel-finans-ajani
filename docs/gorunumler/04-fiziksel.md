@@ -1,5 +1,10 @@
 # Fiziksel görünüm — hangi makinede koşuyor?
 
+![Fiziksel görünüm — yerleşim diyagramı](gorseller/04-fiziksel.svg)
+
+<details>
+<summary>Diyagramın Mermaid kaynağı</summary>
+
 ```mermaid
 graph TB
     subgraph makine ["Kullanıcının bilgisayarı · Windows 11"]
@@ -26,6 +31,8 @@ graph TB
     style ollama_s fill:#fff3e0,stroke:#ff9800
     style fs fill:#e8f5e9,stroke:#4caf50
 ```
+
+</details>
 
 ## Dağıtım kararları
 

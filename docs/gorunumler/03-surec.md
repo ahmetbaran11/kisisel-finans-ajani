@@ -2,6 +2,11 @@
 
 ## Senaryo: klasöre ekstre düşüyor, rapor çıkıyor
 
+![Süreç görünümü — sıra diyagramı](gorseller/03-surec.svg)
+
+<details>
+<summary>Diyagramın Mermaid kaynağı</summary>
+
 ```mermaid
 sequenceDiagram
     actor K as Kullanıcı
@@ -62,6 +67,8 @@ sequenceDiagram
     RP-->>AJ: DonemRaporu
     AJ-->>K: rapor
 ```
+
+</details>
 
 ## Diyagramın söylediği
 

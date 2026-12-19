@@ -6,6 +6,11 @@ Bu diyagram İster 1'in **görsel kanıtıdır**. Dikkat edilecek tek şey ok
 yönüdür: use-case kutularından altyapı kutularına **doğrudan ok yoktur**.
 Oklar use-case'ten *porta*, adaptörden *porta* gider.
 
+![C3 — Bileşen diyagramı](gorseller/c3-bilesen.svg)
+
+<details>
+<summary>Diyagramın Mermaid kaynağı</summary>
+
 ```mermaid
 graph TB
     subgraph arayuz ["arayuz/ — sunum"]
@@ -96,6 +101,8 @@ graph TB
     style altyapi fill:#fce4ec,stroke:#e91e63
     style arayuz fill:#f3e5f5,stroke:#9c27b0
 ```
+
+</details>
 
 ## Diyagramın söylediği
 

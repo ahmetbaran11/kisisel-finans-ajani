@@ -16,8 +16,25 @@ Hocanın h6'da öğrettiği araçların kaynakları depoda:
 - `workspace.dsl` — Structurizr DSL (C1–C3)
 - `bilesen.puml` — PlantUML bileşen diyagramı (port ve arayüz notasyonuyla)
 
-**Üretilmiş görseller depoda yok**; bu ortamda Java/Graphviz kurulu
-değil. Gerekçe [ADR-0015](../adr/0015-diyagram-araclari.md). Render için:
+**Mermaid diyagramlarının SVG'leri `gorseller/` altında depoda** ve
+belgelere gömülü. Yeniden üretmek için önce Mermaid kütüphanesini
+indirin, sonra aracı çalıştırın:
+
+```powershell
+curl.exe -L -o "$env:TEMP\mermaid.min.js" "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"
+```
+
+```powershell
+python araclar/diyagram_bas.py --mermaid "$env:TEMP\mermaid.min.js"
+```
+
+Araç kurulu Chrome ya da Edge'i başsız çalıştırır; başka bir şey
+gerektirmez. Kütüphane depoda tutulmaz (3,5 MB), üretilen SVG'ler
+tutulur.
+
+**Structurizr ve PlantUML görselleri depoda yok**; bu ortamda
+Java/Graphviz kurulu değil. Gerekçe ve düzeltme notu
+[ADR-0015](../adr/0015-diyagram-araclari.md). Onları render için:
 
 ```powershell
 java -jar plantuml.jar docs/c4/bilesen.puml

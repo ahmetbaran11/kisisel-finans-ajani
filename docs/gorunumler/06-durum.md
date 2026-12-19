@@ -8,6 +8,11 @@ metot çağrısına ne zaman izin var). İkisi de burada.
 
 ## 1. Davranışsal — `Ekstre` işleme durumu
 
+![Ekstre işleme durumu](gorseller/06-durum-1.svg)
+
+<details>
+<summary>Diyagramın Mermaid kaynağı</summary>
+
 ```mermaid
 stateDiagram-v2
     [*] --> Beklemede: dosya klasöre düştü
@@ -39,6 +44,8 @@ stateDiagram-v2
     end note
 ```
 
+</details>
+
 ### `Tamamlandi.isle()` neden hiçbir şey yapmaz?
 
 Bu, **State kalıbının** kanıtıdır. Her durum kendi `isle()` davranışını
@@ -56,6 +63,11 @@ transaction'da yazılır ki çökme anında diskte görünür olsun.
 ---
 
 ## 2. Davranışsal — `Islem` yaşam döngüsü
+
+![Islem yaşam döngüsü](gorseller/06-durum-2.svg)
+
+<details>
+<summary>Diyagramın Mermaid kaynağı</summary>
 
 ```mermaid
 stateDiagram-v2
@@ -84,12 +96,19 @@ stateDiagram-v2
     end note
 ```
 
+</details>
+
 ---
 
 ## 3. Protokol durumu — `KomutGecmisi`
 
 Davranışsal diyagramdan farkı: nesnenin *hâlleri* değil, **hangi çağrıya
 ne zaman izin verildiği** anlatılır.
+
+![KomutGecmisi protokol durumu](gorseller/06-durum-3.svg)
+
+<details>
+<summary>Diyagramın Mermaid kaynağı</summary>
 
 ```mermaid
 stateDiagram-v2
@@ -117,6 +136,8 @@ stateDiagram-v2
         standart davranışı.
     end note
 ```
+
+</details>
 
 ### Bu diyagram neden Command kalıbının kanıtı?
 

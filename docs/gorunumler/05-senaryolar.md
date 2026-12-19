@@ -2,6 +2,11 @@
 
 ## Kullanım durumu diyagramı
 
+![Senaryolar — kullanım durumu diyagramı](gorseller/05-senaryolar.svg)
+
+<details>
+<summary>Diyagramın Mermaid kaynağı</summary>
+
 ```mermaid
 graph LR
     K((Kullanıcı))
@@ -35,6 +40,8 @@ graph LR
     style K fill:#08427b,color:#fff
     style S fill:#999,color:#fff
 ```
+
+</details>
 
 > PlantUML karşılığı: `docs/c4/bilesen.puml` ile aynı dizinde değil;
 > Mermaid'de «include»/«extend» yalnızca etiketle taklit edilebiliyor

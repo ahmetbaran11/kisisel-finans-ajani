@@ -7,6 +7,11 @@ Docker konteyneri demek değildir. Bu sistemde **tek süreç** ve birkaç
 dosya var; tek süreçte 10 kutu çizmek C4'ün tanımına aykırı olurdu
 (adaptörler C3'e iner).
 
+![C2 — Konteyner diyagramı](gorseller/c2-konteyner.svg)
+
+<details>
+<summary>Diyagramın Mermaid kaynağı</summary>
+
 ```mermaid
 graph TB
     kullanici["<b>Kullanıcı</b><br/><i>[Kişi]</i>"]
@@ -34,6 +39,8 @@ graph TB
     style kullanici fill:#08427b,stroke:#052e56,color:#fff
     style llm fill:#999,stroke:#6b6b6b,color:#fff
 ```
+
+</details>
 
 ## Neden tek süreç?
 

@@ -34,6 +34,11 @@ src/finans_ajani/
 
 ## Bağımlılık kuralı ve nasıl zorlandığı
 
+![Geliştirme görünümü — katman bağımlılıkları](gorseller/02-gelistirme.svg)
+
+<details>
+<summary>Diyagramın Mermaid kaynağı</summary>
+
 ```mermaid
 graph LR
     arayuz --> uygulama
@@ -51,6 +56,8 @@ graph LR
     style arayuz fill:#f3e5f5,stroke:#9c27b0
     style kurulum fill:#ffe4b5,stroke:#cd853f
 ```
+
+</details>
 
 Kural **yorum satırı değil**: `tests/mimari/test_bagimlilik_yonu.py` her
 modülün `import` ifadelerini AST ile okur ve izin tablosuyla

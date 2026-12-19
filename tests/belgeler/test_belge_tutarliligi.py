@@ -375,6 +375,11 @@ class TestBelgeSayilariGuncel:
         # Bu biçim ilk denetimde gözden kaçtı ve TESLIM.md bir sürüm
         # boyunca 18 dedi; desen o yüzden iki yönlü.
         ters_desen = re.compile(r"ADR sayısı\s*\|\s*(\d+)")
+        # Bu iki biçimin dışında yazılan sayı denetlenmez. TESLIM.md'de
+        # bir hücre "**18** (7'si tam metin...)" diyordu ve bayat kaldı:
+        # sayı 'ADR' sözcüğüne hiç değmiyordu. Çözüm deseni daha da
+        # genişletmek değil — her biçimi kovalamak mümkün değil —
+        # BELGEYİ denetlenen biçimde yazmaktır: "19 ADR".
         for belge in ("README.md", "TESLIM.md"):
             metin = (KOK / belge).read_text(encoding="utf-8")
             for yazan in desen.findall(metin) + ters_desen.findall(metin):

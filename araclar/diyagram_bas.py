@@ -25,12 +25,14 @@ yalnızca `src/` içindeki çalışan sistemi bağlar.
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
@@ -50,18 +52,74 @@ SAYFA_KALIBI = """<!DOCTYPE html>
 <script src="mermaid.min.js"></script>
 <style>body {{ margin: 0; background: #fff; }}</style>
 </head><body>
-<div id="hedef"></div>
+<pre id="cikti"></pre>
 <script>
-mermaid.initialize({{ startOnLoad: false, theme: 'neutral' }});
+mermaid.initialize({{
+  startOnLoad: false,
+  theme: 'neutral',
+  // HTML etiketleri AÇIK (Mermaid'in varsayılanı). Belgelerdeki C4
+  // kutuları yazılarında <b> ve <i> kullanıyor; kapatılırsa bunlar
+  // düz metin olarak "<b> Banka </b>" diye çizilir. Üretilen dosyanın
+  // geçerli XML olduğu, yazılmadan önce ayrıca denetlenir.
+  htmlLabels: true
+}});
 mermaid.render('diyagram', {kaynak})
   .then(function (sonuc) {{
-    document.getElementById('hedef').innerHTML = sonuc.svg;
+    document.getElementById('cikti').textContent = 'SVG:' + sonuc.svg;
   }})
   .catch(function (hata) {{
-    document.getElementById('hedef').textContent = 'HATA: ' + hata.message;
+    document.getElementById('cikti').textContent = 'HATA:' + hata.message;
   }});
 </script></body></html>
 """
+
+# Sonuç <pre> içine METİN olarak konur, DOM'a SVG olarak değil. Nedeni:
+# `--dump-dom` sayfayı HTML kurallarıyla serileştirir, XML kurallarıyla
+# değil; DOM'dan okunan SVG bu yüzden bozuk çıkar. <pre> içindeki metin
+# ise kaçırılmış olarak basılır, geri çevirince Mermaid'in ürettiği
+# dizgenin birebir kendisi elde edilir.
+CIKTI_DESENI = re.compile(r'<pre id="cikti">(.*?)</pre>', re.S)
+
+# HTML'in "void" etiketleri kapanmaz (<br>), XML'de ise kapanmak
+# zorundadır (<br/>). Mermaid, kutu yazılarını <foreignObject> içinde
+# HTML olarak çizer ve bunları HTML kuralıyla yazar; dosya o yüzden
+# geçerli XML olmaz. Aşağıdaki çeviri tek işi budur, başka hiçbir
+# şeye dokunmaz; kalan bir bozukluk olursa ayrıştırma denetimi yakalar.
+VOID_DESENI = re.compile(
+    r"<(br|hr|img|input|meta|link|area|base|col|embed|source|track|wbr)"
+    r"((?:[^>\"']|\"[^\"]*\"|'[^']*')*?)/?>",
+    re.I,
+)
+
+
+def xml_yap(svg: str) -> str:
+    """Kapanmayan HTML etiketlerini XML biçimine çevirir."""
+    return VOID_DESENI.sub(lambda e: f"<{e.group(1)}{e.group(2)}/>", svg)
+
+
+KOK_ETIKET = re.compile(r"<svg\b[^>]*>")
+VIEWBOX_DESENI = re.compile(r'viewBox="\s*([-\d.]+)\s+([-\d.]+)\s+'
+                            r'([\d.]+)\s+([\d.]+)\s*"')
+GENISLIK_DESENI = re.compile(r'\s(?:width|height)="[^"]*"')
+
+
+def olcu_ver(svg: str) -> str:
+    """Kök <svg> etiketine gerçek genişlik ve yüksekliği yazar.
+
+    Mermaid `width="100%"` üretir, yükseklik hiç vermez. Dosya tek
+    başına açıldığında bu sorun değildir; ama belgeye
+    `![...](...svg)` ile gömüldüğünde tarayıcı resmin ne kadar yer
+    kaplayacağını bilemez ve 150 piksellik varsayılana düşer.
+    viewBox'taki ölçü yazılınca resim kendi boyunda görünür.
+    """
+    kok = KOK_ETIKET.search(svg)
+    olcu = VIEWBOX_DESENI.search(kok.group(0)) if kok else None
+    if not olcu:
+        return svg
+    en, boy = round(float(olcu.group(3))), round(float(olcu.group(4)))
+    yeni_kok = GENISLIK_DESENI.sub("", kok.group(0))
+    yeni_kok = yeni_kok.replace("<svg", f'<svg width="{en}" height="{boy}"', 1)
+    return svg[: kok.start()] + yeni_kok + svg[kok.end():]
 
 
 def tarayici_bul() -> Path:
@@ -110,17 +168,24 @@ def svg_bas(
     )
     dom = sonuc.stdout.decode("utf-8", "replace")
 
-    # ÖNCE SVG aranır, sonra hata. Tersi işe yaramaz: `--dump-dom`
-    # sayfanın kendi <script> metnini de basar, o metinde de 'HATA:'
-    # dizgesi geçer ve her diyagram yanlışlıkla başarısız sayılır.
-    eslesme = re.search(r"<svg.*?</svg>", dom, re.S)
-    if eslesme:
-        return eslesme.group(0)
+    eslesme = CIKTI_DESENI.search(dom)
+    if not eslesme:
+        raise ValueError("Sayfa çıktı vermedi (tarayıcı çizemedi)")
 
-    hata = re.search(r'id="hedef"[^>]*>HATA: ([^<]+)', dom)
-    if hata:
-        raise ValueError(f"Mermaid çizemedi: {hata.group(1).strip()}")
-    raise ValueError("DOM içinde SVG bulunamadı")
+    icerik = html.unescape(eslesme.group(1))
+    if icerik.startswith("HATA:"):
+        raise ValueError(f"Mermaid çizemedi: {icerik[5:].strip()}")
+    if not icerik.startswith("SVG:"):
+        raise ValueError("Çıktı tanınmadı")
+
+    svg = olcu_ver(xml_yap(icerik[4:].strip()))
+    # Dosyayı yazmadan önce AYRIŞTIRILIR. Bozuk bir SVG sessizce
+    # diske yazılırsa hata, belgeye gömüldüğünde ortaya çıkar.
+    try:
+        ET.fromstring(svg)
+    except ET.ParseError as hata:
+        raise ValueError(f"Üretilen SVG geçerli XML değil: {hata}") from hata
+    return svg
 
 
 def main() -> int:
