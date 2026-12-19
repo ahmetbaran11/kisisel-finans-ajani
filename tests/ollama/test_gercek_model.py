@@ -87,6 +87,7 @@ def test_gercek_model_bilinen_isyerini_tanir():
     assert sonuc.kategori.value in {"MARKET", "DIGER"}
 
 
+@ollama_gerekir
 def test_gercek_model_SOZLESMEYI_saglar():
     """Model yanılsa bile sözleşme bozulmaz (İster 1).
 

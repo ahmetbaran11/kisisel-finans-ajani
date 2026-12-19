@@ -13,8 +13,8 @@ komutla doğrulanabilir.
 | | |
 |---|---|
 | Kaynak kod | 6545 satır, 73 dosya |
-| Test kodu | 4067 satır, 35 dosya |
-| **Test sonucu** | **2094 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu |
+| Test kodu | 4113 satır, 35 dosya |
+| **Test sonucu** | **2096 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
 | Statik denetim | `pyflakes` temiz |
 | Harici bağımlılık | **Yok** (yalnızca standart kütüphane) |
 | ADR sayısı | 18 (hocanın alt sınırı 4) |
@@ -387,6 +387,9 @@ Bunlar testlerin ne işe yaradığının kanıtı.
 | **`HatGecmisi` toplanıyor ama hiç gösterilmiyordu** | ADR-0011'in "hafifletir" iddiası sınandı | `izle` artık her dosyanın hattan geçişini yazıyor |
 | **Belgelerdeki satır sayıları bayattı** | Sayılar yeniden sayıldı | 5103→6105 kaynak, 2579→3458 test satırı |
 | **İzlenen klasör sürüm kontrolüne dâhildi** | Depoya girecek dosyalar tarandı | Belgeler "ekstreni `veri/gelen/`'e bırak" diyor; gerçek ekstre commit'lenebilirdi. `.gitignore` düzeltildi ve `tests/gizlilik/test_depoya_kisisel_veri_sizmaz.py` ile teste bağlandı |
+| **Eklediğim sözleşme testi Ollama'sız patlıyordu** | Sunucu kapalıyken tam süit koşuldu | `test_gercek_model_SOZLESMEYI_saglar`'a `@ollama_gerekir` koymayı unutmuşum: diğer 95 test atlanırken o patlıyordu. Bir testin ortamı yokken atlanmak yerine kırılması, süiti taşınmaz yapar |
+| **README'de ADR sayısı bir eksik kalmıştı** | ADR dosyaları sayıldı | ADR-0018 eklenince README güncellenmemiş. Bayat sayı sınıfının **dördüncü** tekrarı olduğu için `TestBelgeSayilariGuncel` eklendi: ADR sayısını ve kalıp fişi sayısını artık denetim tutuyor |
+| **"12 kalıp fişi" yanlıştı** | Fişler sayıldı | 11 fiş var; 3. fiş (Specification + Composite) iki kalıbı birden anlatıyor. Kalıp sayısı 12 doğru, fiş sayısı değildi — belge artık ikisini ayırıyor |
 | **Ölçüm aracı sessizce YANLIŞ ölçtü** | Gerçek model inince tablo LLM'i %0 kapsamla gösterdi | `--model` varsayılanı `llama3.2`'de donmuştu; araç inmemiş modeli isteyip her işlemi `VARSAYILAN`'a düşürdü. Sabit bileşim kökünden okunuyor. Bir aracın "ölçemedim" demek yerine yanlış sayı üretmesi en tehlikeli kusur sınıfıdır |
 | **Belge sayı denetimi alt küme koşusunda yanlış patlıyordu** | `--ignore=tests/ollama` ile koşuldu | Guard yalnızca test sayısına bakıyordu; 2000+ test toplanınca "tam koşu" sanıyordu. Artık toplamayı daraltan argümanlara da bakıyor |
 

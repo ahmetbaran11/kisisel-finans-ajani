@@ -19,8 +19,8 @@ Planın kendisi ve kararların gerekçesi: **[PROJE-PLANI.md](PROJE-PLANI.md)**
 
 ## Durum
 
-**Beş günün beşi de tamam.** Çalışan bir sistem, 12 tasarım kalıbı, 17 ADR,
-C4 ve 4+1 belgeleri. **2094 test geçiyor** (Ollama testleri gerçek
+**Beş günün beşi de tamam.** Çalışan bir sistem, 12 tasarım kalıbı, 18 ADR,
+C4 ve 4+1 belgeleri. **2096 test geçiyor** (Ollama testleri gerçek
 modelle koşuyor; model inmemişse atlanır); `pyflakes` temiz.
 
 Gerçek banka dekontları incelendi; dördü tasarımı değiştiren dört bulgu
@@ -65,7 +65,7 @@ tekil kip çalışır (`veri/finans.db`).
 | [docs/adr/](docs/adr/README.md) | 17 mimari karar kaydı (2'si red kaydı) |
 | [docs/c4/](docs/c4/README.md) | C1, C2, C3 + Structurizr DSL + PlantUML |
 | [docs/gorunumler/](docs/gorunumler/README.md) | 4+1 görünümleri + durum diyagramları |
-| [docs/kaliplar/](docs/kaliplar/README.md) | 12 kalıp fişi |
+| [docs/kaliplar/](docs/kaliplar/README.md) | 11 fiş, 12 kalıp (3. fiş Specification + Composite) |
 | [docs/trade-off.md](docs/trade-off.md) | 12 takas ve bedelleri |
 | [docs/sozlukce.md](docs/sozlukce.md) | Terimler, TR↔EN eşlemesi |
 

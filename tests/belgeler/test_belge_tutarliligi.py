@@ -351,3 +351,48 @@ class TestSatirSayilariGuncel:
             f"TESLIM.md {etiket} için {yazan_satir} satır diyor; gerçek "
             f"{gercek_satir} (%{sapma * 100:.1f} sapma). Belgeyi güncelleyin."
         )
+
+
+class TestBelgeSayilariGuncel:
+    """ADR ve kalıp sayıları bayatlamasın.
+
+    NEDEN: bu, bayat sayı sınıfının DÖRDÜNCÜ tekrarıydı. Önce TESLIM.md'deki
+    test sayısı (üç kez), sonra satır sayıları, sonra README'deki "17 ADR"
+    — ADR-0018 eklendiğinde güncellenmedi. Her seferinde elle düzeltildi,
+    her seferinde yeniden bayatladı. Elle düzeltilen sayı bayatlar;
+    denetime bağlanan sayı bayatlayamaz.
+    """
+
+    def test_adr_sayisi_belgelerle_uyusur(self):
+        gercek = len([
+            d for d in (KOK / "docs" / "adr").glob("0*.md")
+            if not d.name.startswith("0000")
+        ])
+        # "en az 4 ADR" hocanın İSTERİ, projenin sayısı değil — dışlanır.
+        # Aynı şekilde "Plan 16 ADR öngörüyordu" bir plan kaydıdır.
+        desen = re.compile(r"(?<!en az )(?<!Plan )(\d+) ADR")
+        for belge in ("README.md", "TESLIM.md"):
+            metin = (KOK / belge).read_text(encoding="utf-8")
+            for yazan in desen.findall(metin):
+                assert int(yazan) == gercek, (
+                    f"{belge} '{yazan} ADR' diyor; gerçek {gercek}. "
+                    "Belgeyi güncelleyin."
+                )
+
+    def test_kalip_fisi_sayisi_uyusur(self):
+        """Fiş sayısı ile kalıp sayısı AYRI şeylerdir.
+
+        3. fiş 'Specification + Composite' iki kalıbı birden anlatır:
+        11 fiş, 12 kalıp. README bir ara bunu '12 kalıp fişi' diye
+        yazmıştı — fiş sayısını yanlış veriyordu.
+        """
+        metin = (KOK / "docs" / "kaliplar" / "README.md").read_text(
+            encoding="utf-8"
+        )
+        fis = len(re.findall(r"^## \d+\. ", metin, re.M))
+        okunan = (KOK / "README.md").read_text(encoding="utf-8")
+        eslesme = re.search(r"(\d+) fiş, (\d+) kalıp", okunan)
+        assert eslesme, "README'de fiş/kalıp sayısı satırı bulunamadı"
+        assert int(eslesme.group(1)) == fis, (
+            f"README {eslesme.group(1)} fiş diyor; gerçek {fis}."
+        )
