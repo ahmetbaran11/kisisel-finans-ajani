@@ -12,11 +12,11 @@ komutla doğrulanabilir.
 
 | | |
 |---|---|
-| Kaynak kod | 6785 satır, 76 dosya |
-| Test kodu | 4381 satır, 37 dosya |
-| **Test sonucu** | **2129 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
+| Kaynak kod | 6826 satır, 76 dosya |
+| Test kodu | 4429 satır, 37 dosya |
+| **Test sonucu** | **2144 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
 | Statik denetim | `pyflakes` temiz |
-| Test kapsamı | **%89** satır kapsamı (3088 satırın 346'sı test edilmiyor) — ayrıntı aşağıda |
+| Test kapsamı | **%89** satır kapsamı (3104 satırın 346'sı test edilmiyor) — ayrıntı aşağıda |
 | Harici bağımlılık | **Yok** (yalnızca standart kütüphane) |
 | ADR sayısı | 19 (hocanın alt sınırı 4) |
 | Tasarım kalıbı | 12 (hocanın istediği 4 dâhil) |
@@ -285,13 +285,13 @@ python -m coverage run --source=src -m pytest --ignore=tests/ollama -q
 python -m coverage report
 ```
 
-**Toplam: %89** (3088 satır, 346'sı kapsanmıyor).
+**Toplam: %89** (3104 satır, 346'sı kapsanmıyor).
 
 Asıl söyleyici olan toplam değil, KATMAN DAĞILIMI:
 
 | Katman | Satır | Kapsam |
 |---|---|---|
-| `uygulama/` — kullanım durumları, portlar | 610 | **%97** |
+| `uygulama/` — kullanım durumları, portlar | 626 | **%97** |
 | `kurulum/` — bileşim kökü | 206 | **%97** |
 | `alan/` — iş kuralları, değer nesneleri | 497 | **%96** |
 | `arayuz/` — CLI, izleyici | 502 | %87 |

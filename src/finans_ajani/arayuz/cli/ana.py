@@ -12,6 +12,7 @@ from pathlib import Path
 
 from finans_ajani.alan.deger_nesneleri.kategori_kodu import KategoriKodu
 from finans_ajani.uygulama.kullanim_durumlari.butce_raporu_uret import (
+    DonemHatasi,
     donemi_coz,
 )
 from finans_ajani.arayuz.izleyici.klasor_izleyici import KlasorIzleyici
@@ -736,7 +737,8 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         try:
             return isleyici(konteyner, argumanlar)
-        except ProfilHatasi as hata:
+        except (ProfilHatasi, DonemHatasi) as hata:
+            # Kullanıcı hatası: tek satır ileti, yığın izi YOK.
             print(f"[!] {hata}")
             return 2
     finally:

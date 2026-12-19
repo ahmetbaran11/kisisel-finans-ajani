@@ -181,17 +181,56 @@ class ButceRaporuUret:
         return tuple(durumlar)
 
 
+class DonemHatasi(ValueError):
+    """Dönem metni anlaşılmadı — KULLANICI hatasıdır, çökme değil.
+
+    Doğrulama olmadan `donemi_coz` ham `split`/`int` çağırıyordu ve
+    'saçma' gibi bir girdi kullanıcıya Python yığın izi gösteriyordu.
+    Yığın izi, yanlış yazılmış bir seçeneğin karşılığı olamaz: kullanıcı
+    neyi yanlış yaptığını ondan anlayamaz.
+    """
+
+
+DONEM_BICIMLERI = "2026-03 | 2026-H12 | bu-ay | bu-hafta"
+
+
 def donemi_coz(metin: str | None, bugun: date) -> Donem:
-    """'2026-03', '2026-H12', 'bu-ay', 'bu-hafta' -> Donem."""
+    """'2026-03', '2026-H12', 'bu-ay', 'bu-hafta' -> Donem.
+
+    Tanımadığı her girdi için `DonemHatasi` fırlatır; sunum katmanı bunu
+    yakalayıp tek satırlık bir ileti basar.
+    """
     ham = (metin or "bu-ay").strip().lower()
     if ham == "bu-ay":
         return Donem.ayi_iceren(bugun)
     if ham == "bu-hafta":
         return Donem.haftayi_iceren(bugun)
+
     if "-h" in ham:
-        yil, hafta = ham.split("-h")
-        return Donem.haftayi_iceren(
-            date.fromisocalendar(int(yil), int(hafta), 1)
+        yil_metni, _, hafta_metni = ham.partition("-h")
+        if not (yil_metni.isdigit() and hafta_metni.isdigit()):
+            raise DonemHatasi(
+                f"'{metin}' anlaşılmadı. Hafta biçimi: 2026-H12 "
+                f"(geçerli biçimler: {DONEM_BICIMLERI})"
+            )
+        hafta = int(hafta_metni)
+        if not 1 <= hafta <= 53:
+            raise DonemHatasi(
+                f"hafta 1-53 arasında olmalı, '{hafta}' verildi"
+            )
+        try:
+            baslangic = date.fromisocalendar(int(yil_metni), hafta, 1)
+        except ValueError as hata:
+            # 53. hafta her yılda yoktur; takvim söyler, biz uydurmayız.
+            raise DonemHatasi(f"'{metin}': {hata}") from hata
+        return Donem.haftayi_iceren(baslangic)
+
+    yil_metni, ayrac, ay_metni = ham.partition("-")
+    if not (ayrac and yil_metni.isdigit() and ay_metni.isdigit()):
+        raise DonemHatasi(
+            f"'{metin}' anlaşılmadı. Geçerli biçimler: {DONEM_BICIMLERI}"
         )
-    yil, ay = ham.split("-")
-    return Donem.ay(int(yil), int(ay))
+    ay = int(ay_metni)
+    if not 1 <= ay <= 12:
+        raise DonemHatasi(f"ay 1-12 arasında olmalı, '{ay}' verildi")
+    return Donem.ay(int(yil_metni), ay)

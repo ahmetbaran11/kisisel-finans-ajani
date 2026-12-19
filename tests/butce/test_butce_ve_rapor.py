@@ -35,6 +35,7 @@ from finans_ajani.altyapi.butce.butce_okuyucu import (
     butce_oku,
 )
 from finans_ajani.uygulama.kullanim_durumlari.butce_raporu_uret import (
+    DonemHatasi,
     ButceRaporuUret,
     donemi_coz,
 )
@@ -100,6 +101,53 @@ class TestDonem:
     )
     def test_donem_metni_cozulur(self, metin, beklenen_etiket):
         assert donemi_coz(metin, date(2026, 3, 18)).etiket == beklenen_etiket
+
+    @pytest.mark.parametrize(
+        "bozuk",
+        ["saçma", "2026", "2026-13", "2026-00", "2026-H99", "2026-H0",
+         "abcd-ef", "-", "2026-H", "H12"],
+    )
+    def test_anlasilmayan_donem_temiz_hata_verir(self, bozuk):
+        """Yanlış yazılmış bir seçenek YIĞIN İZİ ile karşılanmamalı.
+
+        Doğrulama eklenmeden önce `donemi_coz` ham `split`/`int`
+        çağırıyordu; 'saçma' girdisi kullanıcıya Python yığın izi
+        gösteriyordu. Yığın izi, kullanıcının neyi yanlış yazdığını
+        anlatmaz; bu yüzden artık `DonemHatasi` fırlatılıyor ve CLI onu
+        tek satırlık iletiye çeviriyor.
+        """
+        with pytest.raises(DonemHatasi):
+            donemi_coz(bozuk, date(2026, 3, 18))
+
+    def test_hata_iletisi_gecerli_bicimleri_sayar(self):
+        """İleti, ne yazılması gerektiğini SÖYLEMELİ."""
+        with pytest.raises(DonemHatasi) as yakalanan:
+            donemi_coz("saçma", date(2026, 3, 18))
+        ileti = str(yakalanan.value)
+        for bicim in ("2026-03", "2026-H12", "bu-ay", "bu-hafta"):
+            assert bicim in ileti, f"ileti '{bicim}' biçimini söylemiyor"
+
+    def test_olmayan_53uncu_hafta_reddedilir(self):
+        """Her yılda 53. hafta YOKTUR; takvim söyler, biz uydurmayız.
+
+        2025'te 53. hafta yok, 2026'da VAR (28.12.2026). Bu yüzden
+        sayıyı 1-53 aralığında görmek yetmez; yılı da takvime sormak
+        gerekir.
+        """
+        with pytest.raises(DonemHatasi):
+            donemi_coz("2025-H53", date(2026, 3, 18))
+
+    def test_var_olan_53uncu_hafta_kabul_edilir(self):
+        assert donemi_coz("2026-H53", date(2026, 3, 18)).etiket == "2026-H53"
+
+    def test_bos_metin_varsayilana_duser(self):
+        """Boş/None girdi hata DEĞİL: 'bu-ay' demektir (mevcut davranış)."""
+        assert donemi_coz("", date(2026, 3, 18)).etiket == "2026-03"
+        assert donemi_coz(None, date(2026, 3, 18)).etiket == "2026-03"
+
+    def test_gecerli_hafta_cozulur(self):
+        donem = donemi_coz("2026-H12", date(2026, 3, 18))
+        assert donem.baslangic == date(2026, 3, 16)
 
 
 class TestKapsamBelirtimi:
