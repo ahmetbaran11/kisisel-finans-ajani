@@ -173,7 +173,19 @@ class TestDepoSizintisi:
         assert sonuc.returncode != 0, ".gitkeep de ignore edilmiş"
 
     def test_dekont_ornekleri_ignore_edilir(self):
-        for yol in ("dekont_ornekleri", "veri/profil.json"):
+        """Dekont klasörüne konan bir dosya sürüm kontrolüne GİREMEZ.
+
+        Klasörün İÇİNDEKİ bir yol sorulur, klasörün kendisi değil.
+        Nedeni: `.gitignore` deseni `dekont_ornekleri/` — sondaki eğik
+        çizgi yüzünden git bunu yalnızca DİSKTE VAR OLAN bir klasörle
+        eşleştirir. Klasörün kendisi sorulduğunda, klasör silinmişse
+        test gizlilik bozulmadığı hâlde kırılıyordu.
+
+        Asıl güvence "klasör ignore listesinde mi" değil, "oraya bir
+        dekont koyarsam commit'lenebilir mi" sorusudur; test de artık
+        bunu soruyor ve klasör yokken de anlamlı kalıyor.
+        """
+        for yol in ("dekont_ornekleri/ornek.pdf", "veri/profil.json"):
             sonuc = subprocess.run(
                 ["git", "check-ignore", "-q", yol],
                 cwd=KOK, capture_output=True, timeout=30,

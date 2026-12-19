@@ -1,6 +1,6 @@
 {
   "surum": 3,
-  "aciklama": "Kural tabanlı sınıflandırıcının kuralları. Yeni işyeri eklemek KOD değişikliği değildir. Sürüm 3: gerçek dekontlardan ölçülen olguya göre 'aciklama_kesik_icerir' düğümü eklendi — banka açıklamayı 36 karaktere kırpıp işyeri adını sözcük ortasından kesiyor ('TEKSTIL KONFE', 'GIDA PAZA'). Yeni terimler YALNIZCA gerçek dekontların kanıtladığı kadardır; değerlendirme kümesine bakarak terim eklenmez. EPOS/QR/FAST önekleri ödeme yoludur, kategori sinyali değildir.",
+  "aciklama": "Kural tabanlı sınıflandırıcının kuralları. Yeni işyeri eklemek KOD değişikliği değildir. Sürüm 3: gerçek dekontlardan ölçülen olguya göre 'aciklama_kesik_icerir' düğümü eklendi — banka açıklamayı 36 karaktere kırpıp işyeri adını sözcük ortasından kesiyor ('TEKSTIL KONFE', 'GIDA PAZA'). Yeni terimler YALNIZCA gerçek dekontların kanıtladığı kadardır; değerlendirme kümesine bakarak terim eklenmez. EPOS/QR/FAST önekleri ödeme yoludur, kategori sinyali değildir. 'kahve' terimi, altın kümenin GELİŞTİRME bölümündeki 'KAHVE DUNYASI NISANTASI' satırından eklendi — geliştirme bölümü tam da bunun içindir. Değerlendirme bölümüne bakılmadı ve o bölümün sayıları değişmedi (kapsam %60, isabet %100, doğruluk %72 — ekleme öncesi ve sonrası birebir aynı); geliştirme bölümünde kapsam %43'ten %48'e çıktı. Bir terimin değerlendirme sayılarını oynatması, terimin o kümeden sızdığının işaretidir.",
   "kurallar": [
     {
       "ad": "gelir-yonu",
@@ -377,6 +377,10 @@
           {
             "tur": "aciklama_icerir",
             "deger": "cafe"
+          },
+          {
+            "tur": "aciklama_icerir",
+            "deger": "kahve"
           },
           {
             "tur": "aciklama_icerir",
