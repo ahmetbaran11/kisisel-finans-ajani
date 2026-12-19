@@ -102,11 +102,53 @@ sunucuya gitmez.
 
 <p>Tek gereken <b>Python 3.12</b>. Kurulması gereken paket yok.</p>
 
-<pre><code>python --version</code></pre>
+<h3>Önce: hangi terminal?</h3>
 
 <p>
-Proje klasöründe çalışırken Python'a kaynak kodun yerini söylemeniz gerekir.
-Her yeni terminal penceresinde bir kez:
+Bu kılavuzdaki komutlar <b>PowerShell</b> içindir. Windows'ta iki ayrı
+terminal vardır ve söz dizimleri birbirini tutmaz. Hangisinde
+olduğunuzu satır başından anlarsınız:
+</p>
+
+<table>
+<thead><tr><th style="width:34%">Satır başı</th><th>Hangisi</th></tr></thead>
+<tbody>
+<tr><td><code>PS C:\Users\...&gt;</code></td><td><b>PowerShell</b> — aradığınız bu</td></tr>
+<tr><td><code>C:\Users\...&gt;</code></td><td>Komut İstemi (cmd.exe)</td></tr>
+</tbody>
+</table>
+
+<p>
+Komut İstemi'ndeyseniz <code>powershell</code> yazıp Enter'a basmanız
+yeter; aynı pencerede PowerShell'e geçersiniz.
+</p>
+
+<div class="uyari">
+<b>cmd.exe'de PowerShell komutu çalışmaz.</b> <code>$env:PYTHONPATH="src"</code>
+yazarsanız <i>"Dosya adı, dizin adı veya birim etiketi sözdizimi hatalı"</i>
+hatasını alırsınız. Bu, bir şeyin bozuk olduğu anlamına gelmez — yalnızca
+yanlış terminaldesiniz demektir.
+</div>
+
+<h3>Sonra: doğru klasör</h3>
+
+<p>
+Komutlar <b>proje kökünden</b> çalışır — <code>src</code> klasörünün
+içinden değil. Doğru yerde olup olmadığınızı şöyle anlarsınız:
+</p>
+
+<pre><code>dir README.md</code></pre>
+
+<p>
+Bu dosyayı göremiyorsanız bir üst klasöre çıkın (<code>cd ..</code>).
+<code>src</code> içindeyken <code>PYTHONPATH</code> ayarı yanlış yeri
+gösterir ve <code>ModuleNotFoundError</code> alırsınız.
+</p>
+
+<h3>Kaynak kodun yerini tanıtmak</h3>
+
+<p>
+Her yeni terminal penceresinde bir kez çalıştırın:
 </p>
 
 <pre><code>$env:PYTHONPATH="src"</code></pre>
@@ -116,11 +158,35 @@ Her yeni terminal penceresinde bir kez:
 <pre><code>python -m finans_ajani.arayuz.cli.ana &lt;komut&gt;</code></pre>
 
 <div class="ipucu">
-<b>Kısaltma.</b> Her seferinde uzun yolu yazmamak için bir takma ad tanımlayın:
+<b>Kısaltma.</b> Her seferinde uzun yolu yazmamak için takma ad tanımlayın
+(PowerShell):
 <br><code>function finans { python -m finans_ajani.arayuz.cli.ana @args }</code>
 <br>Sonrasında yalnızca <code>finans rapor</code> yazmanız yeter. Kılavuzun geri
 kalanında uzun hâli yazılmıştır ki kopyalayıp yapıştırabilesiniz.
 </div>
+
+<h3>Komut İstemi'nde kalmak isterseniz</h3>
+
+<p>
+Önerilmez ama mümkündür. Yalnızca bu iki satır değişir; kılavuzdaki
+diğer tüm komutlar aynen çalışır:
+</p>
+
+<table>
+<thead><tr><th style="width:17%">İş</th><th style="width:41%">PowerShell</th><th>Komut İstemi (cmd.exe)</th></tr></thead>
+<tbody>
+<tr>
+  <td>Kaynak yolu</td>
+  <td><code>$env:PYTHONPATH="src"</code></td>
+  <td><code>set PYTHONPATH=src</code></td>
+</tr>
+<tr>
+  <td>Takma ad</td>
+  <td><code>function finans { python -m finans_ajani.arayuz.cli.ana @args }</code></td>
+  <td><code>doskey finans=python -m finans_ajani.arayuz.cli.ana $*</code></td>
+</tr>
+</tbody>
+</table>
 
 <h2>3. İlk beş dakika</h2>
 
@@ -424,9 +490,21 @@ o işlemin sınıflandırılmaması tercih edilir.
 <thead><tr><th>Belirti</th><th>Sebebi ve çözümü</th></tr></thead>
 <tbody>
 <tr>
+  <td><i>"Dosya adı, dizin adı veya birim etiketi sözdizimi hatalı"</i></td>
+  <td>PowerShell komutunu Komut İstemi'nde yazdınız. <code>powershell</code>
+      yazıp Enter'a basın, sonra tekrar deneyin. (Bkz. bölüm 2.)</td>
+</tr>
+<tr>
+  <td><code>'function' is not recognized…</code></td>
+  <td>Aynı sebep: cmd.exe'desiniz. cmd.exe'de takma ad için
+      <code>doskey</code> kullanılır.</td>
+</tr>
+<tr>
   <td><code>ModuleNotFoundError: finans_ajani</code></td>
-  <td>PYTHONPATH ayarlanmamış. Terminalde bir kez:
-      <code>$env:PYTHONPATH="src"</code></td>
+  <td>İki olası sebep: (1) <code>$env:PYTHONPATH="src"</code> çalıştırılmamış;
+      (2) <b>proje kökünde değilsiniz</b> — <code>src</code> klasörünün
+      içindeyseniz <code>cd ..</code> ile çıkın. <code>dir README.md</code>
+      ile doğrulayın.</td>
 </tr>
 <tr>
   <td>Rapor boş çıkıyor</td>
