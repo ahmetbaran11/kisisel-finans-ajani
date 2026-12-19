@@ -109,13 +109,18 @@ def svg_bas(
         timeout=120,
     )
     dom = sonuc.stdout.decode("utf-8", "replace")
-    if "HATA:" in dom:
-        hata = re.search(r"HATA: ([^<]+)", dom)
-        raise ValueError(f"Mermaid çizemedi: {hata.group(1) if hata else '?'}")
+
+    # ÖNCE SVG aranır, sonra hata. Tersi işe yaramaz: `--dump-dom`
+    # sayfanın kendi <script> metnini de basar, o metinde de 'HATA:'
+    # dizgesi geçer ve her diyagram yanlışlıkla başarısız sayılır.
     eslesme = re.search(r"<svg.*?</svg>", dom, re.S)
-    if not eslesme:
-        raise ValueError("DOM içinde SVG bulunamadı")
-    return eslesme.group(0)
+    if eslesme:
+        return eslesme.group(0)
+
+    hata = re.search(r'id="hedef"[^>]*>HATA: ([^<]+)', dom)
+    if hata:
+        raise ValueError(f"Mermaid çizemedi: {hata.group(1).strip()}")
+    raise ValueError("DOM içinde SVG bulunamadı")
 
 
 def main() -> int:
