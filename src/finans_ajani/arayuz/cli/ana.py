@@ -129,6 +129,12 @@ def _ayristirici() -> argparse.ArgumentParser:
         help="2026-03 | 2026-H12 | bu-ay | bu-hafta (varsayılan: bu-ay)",
     )
     rp.add_argument("--hesap", default=None, help="Yalnızca bu hesap")
+    rp.add_argument(
+        "--pdf",
+        default=None,
+        metavar="DOSYA",
+        help="Raporu ayrıca bu dosyaya PDF olarak yazar",
+    )
     altlar.add_parser("butce", help="Tanımlı bütçe kalemlerini gösterir")
     iz = altlar.add_parser(
         "izle", help="Klasörü izler, yeni ekstreyi otomatik işler"
@@ -352,72 +358,106 @@ def _cubuk(oran: float, genislik: int = 20) -> str:
     return f"[{gosterge}]" + ("!" if oran > 1.0 else " ")
 
 
-def _rapor(konteyner, argumanlar) -> int:
-    donem = donemi_coz(argumanlar.donem, konteyner.bugun())
-    rapor = konteyner.butce_raporu.calistir(donem, argumanlar.hesap)
+def _rapor_satirlari(konteyner, rapor, donem) -> list[str]:
+    """Rapor metnini satır listesi olarak kurar.
 
-    print(f"\nDÖNEM RAPORU — {donem}")
+    Ekrana basmak ve PDF'e yazmak AYNI satırları kullanır. Biçim iki
+    ayrı yerde yazılsaydı biri değiştiğinde öteki unutulur, PDF sessizce
+    eski görünümü basmaya devam ederdi.
+    """
+    satirlar = [f"DÖNEM RAPORU — {donem}"]
     if rapor.hesap_id:
-        print(f"Hesap: {rapor.hesap_id}")
-    print(f"{rapor.islem_sayisi} işlem\n")
+        satirlar.append(f"Hesap: {rapor.hesap_id}")
+    satirlar.append(f"{rapor.islem_sayisi} işlem")
+    satirlar.append("")
 
     if not rapor.islem_sayisi:
-        print("  Bu dönemde işlem yok.")
-        return 0
+        satirlar.append("  Bu dönemde işlem yok.")
+        return satirlar
 
-    print(f"{'KATEGORİ':<12} {'TUTAR':>12} {'ADET':>5}  PAY")
-    print("-" * 52)
+    satirlar.append(f"{'KATEGORİ':<12} {'TUTAR':>12} {'ADET':>5}  PAY")
+    satirlar.append("-" * 52)
     for satir in rapor.kategoriler:
         pay = satir.toplam.kurus / rapor.gider.kurus if rapor.gider.kurus else 0
-        print(
+        satirlar.append(
             f"{satir.ad:<12} {str(satir.toplam):>12} {satir.adet:>5}  "
             f"{pay:>5.0%}"
         )
-    print("-" * 52)
-    print(f"{'GİDER':<12} {str(rapor.gider):>12}")
-    print(f"{'GELİR':<12} {str(rapor.gelir):>12}")
-    print(f"{'NET':<12} {kurus_bicimle(rapor.net_kurus):>12}")
+    satirlar.append("-" * 52)
+    satirlar.append(f"{'GİDER':<12} {str(rapor.gider):>12}")
+    satirlar.append(f"{'GELİR':<12} {str(rapor.gelir):>12}")
+    satirlar.append(f"{'NET':<12} {kurus_bicimle(rapor.net_kurus):>12}")
 
     # Raporun kendi dürüstlük bölümü: bilmediğini ayrı söyler.
     if rapor.bilinmeyen_adet:
-        print(
-            f"\n[!] {rapor.bilinmeyen_adet} işlem sınıflandırılmamış "
+        satirlar.append("")
+        satirlar.append(
+            f"[!] {rapor.bilinmeyen_adet} işlem sınıflandırılmamış "
             f"({rapor.bilinmeyen_gider}). Yukarıdaki dağılıma DAHİL DEĞİL; "
             f"giderin {rapor.kapsam:.0%}'i sınıflandırılmış."
         )
-        print("    'siniflandir' komutu bu oranı yükseltir.")
+        satirlar.append("    'siniflandir' komutu bu oranı yükseltir.")
     if rapor.kendi_transferi_adet:
-        print(
-            f"\n[i] {rapor.kendi_transferi_adet} işlem kendi hesabınıza "
+        satirlar.append("")
+        satirlar.append(
+            f"[i] {rapor.kendi_transferi_adet} işlem kendi hesabınıza "
             f"transfer ({rapor.kendi_transferi}); giderden ÇIKARILDI."
         )
     elif not konteyner.profil_var_mi:
-        print(
-            "\n[i] veri/profil.json yok: kendi hesaplarınız arasındaki "
+        satirlar.append("")
+        satirlar.append(
+            "[i] veri/profil.json yok: kendi hesaplarınız arasındaki "
             "transferler gider sayılıyor olabilir."
         )
-        print("    Örnek için veri/ornek-profil.json dosyasına bakın.")
+        satirlar.append(
+            "    Örnek için veri/ornek-profil.json dosyasına bakın."
+        )
 
     if not rapor.butceler:
-        print(f"\n{donem.tur} dönem için tanımlı bütçe kalemi yok.")
-        return 0
+        satirlar.append("")
+        satirlar.append(f"{donem.tur} dönem için tanımlı bütçe kalemi yok.")
+        return satirlar
 
-    print(f"\nBÜTÇE ({donem.tur})")
-    print("-" * 72)
+    satirlar.append("")
+    satirlar.append(f"BÜTÇE ({donem.tur})")
+    satirlar.append("-" * 72)
     for durum in rapor.butceler:
-        print(
+        satirlar.append(
             f"{durum.kalem.ad:<30} {str(durum.harcanan):>11} / "
             f"{str(durum.limit):>11} {_cubuk(durum.oran)} "
             f"{durum.seviye}"
         )
     asilan = rapor.asilan_butceler
     if asilan:
-        print(f"\n[!] {len(asilan)} bütçe aşıldı:")
+        satirlar.append("")
+        satirlar.append(f"[!] {len(asilan)} bütçe aşıldı:")
         for durum in asilan:
-            print(
+            satirlar.append(
                 f"    {durum.kalem.ad}: "
                 f"{kurus_bicimle(durum.kalan_kurus)} TL"
             )
+    return satirlar
+
+
+def _rapor(konteyner, argumanlar) -> int:
+    donem = donemi_coz(argumanlar.donem, konteyner.bugun())
+    rapor = konteyner.butce_raporu.calistir(donem, argumanlar.hesap)
+    satirlar = _rapor_satirlari(konteyner, rapor, donem)
+
+    print()
+    for satir in satirlar:
+        print(satir)
+
+    hedef = getattr(argumanlar, "pdf", None)
+    if hedef:
+        yol = Path(hedef)
+        if yol.parent.name or yol.parent.is_absolute():
+            yol.parent.mkdir(parents=True, exist_ok=True)
+        # Somut PDF kodu DEĞİL, port çağrılır: gerçeklemeyi
+        # bileşim kökü takar (bkz. uygulama/portlar/rapor_yazari.py).
+        yazar = konteyner.rapor_yazari
+        yol.write_bytes(yazar.yaz(satirlar, f"Dönem raporu {donem}"))
+        print(f"\nPDF yazıldı: {yol}")
     return 0
 
 

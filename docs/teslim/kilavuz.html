@@ -236,6 +236,41 @@ Program hesabı tahmin etmez; siz söylersiniz. Bu, mükerrer kayıt korumasın�
 da parçasıdır.
 </div>
 
+<h3>Raporu PDF olarak almak</h3>
+
+<p>
+Aynı raporu dosya olarak da alabilirsiniz; <code>--pdf</code> ekleyin ve
+dosya adını yazın. Rapor yine ekrana basılır, <b>ayrıca</b> dosyaya yazılır:
+</p>
+
+<pre><code>python -m finans_ajani.arayuz.cli.ana rapor --donem 2026-03 --pdf rapor-mart.pdf</code></pre>
+
+<p>
+Profil kullanıyorsanız <code>--profil</code> her zamanki gibi en başa gelir:
+</p>
+
+<pre><code>python -m finans_ajani.arayuz.cli.ana --profil ahmet rapor --donem 2026-03 --pdf ahmet-mart.pdf</code></pre>
+
+<p>
+Olmayan bir klasör yazarsanız program onu kendisi açar
+(<code>raporlar/mart.pdf</code> gibi). Dosya varsa üzerine yazılır.
+</p>
+
+<div class="not">
+<b>PDF'teki yazı tipi neden daktilo harfi gibi?</b> Rapor sütunlarını
+boşlukla hizalar ve bütçe doluluğunu <code>[####....]</code> diye çizer.
+Her harfin aynı genişlikte olduğu bir yazı tipi kullanılmasaydı bu tablo
+PDF'te eğrilirdi.
+</div>
+
+<div class="uyari">
+<b>Bilinen sınır.</b> PDF'e yazı tipi gömülmez (dosyayı 2,7 KB'de tutmak
+için). Bazı PDF görüntüleyiciler <code>ğ</code> ve <code>Ğ</code>
+harflerini boş bırakabilir &mdash; "Eğlence" yerine "E lence" görürsünüz.
+Edge ve Chrome'da sorun yoktur. Metnin kendisi her durumda doğrudur:
+PDF'ten kopyaladığınızda ya da içinde arama yaptığınızda harfler tamdır.
+</div>
+
 <h2 class="yeni-sayfa">4. Profil ile çalışmak (önerilen yol)</h2>
 
 <p>
@@ -547,7 +582,7 @@ o işlemin sınıflandırılmaması tercih edilir.
 <tr><td><code>iceaktar &lt;dosya&gt; --hesap &lt;ad&gt;</code></td><td>Ekstreyi veritabanına alır</td></tr>
 <tr><td><code>siniflandir [--dizilim kural|llm|hibrit]</code></td><td>İşlemleri kategorilere yerleştirir</td></tr>
 <tr><td><code>listele [--siniflandirilmamis]</code></td><td>İşlemleri listeler</td></tr>
-<tr><td><code>rapor [--donem 2026-03]</code></td><td>Dönem raporu ve bütçe durumu</td></tr>
+<tr><td><code>rapor [--donem 2026-03] [--pdf DOSYA]</code></td><td>Dönem raporu ve bütçe durumu; istenirse PDF dosyası da yazar</td></tr>
 <tr><td><code>butce</code> / <code>kurallar</code></td><td>Tanımlı bütçe kalemleri / kurallar</td></tr>
 <tr><td><code>duzelt &lt;kimlik&gt; &lt;KATEGORİ&gt;</code></td><td>Kategoriyi elle değiştirir</td></tr>
 <tr><td><code>geri-al</code> / <code>yinele</code> / <code>gecmis</code></td><td>Düzeltmeyi geri alır / yineler / geçmişi gösterir</td></tr>

@@ -12,9 +12,9 @@ komutla doğrulanabilir.
 
 | | |
 |---|---|
-| Kaynak kod | 6545 satır, 73 dosya |
-| Test kodu | 4113 satır, 35 dosya |
-| **Test sonucu** | **2096 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
+| Kaynak kod | 6785 satır, 76 dosya |
+| Test kodu | 4377 satır, 37 dosya |
+| **Test sonucu** | **2129 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
 | Statik denetim | `pyflakes` temiz |
 | Harici bağımlılık | **Yok** (yalnızca standart kütüphane) |
 | ADR sayısı | 18 (hocanın alt sınırı 4) |
@@ -297,6 +297,46 @@ habersizdir.
 **Bedeli:** profiller arası (hane halkı) toplam mümkün değil (T-13).
 
 ---
+
+## Ek — Rapor PDF çıktısı (ADR-0019)
+
+`rapor --pdf DOSYA` raporu ekrana basar **ve** dosyaya yazar. Bu ek,
+mimari testinin kâğıt üzerinde kalmadığının kanıtı olduğu için burada
+anlatılıyor.
+
+**Önce yanlışı yazıldı.** İlk gerçeklemede CLI, PDF yazıcıyı doğrudan
+import etti. `tests/mimari` bunu reddetti:
+
+```
+arayuz\cli\ana.py: arayuz -> altyapi (finans_ajani.altyapi.yazici.pdf_yazici)
+```
+
+Kural şudur: `arayuz` katmanı `altyapi`'yı tanıyamaz, yalnızca bileşim
+kökü tanır. Testi gevşetmek yerine tasarım düzeltildi — `RaporYazari`
+portu (sözleşmesi **Y1-Y3**) eklendi, gerçeklemeyi bileşim kökü takıyor.
+Sınıflandırıcı portuyla aynı desen; sözleşme testi de aynı biçimde
+yazıldı (`tests/sozlesme/test_rapor_yazari_sozlesmesi.py`).
+
+**Üç ölçülmüş karar.**
+
+| Soru | Karar | Neden |
+|---|---|---|
+| PDF nasıl üretilsin? | Elde, stdlib ile | reportlab çalışma zamanı bağımlılığı olurdu (ADR-0002); çıktı 2,7 KB |
+| Hangi yazı tipi? | Courier (eşaralıklı) | Rapor sütunları boşlukla hizalı, `[####....]` çubukları var; orantılı yazı tipi tabloyu eğriyor |
+| Türkçe harfler? | cp1254 + 6 glif `/Differences` | WinAnsi'de `ğ ı ş İ Ğ Ş` yok |
+
+**Bilinen sınır, ölçülerek yazıldı.** Yazı tipi gömülmediği için `ğ`/`Ğ`
+gliflerinin çizilmesi görüntüleyiciye kalıyor:
+
+| Çizici | `ı İ ş Ş ü Ü ö Ö ç Ç` | `ğ Ğ` |
+|---|---|---|
+| Chromium (Edge/Chrome) | çiziliyor | **çiziliyor** |
+| İkinci çizici (denenen) | çiziliyor | **boş** |
+
+Metin katmanı her iki durumda da doğru: kopyalama ve arama `Eğlence`
+verir. Gömme, her rapora ~400 KB ve bir lisans sorusu eklerdi; 2,7 KB'lik
+bir çıktı için orantısız bulundu. Karar ADR-0019'da, yeniden
+değerlendirme koşuluyla birlikte yazılı.
 
 ## İster 5 — Dokümantasyon
 

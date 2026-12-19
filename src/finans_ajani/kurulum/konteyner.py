@@ -22,11 +22,13 @@ from enum import Enum
 from pathlib import Path
 
 from finans_ajani.alan.kurallar.belirtim import Belirtim, KendiHesabina
+from finans_ajani.altyapi.yazici.pdf_yazici import PdfRaporYazari
 from finans_ajani.altyapi.butce.butce_okuyucu import butce_oku
 from finans_ajani.uygulama.kullanim_durumlari.butce_raporu_uret import (
     ButceRaporuUret,
 )
 from finans_ajani.uygulama.ajan import FinansAjani
+from finans_ajani.uygulama.portlar.rapor_yazari import RaporYazari
 from finans_ajani.uygulama.portlar.saat import Saat
 from finans_ajani.altyapi.depo.baglanti import baglanti_ac, transaction
 from finans_ajani.altyapi.depo.sqlite_depolar import (
@@ -175,6 +177,7 @@ class Konteyner:
     ajan: FinansAjani
     profil_var_mi: bool
     saat: Saat
+    rapor_yazari: RaporYazari
     transaction: object
 
     def kapat(self) -> None:
@@ -291,5 +294,6 @@ def konteyner_kur(
         ajan=ajan,
         profil_var_mi=kendi_hesabi is not None,
         saat=saat,
+        rapor_yazari=PdfRaporYazari(),
         transaction=islem_sinirlari,
     )

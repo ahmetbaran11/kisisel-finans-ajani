@@ -19,8 +19,8 @@ Planın kendisi ve kararların gerekçesi: **[PROJE-PLANI.md](PROJE-PLANI.md)**
 
 ## Durum
 
-**Beş günün beşi de tamam.** Çalışan bir sistem, 12 tasarım kalıbı, 18 ADR,
-C4 ve 4+1 belgeleri. **2096 test geçiyor** (Ollama testleri gerçek
+**Beş günün beşi de tamam.** Çalışan bir sistem, 12 tasarım kalıbı, 19 ADR,
+C4 ve 4+1 belgeleri. **2129 test geçiyor** (Ollama testleri gerçek
 modelle koşuyor; model inmemişse atlanır); `pyflakes` temiz.
 
 Gerçek banka dekontları incelendi; dördü tasarımı değiştiren dört bulgu

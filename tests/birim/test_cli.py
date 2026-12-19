@@ -159,6 +159,52 @@ class TestGun4Komutlari:
         assert "GİDER" in cikti and "GELİR" in cikti
         assert "BÜTÇE" in cikti
 
+    def test_rapor_pdf_dosyasi_yazar(self, ortam, capsys, tmp_path):
+        """--pdf verilince rapor ayrıca dosyaya da yazılır."""
+        main([*ortam["db"], "iceaktar", ortam["ekstre"], "--hesap", "ev"])
+        main([*ortam["db"], "siniflandir"])
+        capsys.readouterr()
+        hedef = tmp_path / "cikti" / "rapor.pdf"
+        kod = main([
+            *ortam["db"], "rapor", "--donem", "2026-03",
+            "--pdf", str(hedef),
+        ])
+        assert kod == 0
+        assert hedef.exists(), "PDF yazılmadı"
+        assert hedef.read_bytes().startswith(b"%PDF-")
+        assert "PDF yazıldı" in capsys.readouterr().out
+
+    def test_rapor_pdf_ekrandakiyle_ayni_satirlari_tasir(self, ortam, capsys,
+                                                         tmp_path):
+        """PDF ile ekran çıktısı AYNI kaynaktan üretilmeli.
+
+        İkisi ayrı yerde biçimlenseydi biri değişip öteki eskide
+        kalırdı; bu test o ayrışmayı yakalar.
+        """
+        main([*ortam["db"], "iceaktar", ortam["ekstre"], "--hesap", "ev"])
+        main([*ortam["db"], "siniflandir"])
+        capsys.readouterr()
+        hedef = tmp_path / "r.pdf"
+        main([*ortam["db"], "rapor", "--donem", "2026-03",
+              "--pdf", str(hedef)])
+        ekran = capsys.readouterr().out
+        ham = hedef.read_bytes()
+        # Ekranda görünen ayırt edici satırlar PDF'te de olmalı.
+        for parca in ("DÖNEM RAPORU", "GİDER", "BÜTÇE"):
+            assert parca in ekran
+            assert parca.encode("cp1254") in ham, f"{parca} PDF'te yok"
+
+    def test_pdf_verilmezse_dosya_olusmaz(self, ortam, capsys, tmp_path):
+        """--pdf yoksa yan etki olmamalı."""
+        main([*ortam["db"], "iceaktar", ortam["ekstre"], "--hesap", "ev"])
+        capsys.readouterr()
+        # 'ortam' düzeneği tmp_path'e örnek ekstreler koyuyor (PDF dahil),
+        # bu yüzden klasörün boş olmasına değil, DEĞİŞMEMESİNE bakılır.
+        once = {y for y in tmp_path.rglob("*") if y.is_file()}
+        main([*ortam["db"], "rapor", "--donem", "2026-03"])
+        sonra = {y for y in tmp_path.rglob("*") if y.is_file()}
+        assert sonra == once, f"yeni dosya: {sonra - once}"
+
     def test_rapor_siniflandirilmamisi_ayri_bildirir(self, ortam, capsys):
         """Rapor bilmediğini bildiği gibi göstermemeli."""
         main([*ortam["db"], "iceaktar", ortam["ekstre"], "--hesap", "ev"])
