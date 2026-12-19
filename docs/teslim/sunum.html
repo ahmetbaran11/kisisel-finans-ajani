@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kişisel Finans Otomasyon Ajanı — Sunum</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body {
+    font-family: "Segoe UI", "Calibri", system-ui, sans-serif;
+    margin: 0; color: #15232e; background: #fff;
+  }
+  .slayt {
+    width: 297mm; height: 209mm; padding: 15mm 18mm 12mm;
+    page-break-after: always; position: relative; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .slayt:last-child { page-break-after: auto; }
+  h1 { font-size: 33pt; line-height: 1.12; margin: 0 0 10px; color: #0f3d5c; letter-spacing: -0.8px; }
+  h2 {
+    font-size: 21pt; margin: 0 0 3px; color: #0f3d5c; letter-spacing: -0.3px;
+  }
+  .ust {
+    font-size: 9.5pt; color: #7d8d98; text-transform: uppercase;
+    letter-spacing: 1.6px; margin-bottom: 7px; font-weight: 600;
+  }
+  .cizgi { height: 3px; background: #0f3d5c; width: 62px; margin: 9px 0 16px; }
+  p { font-size: 12.3pt; line-height: 1.5; margin: 7px 0; }
+  ul { font-size: 12.3pt; line-height: 1.55; margin: 7px 0; padding-left: 21px; }
+  li { margin: 6px 0; }
+  code {
+    font-family: Consolas, monospace; font-size: 0.88em;
+    background: #eef3f6; padding: 1px 5px; border-radius: 3px; color: #0b3550;
+  }
+  table { border-collapse: collapse; width: 100%; font-size: 11pt; margin: 6px 0; }
+  th, td { border: 1px solid #c9d7e0; padding: 6px 10px; text-align: left; }
+  th { background: #0f3d5c; color: #fff; font-weight: 600; }
+  tbody tr:nth-child(even) { background: #f4f8fa; }
+  .vurgu { color: #c0502e; font-weight: 700; }
+  .iyi { color: #2f8f54; font-weight: 700; }
+  .sayfa-no {
+    position: absolute; bottom: 9mm; right: 18mm;
+    font-size: 9pt; color: #9aa8b2;
+  }
+  .altbilgi {
+    position: absolute; bottom: 9mm; left: 18mm;
+    font-size: 9pt; color: #9aa8b2;
+  }
+  .kapak { background: #0f3d5c; color: #fff; justify-content: center; }
+  .kapak h1 { color: #fff; font-size: 40pt; }
+  .kapak .alt { font-size: 15pt; color: #a8c6d8; margin-top: 10px; }
+  .kapak .kunye { font-size: 11.5pt; color: #7fa5bd; margin-top: 44px; line-height: 1.8; }
+  .kapak .cizgi { background: #4d9fcf; width: 86px; height: 4px; }
+  .iki { display: flex; gap: 20px; flex: 1; }
+  .iki > div { flex: 1; }
+  .kutu {
+    background: #f4f8fa; border-left: 4px solid #2b7bb9;
+    padding: 11px 15px; margin: 9px 0; font-size: 11.5pt; line-height: 1.5;
+  }
+  .kutu.dikkat { background: #fdf3f0; border-left-color: #c0502e; }
+  .kutu.olumlu { background: #eff8f2; border-left-color: #2f8f54; }
+  .kutu b { color: #0f3d5c; }
+  pre {
+    font-family: Consolas, monospace; font-size: 10pt; background: #10212e;
+    color: #e6eef3; padding: 11px 15px; border-radius: 5px; line-height: 1.5;
+    margin: 8px 0; white-space: pre-wrap;
+  }
+  .katman {
+    border: 2px solid #0f3d5c; border-radius: 6px; padding: 9px 14px;
+    margin: 7px 0; font-size: 11.5pt;
+  }
+  .katman b { color: #0f3d5c; }
+  .katman .ok { color: #7d8d98; font-size: 10pt; }
+  .buyuk-sayi {
+    font-size: 30pt; font-weight: 700; color: #0f3d5c; line-height: 1;
+  }
+  .sayi-kutu { text-align: center; padding: 12px 8px; }
+  .sayi-kutu .etiket { font-size: 10.5pt; color: #5a6b76; margin-top: 7px; }
+  .dort { display: flex; gap: 14px; margin: 10px 0; }
+  .dort > div { flex: 1; background: #f4f8fa; border-radius: 6px; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<div class="slayt kapak">
+  <div class="cizgi"></div>
+  <h1>Kişisel Finans<br>Otomasyon Ajanı</h1>
+  <div class="alt">Clean Architecture ile kural ve yapay zekâ tabanlı<br>
+      sınıflandırmanın aynı sözleşme altında karşılaştırılması</div>
+  <div class="kunye">
+    <b>Ahmet Baran Uçar</b><br>
+    Yazılım Tasarımı ve Mimarisi — Final Projesi<br>
+    Aralık 2026
+  </div>
+</div>
+
+<!-- 2 -->
+<div class="slayt">
+  <div class="ust">Problem</div>
+  <h2>Banka ekstresi okunabilir, ama anlaşılmaz</h2>
+  <div class="cizgi"></div>
+  <p>Ekstrede yazan şey budur:</p>
+  <pre>12.03.2026   EPOS ADDAX TEKSTIL KONFE 6819        -849,90
+13.03.2026   ODEME XXXXXXXXXXXXXXXXXXXXXXXX      -1.250,00
+14.03.2026   HAVALE MEHMET DEMIR                 -3.000,00</pre>
+  <p>Bilmek istediğimiz ise şu: <b>bu ay giyime ne kadar gitti, bütçeyi aştım mı?</b></p>
+
+  <div class="kutu">
+    <b>Asıl zorluk sınıflandırma değil, güvenilirlik.</b> Bir finans aracı
+    yanlış kategoriyi sessizce yazarsa, verdiği rapor hiç rapor
+    vermemekten kötüdür. Kullanıcı yanlış sayıya güvenerek karar verir.
+  </div>
+
+  <div class="kutu dikkat">
+    Gerçek banka dekontları incelendiğinde görüldü ki: insanlar para
+    gönderirken açılışta seçili gelen <b>"bireysel ödeme"</b> seçeneğini
+    değiştirmiyor. Yani ekstredeki etiketin kendisi güvenilmez bir veri.
+  </div>
+  <div class="altbilgi">Problem</div><div class="sayfa-no">2</div>
+</div>
+
+<!-- 3 -->
+<div class="slayt">
+  <div class="ust">Kapsam</div>
+  <h2>Beş ister, beşi de karşılandı</h2>
+  <div class="cizgi"></div>
+  <table>
+    <thead><tr><th style="width:4%">#</th><th style="width:38%">İster</th><th>Karşılığı</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Clean Architecture; use-case tek sınıflandırıcı portuna bağlı, iki gerçekleme aynı sözleşme testini geçer</td>
+          <td>12 katmanlı yapı + <b>1600 sözleşme testi</b>; use-case kaynağında "kural"/"LLM" kelimeleri geçmiyor</td></tr>
+      <tr><td>2</td><td>Repository, Specification, Command, Adapter</td>
+          <td>Dördü de + 8 kalıp daha; toplam <b>12 kalıp</b>, 11 fişle belgelendi</td></tr>
+      <tr><td>3</td><td>Ayrı hat adımları; idempotent içe aktarma</td>
+          <td>Dört bağımsız adım; <b>üç seviyeli</b> mükerrer kayıt koruması</td></tr>
+      <tr><td>4</td><td>İki sınıflandırıcının doğruluğu ölçülsün; kişisel veri maskelensin</td>
+          <td>Dört ölçülü karşılaştırma, <b>gerçek modelle</b>; fail-closed maskeleme</td></tr>
+      <tr><td>5</td><td>C4, 4+1, trade-off tablosu, en az 4 ADR</td>
+          <td>C4 (3 düzey), 4+1 (6 görünüm), 13 takas, <b>18 ADR</b></td></tr>
+    </tbody>
+  </table>
+  <div class="altbilgi">Kapsam</div><div class="sayfa-no">3</div>
+</div>
+
+<!-- 4 -->
+<div class="slayt">
+  <div class="ust">Mimari</div>
+  <h2>Bağımlılıklar yalnızca içeri doğru akar</h2>
+  <div class="cizgi"></div>
+  <div class="iki">
+    <div>
+      <div class="katman" style="border-color:#c0502e">
+        <b>arayuz/</b> — CLI, klasör izleyici
+        <div class="ok">↓ yalnızca uygulama katmanını çağırır</div>
+      </div>
+      <div class="katman" style="border-color:#d08a28">
+        <b>uygulama/</b> — use-case'ler, <b>portlar</b>
+        <div class="ok">↓ yalnızca alan katmanını bilir</div>
+      </div>
+      <div class="katman" style="border-color:#2f8f54">
+        <b>alan/</b> — Para, Dönem, İşlem, Kategori
+        <div class="ok">hiçbir şeyi bilmez · saf Python</div>
+      </div>
+      <div class="katman" style="border-color:#2b7bb9">
+        <b>altyapi/</b> — SQLite, PDF/CSV okuyucu, Ollama
+        <div class="ok">↑ portları gerçekler</div>
+      </div>
+      <div class="katman" style="border-color:#6b4fa0">
+        <b>kurulum/</b> — bileşim kökü
+        <div class="ok">parçaları birbirine burada bağlanır</div>
+      </div>
+    </div>
+    <div>
+      <div class="kutu olumlu">
+        <b>Teste bağlandı.</b> <code>tests/mimari/</code> içindeki denetim,
+        bir katmanın kendinden dışarıdaki bir modülü import etmesini
+        yakalar. Geliştirme sırasında CLI'ın altyapıyı doğrudan import
+        ettiği <b>iki kez</b> bu testle yakalandı.
+      </div>
+      <div class="kutu">
+        <b>Neden modüler monolit?</b> Tek kullanıcı, tek makine, tek
+        süreç. Mikroservis bu problemde yalnızca dağıtık sistem
+        maliyeti getirirdi. Katman sınırları yine de port arayüzleriyle
+        korunuyor — ileride ayrıştırmak gerekirse sınırlar hazır.
+      </div>
+    </div>
+  </div>
+  <div class="altbilgi">Mimari · C4 Konteyner / Bileşen</div><div class="sayfa-no">4</div>
+</div>
+
+<!-- 5 -->
+<div class="slayt">
+  <div class="ust">Çekirdek tez</div>
+  <h2>Use-case hangi sınıflandırıcıyı kullandığını bilmiyor</h2>
+  <div class="cizgi"></div>
+  <p>Bağımlılığın tersine çevrilmesinin (DIP) somut kanıtı:</p>
+  <pre>class Siniflandirici(Protocol):
+    def siniflandir(self, istek: SiniflandirmaIstegi) -> SiniflandirmaSonucu: ...</pre>
+  <div class="iki">
+    <div>
+      <div class="kutu">
+        <b>Kanıt 1 — kaynak sessiz.</b> <code>IslemleriSiniflandir</code>
+        use-case'inin kaynak kodunda "kural" ya da "LLM" kelimeleri
+        <b>hiç geçmiyor</b>. Hangi gerçeklemenin takılacağına bileşim
+        kökü karar veriyor.
+      </div>
+      <div class="kutu olumlu">
+        <b>Kanıt 2 — aynı test.</b> Beş gerçekleme (kural, LLM, maskeli
+        LLM, zincir, varsayılan) <b>aynı</b> sözleşme testinden geçiyor.
+        Template Method ile yazılan S1–S10 maddeleri her biri için
+        yeniden koşuyor: toplam <b>1600 test</b>.
+      </div>
+    </div>
+    <div>
+      <div class="kutu dikkat">
+        <b>Sözleşme dürüst tutuldu.</b> Kararlılık maddesi "aynı girdi
+        → aynı çıktı" diye yazılsaydı, LLM bunu geçemezdi ve testi
+        geçmek için sahte bir önbellek eklememiz gerekirdi.
+        Bunun yerine <b>eşik</b> olarak soruldu (≥ 0,8).
+        <br><br>
+        Sözleşmeyi gerçekliğe uydurduk, gerçekliği sözleşmeye değil.
+      </div>
+    </div>
+  </div>
+  <div class="altbilgi">İster 1 · ADR-0003</div><div class="sayfa-no">5</div>
+</div>
+
+<!-- 6 -->
+<div class="slayt">
+  <div class="ust">İster 2</div>
+  <h2>On iki tasarım kalıbı, her biri bir probleme karşılık</h2>
+  <div class="cizgi"></div>
+  <table>
+    <thead><tr><th style="width:21%">Kalıp</th><th style="width:40%">Çözdüğü problem</th><th>Nerede</th></tr></thead>
+    <tbody>
+      <tr><td><b>Repository</b></td><td>Alan katmanı SQL bilmesin</td><td><code>IslemDeposu</code></td></tr>
+      <tr><td><b>Adapter</b></td><td>Her banka farklı biçim yolluyor</td><td>CSV / PDF okuyucular</td></tr>
+      <tr><td><b>Specification + Composite</b></td><td>Bütçe kuralları birleştirilebilsin</td><td><code>TutarAraliginda</code>, <code>VeBelirtimi</code></td></tr>
+      <tr><td><b>Command</b></td><td>Düzeltme geri alınabilsin</td><td><code>duzelt</code> / <code>geri-al</code> / <code>yinele</code></td></tr>
+      <tr><td><b>Chain of Responsibility</b></td><td>Kural çözemezse LLM denesin</td><td>sınıflandırıcı zinciri</td></tr>
+      <tr><td><b>Decorator</b></td><td>Maskeleme yalnızca LLM dalını sarsın</td><td><code>MaskeleyenSiniflandirici</code></td></tr>
+      <tr><td><b>State</b></td><td>Geri al/yinele geçişleri yasal olsun</td><td><code>HatGecmisi</code></td></tr>
+      <tr><td><b>Template Method</b></td><td>Tek sözleşme, beş gerçekleme</td><td>sözleşme testi S1–S10</td></tr>
+      <tr><td><b>Observer</b> · <b>Facade</b> · <b>Null Object</b></td><td>İzleme · tek giriş · "karar yok"u temsil</td><td>izleyici · <code>FinansAjani</code> · <code>VarsayilanSiniflandirici</code></td></tr>
+    </tbody>
+  </table>
+  <div class="altbilgi">İster 2 · docs/kaliplar/</div><div class="sayfa-no">6</div>
+</div>
+
+<!-- 7 -->
+<div class="slayt">
+  <div class="ust">İster 3</div>
+  <h2>Aynı ekstreyi iki kez yüklerseniz hiçbir şey bozulmaz</h2>
+  <div class="cizgi"></div>
+  <p>Hat dört bağımsız adımdan oluşur; her biri ayrı test edilebilir:</p>
+  <pre>izle  →  içe aktar  →  sınıflandır  →  raporla</pre>
+  <p>İçe aktarma <b>üç seviyede</b> mükerrer kaydı engeller:</p>
+  <table>
+    <thead><tr><th style="width:8%">Seviye</th><th style="width:30%">Anahtar</th><th>Yakaladığı durum</th></tr></thead>
+    <tbody>
+      <tr><td><b>1</b></td><td>Dosya SHA-256 özeti</td><td>Birebir aynı dosyanın yeniden yüklenmesi</td></tr>
+      <tr><td><b>2</b></td><td>Banka referans numarası</td><td>Aynı işlemin başka dosyada gelmesi</td></tr>
+      <tr><td><b>3</b></td><td>Hesap + tarih + tutar + açıklama + ordinal</td><td>Referansı olmayan işlemlerin tekrarı</td></tr>
+    </tbody>
+  </table>
+  <div class="kutu">
+    <b>Ordinal neden var?</b> Aynı gün, aynı tutarda, aynı açıklamayla
+    <b>gerçekten</b> iki ayrı işlem olabilir (iki kahve). Çok kümeli
+    (multiset) karşılaştırma bunları birbirinden ayırır — ikisi de korunur.
+  </div>
+  <div class="kutu olumlu">
+    Banka düzeltilmiş ekstre yollarsa <b>dönem mutabakatı</b> devreye girer:
+    yeni işlem eklenir, aynı olanlar atlanır, durum <code>MUTABAKAT_GEREKLI</code>
+    olarak bildirilir — sessizce değil.
+  </div>
+  <div class="altbilgi">İster 3 · ADR-0009</div><div class="sayfa-no">7</div>
+</div>
+
+<!-- 8 -->
+<div class="slayt">
+  <div class="ust">İster 4a</div>
+  <h2>Gizlilik: maskeleme başarısız olursa veri gitmez</h2>
+  <div class="cizgi"></div>
+  <div class="iki">
+    <div>
+      <pre>HAVALE MEHMET DEMIR
+   →  HAVALE &lt;KISI&gt;
+
+EFT GONDERIM TR330006100519786457841326
+   →  EFT GONDERIM &lt;IBAN&gt;</pre>
+      <div class="kutu">
+        <b>Decorator olarak yazıldı</b>, çünkü maskeleme yalnızca
+        <b>LLM dalını</b> sarmalı. Kural tabanlı sınıflandırma zaten
+        yerelde çalışıyor; onu maskelemek bilgi kaybından başka
+        bir şey getirmezdi.
+      </div>
+    </div>
+    <div>
+      <div class="kutu dikkat">
+        <b>Fail-closed.</b> Maskeleme herhangi bir sebeple başarısız
+        olursa istek modele <b>gönderilmez</b>. Açıkta veri gitmesindense
+        o işlemin sınıflandırılmaması tercih edilir.
+      </div>
+      <div class="kutu dikkat">
+        <b>Geri eşleme tablosu tutulmaz.</b> Hangi <code>&lt;KISI&gt;</code>
+        kime karşılık geliyordu bilgisi hiçbir yere yazılmaz. Maskeleme
+        tek yönlüdür — bu, kolaylıktan bilinçli bir vazgeçiştir.
+      </div>
+      <div class="kutu olumlu">
+        <b>Bedeli ölçüldü:</b> maskeli ve maskesiz kol aynı doğruluğu
+        verdi (<b>%65 / %65</b>). Ancak ölçümün tabanı dar — 43 satırın
+        yalnızca 2'sinde maskeleme metni değiştiriyor.
+      </div>
+    </div>
+  </div>
+  <div class="altbilgi">İster 4 · ADR-0010 · Takas T-1</div><div class="sayfa-no">8</div>
+</div>
+
+<!-- 9 -->
+<div class="slayt">
+  <div class="ust">İster 4b</div>
+  <h2>Doğruluk: tek sayı yalan söyler, dört ölçü söylemez</h2>
+  <div class="cizgi"></div>
+  <p>43 elle etiketlenmiş işlem, <b>gerçek model</b> (<code>qwen2.5:7b</code>, yerel):</p>
+  <table>
+    <thead><tr><th>Dizilim</th><th>Kapsam</th><th>İsabet</th><th>Doğruluk</th><th>Tesadüfi isabet</th><th>Süre</th></tr></thead>
+    <tbody>
+      <tr><td><b>yalnız kural</b></td><td>%60</td><td class="iyi">%100</td><td>%72</td><td>5</td><td>0,01 sn</td></tr>
+      <tr><td><b>yalnız LLM</b></td><td class="iyi">%100</td><td>%65</td><td>%65</td><td>0</td><td>128 sn</td></tr>
+      <tr><td><b>hibrit</b></td><td class="iyi">%100</td><td>%79</td><td class="iyi">%79</td><td>0</td><td>51 sn</td></tr>
+    </tbody>
+  </table>
+  <div class="iki" style="margin-top:4px">
+    <div>
+      <div class="kutu">
+        <b>Kapsam:</b> kaç işleme cevap verdi?<br>
+        <b>İsabet:</b> cevap verdiklerinin kaçı doğru?<br>
+        <b>Doğruluk:</b> hepsi içinde kaçı doğru?<br>
+        <b>Tesadüfi isabet:</b> devredip şans eseri tutturduğu kaç tane?
+      </div>
+    </div>
+    <div>
+      <div class="kutu dikkat">
+        <b>Farkın büyüklüğüne güvenilmemeli.</b> n=43'te 7 puan ≈ 3 işlem
+        demektir; bu örneklemde gürültü sayılır. Güvenilir okunabilen
+        tek fark <b>kapsam</b>: %60 → %100, yani 17 işlem. Kapsam sayma
+        işidir, tahmin değil.
+      </div>
+    </div>
+  </div>
+  <div class="altbilgi">İster 4 · ADR-0012</div><div class="sayfa-no">9</div>
+</div>
+
+<!-- 10 -->
+<div class="slayt">
+  <div class="ust">Bulgu</div>
+  <h2>Kuralın "%100"ü şanstı — ve ölçüm bunu gösterdi</h2>
+  <div class="cizgi"></div>
+  <p>Tuzak bandında kural <b>5/5</b> görünüyor, hibrit <b>2/5</b>.
+     İlk bakışta yapay zekâ eklemek <span class="vurgu">zarar vermiş</span> gibi duruyor.</p>
+  <div class="iki">
+    <div>
+      <div class="kutu">
+        <b>Tuzak bandının doğru cevabı <code>DIGER</code>'dir:</b>
+        <br>• boş açıklama
+        <br>• <code>ODEME XXXXXXXXXXXX</code>
+        <br>• <code>MARKET ALISVERISI IADE</code> (iade, harcama değil)
+      </div>
+      <p style="font-size:11.5pt">
+        Kural bunların hepsinde <b>devrediyor</b>. Devredince varsayılan
+        halka <code>DIGER</code> döndürüyor — ve doğru cevap da
+        <code>DIGER</code> olduğu için <b>tesadüfen</b> tutturuyor.
+      </p>
+    </div>
+    <div>
+      <div class="kutu dikkat">
+        <b>TESADÜF sütunu bunu zaten söylüyor:</b> kuralın 5 tesadüfi
+        isabeti var, hibritin 0. Yani kuralın 5/5'i bilgiden değil,
+        cevap vermemekten geliyor.
+      </div>
+      <div class="kutu olumlu">
+        <b>Bu, dört ölçüyü birlikte raporlama kararının somut kazancı.</b>
+        Tek bir "doğruluk" sayısına bakılsaydı kural bu bantta kusursuz
+        görünecekti. ADR-0012 bu davranışı daha yazıldığı gün
+        <b>tahmin etmişti</b>; ölçüm tahmini doğruladı.
+      </div>
+    </div>
+  </div>
+  <div class="altbilgi">İster 4 · tuzak bandı analizi</div><div class="sayfa-no">10</div>
+</div>
+
+<!-- 11 -->
+<div class="slayt">
+  <div class="ust">Süreç</div>
+  <h2>Ölçüm aracının kendisi bir süre yanlış ölçtü</h2>
+  <div class="cizgi"></div>
+  <p>Model indikten sonra ilk ölçüm şunu gösterdi:</p>
+  <pre>yalnız llm (ollama)    43    %0 kapsam    %0 isabet    %12 doğruluk</pre>
+  <p>Model elle denendiğinde ise gayet çalışıyordu. Çelişki araştırıldı:</p>
+  <div class="kutu dikkat">
+    <b>Sebep:</b> ölçüm aracındaki <code>--model</code> varsayılanı
+    <code>llama3.2</code> olarak sabitlenmişti. Bileşim kökü
+    <code>qwen2.5:7b</code>'ye geçince araç <b>inmemiş</b> bir modeli
+    istemeye devam etti; her çağrı hata alıp varsayılana düştü.
+  </div>
+  <div class="kutu">
+    <b>Asıl ders:</b> araç "ölçemedim" demedi — <b>yanlış ölçtü</b>.
+    Sessizce yanlış sayı üreten bir ölçüm aracı, hiç ölçmemekten
+    tehlikelidir, çünkü sonucu sorgulamazsınız. Sabit artık bileşim
+    kökünden okunuyor.
+  </div>
+  <div class="kutu olumlu">
+    Aynı hata (sabiti kopyalama) daha önce <code>ana.py</code>'de
+    <b>iki kez</b> yakalanmıştı. Üçüncüsü buydu — ve üçüncüden sonra
+    teste bağlandı.
+  </div>
+  <div class="altbilgi">Geliştirme sırasında yakalanan hatalar</div><div class="sayfa-no">11</div>
+</div>
+
+<!-- 12 -->
+<div class="slayt">
+  <div class="ust">İster 5</div>
+  <h2>Her kararın bir bedeli yazıldı</h2>
+  <div class="cizgi"></div>
+  <p>13 takasın beşi:</p>
+  <table>
+    <thead><tr><th style="width:21%">Karar</th><th style="width:38%">Kazanç</th><th>Bedel</th></tr></thead>
+    <tbody>
+      <tr><td><b>Maskeli veri</b></td><td>Kişisel veri port sınırını geçmez</td><td>Bilgi kaybı; ölçülen bedel 0 puan ama taban dar</td></tr>
+      <tr><td><b>Kural → LLM zinciri</b></td><td>Kapsam %60 → %100, doğruluk %72 → %79</td><td>Sonuç iki kaynaklı; hata ayıklaması zorlaşır</td></tr>
+      <tr><td><b>LLM önbelleği yok</b></td><td>Ölçüm kirlenmez; kararlılık sahte 1,0 çıkmaz</td><td>Aynı işlem yeniden çağrılırsa model yine çalışır</td></tr>
+      <tr><td><b>Belirtim, SQL değil</b></td><td>Bütçe kuralları veritabanısız test edilebilir</td><td>Büyük veride ölçeklenmez</td></tr>
+      <tr><td><b>Profil başına ayrı veritabanı</b></td><td>İzolasyon bağlantı düzeyinde; filtre unutma riski yok</td><td>Profiller arası toplam mümkün değil</td></tr>
+    </tbody>
+  </table>
+  <div class="kutu">
+    Bedeli yazılmamış karar, bedeli henüz görülmemiş karardır.
+    <b>18 ADR</b>'nin ikisi <b>reddedilen</b> kararlardır (Singleton,
+    LLM önbelleği) — neden yapılmadığı da kayıtta.
+  </div>
+  <div class="altbilgi">İster 5 · docs/trade-off.md</div><div class="sayfa-no">12</div>
+</div>
+
+<!-- 13 -->
+<div class="slayt">
+  <div class="ust">Dürüstlük</div>
+  <h2>Neler yapılmadı</h2>
+  <div class="cizgi"></div>
+  <div class="iki">
+    <div>
+      <div class="kutu dikkat">
+        <b>Veri sentetiktir.</b> Ekstreler sabit tohumla üretildi.
+        Ayrıştırıcılar kendi ürettiğimiz biçimi okuduğu için doğruluk
+        sonuçları gerçek banka verisine <b>genellenemez</b>.
+      </div>
+      <div class="kutu dikkat">
+        <b>Model bir "kolay" işyerini tanımıyor.</b> <code>qwen2.5:7b</code>,
+        <code>MIGROS</code> için <code>GIYIM</code> diyor. Sözleşme
+        sağlanıyor, yalnızca cevap yanlış. Bilgi süitte <code>xfail</code>
+        olarak <b>tutuluyor</b> — silinseydi kaybolurdu.
+      </div>
+      <div class="kutu dikkat">
+        <b>Eşzamanlılık kapsam dışı.</b> Tek kullanıcı, tek süreç
+        varsayıldı.
+      </div>
+    </div>
+    <div>
+      <div class="kutu dikkat">
+        <b>Taranmış PDF okunamaz.</b> Metin katmanı olmayan görüntü-PDF'ler
+        reddedilir; OCR kapsam dışıdır. Okuyucu bunu "bozuk dosya" diye
+        değil <b>"bu biçim bende yok"</b> diye bildirir.
+      </div>
+      <div class="kutu dikkat">
+        <b>Gerçek dekontlar teslim edilemez.</b> 10 gerçek dekont
+        incelendi ve dört mimari bulguya yol açtı; dosyalar TCKN, IBAN
+        ve adres içerdiği için sürüm kontrolü dışında. Bulgulara
+        yalnızca <b>biçim</b> bilgisi girdi.
+      </div>
+      <div class="kutu">
+        Teslim belgesindeki bu bölüm kasıtlı olarak uzun tutuldu.
+        <b>Bir teslim belgesinin en değerli kısmı yapılmayanlardır.</b>
+      </div>
+    </div>
+  </div>
+  <div class="altbilgi">TESLIM.md · Dürüstlük bölümü</div><div class="sayfa-no">13</div>
+</div>
+
+<!-- 14 -->
+<div class="slayt">
+  <div class="ust">Özet</div>
+  <h2>Sayılarla proje</h2>
+  <div class="cizgi"></div>
+  <div class="dort">
+    <div class="sayi-kutu"><div class="buyuk-sayi">6.545</div><div class="etiket">satır kaynak kod<br>73 dosya</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">2.096</div><div class="etiket">geçen test<br>1 bilinen kusur (xfail)</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">18</div><div class="etiket">mimari karar kaydı<br>2'si reddedilen karar</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">12</div><div class="etiket">tasarım kalıbı<br>11 fişle belgelendi</div></div>
+  </div>
+  <div class="dort">
+    <div class="sayi-kutu"><div class="buyuk-sayi">1.600</div><div class="etiket">sözleşme testi<br>5 gerçekleme × S1–S10</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">0</div><div class="etiket">harici bağımlılık<br>yalnızca Python stdlib</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">13</div><div class="etiket">belgelenmiş takas<br>kazanç + bedel</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">3</div><div class="etiket">idempotentlik seviyesi<br>hepsi canlı doğrulandı</div></div>
+  </div>
+  <div class="kutu olumlu" style="margin-top:12px">
+    Belgelerdeki <b>23 komutun tamamı</b> izole bir veritabanında tek tek
+    çalıştırılarak doğrulandı. Ollama kapalıyken süit 2.001 test geçip
+    113'ünü atlıyor — model yokluğunda hiçbir test kırılmıyor.
+  </div>
+  <div class="altbilgi">Özet</div><div class="sayfa-no">14</div>
+</div>
+
+<!-- 15 -->
+<div class="slayt kapak">
+  <div class="cizgi"></div>
+  <h1>Teşekkürler</h1>
+  <div class="alt">Sorular</div>
+  <div class="kunye">
+    <b>Ahmet Baran Uçar</b><br>
+    Kişisel Finans Otomasyon Ajanı<br>
+    Yazılım Tasarımı ve Mimarisi — Aralık 2026
+  </div>
+</div>
+
+</body>
+</html>
