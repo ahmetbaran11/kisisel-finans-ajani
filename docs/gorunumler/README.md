@@ -13,7 +13,14 @@ belgeledim' demek eksik sayılır."* Son sütun 4+1'i o çerçeveye bağlar.
 | **Fiziksel** | Hangi makinede koşuyor? | [04-fiziksel.md](04-fiziksel.md) | Dağıtım |
 | **+1 Senaryolar** | Kim ne yapıyor? | [05-senaryolar.md](05-senaryolar.md) | — |
 | *(ek)* **Durum** | Nesneler hangi hâllerde? | [06-durum.md](06-durum.md) | Bileşen ve Konnektör |
+| *(ek)* **Akış** | Hangi kararlar veriliyor? | [07-akis.md](07-akis.md) | — |
 
 Durum diyagramları 4+1'in parçası değildir; hoca h4/h5'te iki türünü de
 öğrettiği ve bu projede State ile Command kalıplarının kanıtı oldukları
 için ayrı dosya olarak eklendi.
+
+Akış diyagramı da 4+1'in parçası değildir. Ders isterlerinde UML
+diyagramlarının **yanı sıra** akış diyagramı isteniyor; sıra diyagramı
+(03) kim-kimi çağırıyor sorusunu, akış diyagramı (07) hangi koşulda
+hangi dala gidiliyor sorusunu yanıtlar. İkisi aynı senaryoyu anlatır,
+aynı şeyi göstermez: sıra diyagramında karar kutusu yoktur.
