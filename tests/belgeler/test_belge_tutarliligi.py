@@ -433,50 +433,65 @@ class TestBelgeSayilariGuncel:
         )
 
 
-class TestDiyagramPdfi:
+class TestTeslimPdfleri:
     """`araclar/belge_pdf.py` hangi belgeleri basıyor?
 
-    NEDEN: diyagram belgeleri PDF olarak da teslim ediliyor, çünkü bir
-    Markdown dosyasının çift tıklanarak açıldığında nasıl görüneceği
-    bilgisayardan bilgisayara değişir. Yeni bir diyagram belgesi
-    eklenirse araç onu KENDİLİĞİNDEN basmaz — listede adı geçmiyorsa
-    sessizce dışarıda kalır ve PDF eksik teslim edilir. Bu testin işi o
-    sessizliği bozmak.
+    NEDEN: belgeler PDF olarak da teslim ediliyor, çünkü bir Markdown
+    dosyasının çift tıklanarak açıldığında nasıl görüneceği
+    bilgisayardan bilgisayara değişir. Yeni bir belge eklenirse araç onu
+    KENDİLİĞİNDEN basmaz — listede adı geçmiyorsa sessizce dışarıda
+    kalır ve PDF eksik teslim edilir. Bu testin işi o sessizliği bozmak.
     """
 
+    # Hangi klasördeki belgeler hangi PDF'e girmeli.
+    KAPSAM = {
+        "diyagramlar.pdf": ("docs/c4", "docs/gorunumler"),
+        "kararlar.pdf": ("docs/adr", "docs/kaliplar"),
+    }
+
     @staticmethod
-    def _listedekiler() -> list[str]:
-        kaynak = (KOK / "araclar" / "belge_pdf.py").read_text(encoding="utf-8")
-        govde = re.search(r"BELGELER = \((.*?)\n\)", kaynak, re.S)
-        assert govde, "belge_pdf.py içinde BELGELER listesi bulunamadı"
-        return re.findall(r'"([^"]+)"', govde.group(1))
+    def _tanimlar() -> dict:
+        from araclar.belge_pdf import PDFLER
+        return {t.dosya: t for t in PDFLER}
 
     def test_listedeki_belgeler_var(self) -> None:
-        for yol in self._listedekiler():
-            assert (KOK / yol).exists(), (
-                f"belge_pdf.py {yol} basmaya çalışıyor ama dosya yok."
-            )
+        for tanim in self._tanimlar().values():
+            for yol in tanim.belgeler:
+                assert (KOK / yol).exists(), (
+                    f"belge_pdf.py {yol} basmaya çalışıyor ama dosya yok."
+                )
 
-    def test_her_diyagram_belgesi_listede(self) -> None:
-        listedeki = set(self._listedekiler())
+    def test_hicbir_belge_iki_pdfe_birden_girmiyor(self) -> None:
+        gorulen: dict[str, str] = {}
+        for ad, tanim in self._tanimlar().items():
+            for yol in tanim.belgeler:
+                assert yol not in gorulen, (
+                    f"{yol} hem {gorulen[yol]} hem {ad} içinde."
+                )
+                gorulen[yol] = ad
+
+    @pytest.mark.parametrize("pdf_adi", sorted(KAPSAM))
+    def test_klasordeki_her_belge_listede(self, pdf_adi: str) -> None:
+        tanim = self._tanimlar()[pdf_adi]
         diskteki = {
             y.relative_to(KOK).as_posix()
-            for klasor in ("docs/c4", "docs/gorunumler")
+            for klasor in self.KAPSAM[pdf_adi]
             for y in (KOK / klasor).glob("*.md")
         }
-        eksik = diskteki - listedeki
+        eksik = diskteki - set(tanim.belgeler)
         assert not eksik, (
-            f"Bu diyagram belgeleri PDF'e girmiyor: {sorted(eksik)}. "
-            f"araclar/belge_pdf.py içindeki BELGELER listesine ekleyin."
+            f"Bu belgeler {pdf_adi} içine girmiyor: {sorted(eksik)}. "
+            f"araclar/belge_pdf.py içindeki PDFLER listesine ekleyin."
         )
 
-    def test_pdf_basilmis(self) -> None:
-        pdf = KOK / "docs" / "teslim" / "diyagramlar.pdf"
+    @pytest.mark.parametrize("pdf_adi", sorted(KAPSAM))
+    def test_pdf_basilmis(self, pdf_adi: str) -> None:
+        pdf = KOK / "docs" / "teslim" / pdf_adi
         assert pdf.exists(), (
-            "docs/teslim/diyagramlar.pdf yok; "
-            "`python araclar/belge_pdf.py` ile basın."
+            f"docs/teslim/{pdf_adi} yok; "
+            f"`python araclar/belge_pdf.py` ile basın."
         )
-        assert pdf.read_bytes()[:5] == b"%PDF-", "diyagramlar.pdf bozuk."
+        assert pdf.read_bytes()[:5] == b"%PDF-", f"{pdf_adi} bozuk."
 
 
 class TestVideoMetni:

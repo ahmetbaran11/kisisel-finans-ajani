@@ -13,8 +13,8 @@ komutla doğrulanabilir.
 | | |
 |---|---|
 | Kaynak kod | 6826 satır, 76 dosya |
-| Test kodu | 4750 satır, 38 dosya |
-| **Test sonucu** | **2169 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
+| Test kodu | 4913 satır, 39 dosya |
+| **Test sonucu** | **2246 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
 | Statik denetim | `pyflakes` temiz |
 | Test kapsamı | **%89** satır kapsamı (3104 satırın 344'sı test edilmiyor) — ayrıntı aşağıda |
 | Harici bağımlılık | **Yok** (yalnızca standart kütüphane) |
@@ -59,7 +59,14 @@ Yukarıdaki beş ister projenin kendi isterleridir. Bunların yanında dersin
 Diyagramların tamamı SVG olarak da depoda: `docs/c4/gorseller/` ve
 `docs/gorunumler/gorseller/`. Üreten araç `araclar/diyagram_bas.py`.
 
-**Diyagram belgeleri tek PDF olarak da basıldı:** `docs/teslim/diyagramlar.pdf`. Markdown'ın bir dosya görüntüleyicide nasıl görüneceği bilgisayardan bilgisayara değişir; PDF'te değişmez. Üreten araç `araclar/belge_pdf.py`.
+**Belgeler PDF olarak da basıldı.** Markdown'ın bir dosya görüntüleyicide nasıl görüneceği bilgisayardan bilgisayara değişir; PDF'te değişmez. İki PDF var:
+
+| PDF | İçindekiler |
+|---|---|
+| `docs/teslim/diyagramlar.pdf` | C4 ve 4+1 belgeleri, 14 diyagram görseliyle — 33 sayfa |
+| `docs/teslim/kararlar.pdf` | Takas tablosu, 12 kalıp fişi, 19 ADR, sözlükçe — 42 sayfa |
+
+Üreten araç `araclar/belge_pdf.py`; çeviricisinin kendi testleri `tests/birim/test_belge_cevirici.py` içinde.
 
 ### Tek komutla doğrulama
 
@@ -524,7 +531,7 @@ docs/gorunumler/      4+1 görünümleri + durum ve akış diyagramları + SVG
 docs/kaliplar/        11 fiş, 12 kalıp
 docs/sozlukce.md      TR↔EN terim eşlemesi
 docs/teslim/          kılavuz, sunum, demo sunumu, demo planı,
-                      diyagramlar.pdf (HTML + PDF)
+                      video metni, diyagramlar.pdf, kararlar.pdf
 docs/trade-off.md     13 takas ve bedelleri
 docs/calisma-notlari/ tasarım taslakları, denetim raporları, dekont bulguları
 src/finans_ajani/     kaynak kod (4 katman + bileşim kökü)

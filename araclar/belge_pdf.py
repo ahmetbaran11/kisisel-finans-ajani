@@ -1,18 +1,23 @@
-"""Diyagram belgelerini tek bir PDF'e basar.
+"""Belgeleri okunabilir PDF'lere basar.
 
-    python araclar/belge_pdf.py
+    python araclar/belge_pdf.py                 # hepsi
+    python araclar/belge_pdf.py diyagramlar     # yalnız biri
 
-NEDEN VAR. Diyagram belgeleri Markdown'dır ve GitHub'da düzgün görünür.
+İki PDF üretilir:
+  diyagramlar.pdf  — C4 ve 4+1 belgeleri, görselleriyle
+  kararlar.pdf     — takas tablosu, kalıp fişleri, 19 ADR, sözlükçe
+
+NEDEN VAR. Belgeler Markdown'dır ve GitHub'da düzgün görünür.
 Ama bir Markdown dosyası ÇİFT TIKLAYARAK açıldığında ne görüneceği
 bilgisayardan bilgisayara değişir: kimi görüntüleyici tabloyu düz metin
 basar, kimi resmi hiç göstermez, kimi ham HTML'i ekrana döker. Teslim
 edilen belgenin nasıl görüneceği okuyanın kurulumuna bırakılamaz.
 PDF'te bu sorun yoktur.
 
-NE BASILIR. `docs/c4` ve `docs/gorunumler` altındaki Markdown belgeleri,
-yanlarındaki SVG görsellerle birlikte. Mermaid KAYNAK blokları basılmaz:
-PDF'te kimse okumaz, yalnızca sayfaları şişirir. Kaynak depoda, belgenin
-kendisinde duruyor.
+NE BASILIR. Aşağıdaki PDFLER listesinde adı geçen belgeler. Diyagram
+belgeleri yanlarındaki SVG'lerle birlikte basılır; Mermaid KAYNAK
+blokları basılmaz, çünkü PDF'te kimse okumaz ve yalnızca sayfaları
+şişirir — kaynak zaten belgenin kendisinde duruyor.
 
 NEDEN ELDE YAZILMIŞ ÇEVİRİCİ. Projenin kuralı harici bağımlılık
 kullanmamaktır (ADR-0002). Burada çevrilmesi gereken Markdown alt kümesi
@@ -36,25 +41,70 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import NamedTuple
 
 KOK = Path(__file__).resolve().parents[1]
-HEDEF = KOK / "docs" / "teslim" / "diyagramlar.pdf"
+TESLIM = KOK / "docs" / "teslim"
 
-# Sıra teslimdeki okuma sırasıdır: önce sistem dışarıdan (C4), sonra
-# içeriden (4+1). README'ler kendi bölümlerinin kapağı gibi başa gelir.
-BELGELER = (
-    "docs/c4/README.md",
-    "docs/c4/c1-baglam.md",
-    "docs/c4/c2-konteyner.md",
-    "docs/c4/c3-bilesen.md",
-    "docs/gorunumler/README.md",
-    "docs/gorunumler/01-mantiksal.md",
-    "docs/gorunumler/02-gelistirme.md",
-    "docs/gorunumler/03-surec.md",
-    "docs/gorunumler/04-fiziksel.md",
-    "docs/gorunumler/05-senaryolar.md",
-    "docs/gorunumler/06-durum.md",
-    "docs/gorunumler/07-akis.md",
+# ADR dosyaları 0001'den 0019'a numaralı; elle yazmak yerine taranır,
+# yoksa yeni bir ADR eklendiğinde liste sessizce geride kalır.
+_ADRLER = tuple(
+    sorted(
+        y.relative_to(KOK).as_posix()
+        for y in (KOK / "docs" / "adr").glob("[0-9]*.md")
+        if y.name != "0000-sablon.md"
+    )
+)
+
+
+class PdfTanimi(NamedTuple):
+    dosya: str
+    baslik: str
+    altbaslik: str
+    belgeler: tuple[str, ...]
+
+
+# Sıra okuma sırasıdır, alfabe değil.
+PDFLER = (
+    PdfTanimi(
+        "diyagramlar.pdf",
+        "Mimari diyagramlar",
+        "C4 modeli ve 4+1 görünümleri, akış diyagramlarıyla",
+        # Önce sistem dışarıdan (C4), sonra içeriden (4+1).
+        # README'ler kendi bölümlerinin kapağı gibi başa gelir.
+        (
+            "docs/c4/README.md",
+            "docs/c4/c1-baglam.md",
+            "docs/c4/c2-konteyner.md",
+            "docs/c4/c3-bilesen.md",
+            "docs/gorunumler/README.md",
+            "docs/gorunumler/01-mantiksal.md",
+            "docs/gorunumler/02-gelistirme.md",
+            "docs/gorunumler/03-surec.md",
+            "docs/gorunumler/04-fiziksel.md",
+            "docs/gorunumler/05-senaryolar.md",
+            "docs/gorunumler/06-durum.md",
+            "docs/gorunumler/07-akis.md",
+        ),
+    ),
+    PdfTanimi(
+        "kararlar.pdf",
+        "Mimari kararlar ve tasarım kalıpları",
+        "Takas tablosu, 12 kalıp, 19 ADR ve sözlükçe",
+        # Önce NEYİN tartıldığı (takaslar), sonra NE kullanıldığı
+        # (kalıplar), sonra NEDEN öyle karar verildiği (ADR'ler).
+        # Şablon ve sözlükçe ek olarak sona konur.
+        (
+            "docs/trade-off.md",
+            "docs/kaliplar/README.md",
+            "docs/adr/README.md",
+        )
+        + _ADRLER
+        + (
+            "docs/adr/0000-sablon.md",
+            "docs/sozlukce.md",
+        ),
+    ),
 )
 
 TARAYICI_ADAYLARI = (
@@ -222,6 +272,51 @@ def satir_ici(metin: str) -> str:
     return metin
 
 
+_MADDE_SIZ = re.compile(r"^\s*[-*] ")
+_MADDE_NUM = re.compile(r"^\s*\d+\. ")
+# Bir maddenin ALTINDAKİ satır yeni bir blok başlatmıyorsa, o maddenin
+# devamıdır. Bu olmadan satır kaydırılmış bir madde listeyi böler ve
+# numaralandırma 1'e döner — PDF'te ADR-0009'da tam olarak bu oldu.
+_YENI_BLOK = re.compile(r"^\s*(?:#|\||```|>|---|!\[|<)")
+
+
+def _liste_yaz(satirlar: list[str], i: int, cikti: list[str]) -> int:
+    """Bir listeyi yazar, satır kaydırmalarını maddeye katarak."""
+    numarali = bool(_MADDE_NUM.match(satirlar[i]))
+    desen = _MADDE_NUM if numarali else _MADDE_SIZ
+    etiket = "ol" if numarali else "ul"
+    maddeler: list[list[str]] = []
+
+    while i < len(satirlar):
+        s = satirlar[i]
+        if desen.match(s):
+            maddeler.append([desen.sub("", s, count=1).strip()])
+            i += 1
+            continue
+        if not s.strip():
+            # Boş satır listeyi bitirir — ARDINDAN yine aynı türde bir
+            # madde gelmiyorsa. Gelirse liste "gevşek" liste olarak sürer.
+            j = i
+            while j < len(satirlar) and not satirlar[j].strip():
+                j += 1
+            if j < len(satirlar) and desen.match(satirlar[j]):
+                i = j
+                continue
+            break
+        if maddeler and not _YENI_BLOK.match(s) and not _MADDE_SIZ.match(s) \
+                and not _MADDE_NUM.match(s):
+            maddeler[-1].append(s.strip())
+            i += 1
+            continue
+        break
+
+    cikti.append(f"<{etiket}>")
+    for madde in maddeler:
+        cikti.append("<li>" + satir_ici(" ".join(madde)) + "</li>")
+    cikti.append(f"</{etiket}>")
+    return i
+
+
 def _tablo_yaz(satirlar: list[str], cikti: list[str]) -> None:
     def hucreler(s: str) -> list[str]:
         return [h.strip() for h in s.strip().strip("|").split("|")]
@@ -324,26 +419,9 @@ def markdown_cevir(metin: str, belge: Path) -> str:
                 _tablo_yaz(tablo, cikti)
             continue
 
-        if re.match(r"^\s*[-*] ", s):
+        if _MADDE_SIZ.match(s) or _MADDE_NUM.match(s):
             paragrafi_bitir()
-            cikti.append("<ul>")
-            while i < len(satirlar) and re.match(r"^\s*[-*] ", satirlar[i]):
-                cikti.append("<li>"
-                             + satir_ici(re.sub(r"^\s*[-*] ", "", satirlar[i]))
-                             + "</li>")
-                i += 1
-            cikti.append("</ul>")
-            continue
-
-        if re.match(r"^\s*\d+\. ", s):
-            paragrafi_bitir()
-            cikti.append("<ol>")
-            while i < len(satirlar) and re.match(r"^\s*\d+\. ", satirlar[i]):
-                cikti.append("<li>"
-                             + satir_ici(re.sub(r"^\s*\d+\. ", "", satirlar[i]))
-                             + "</li>")
-                i += 1
-            cikti.append("</ol>")
+            i = _liste_yaz(satirlar, i, cikti)
             continue
 
         if s.startswith(">"):
@@ -382,11 +460,11 @@ def baslik_oku(metin: str) -> str:
     return "(başlıksız)"
 
 
-def sayfa_kur() -> tuple[str, list[str]]:
+def sayfa_kur(tanim: PdfTanimi) -> tuple[str, list[str]]:
     govdeler: list[str] = []
     basliklar: list[str] = []
 
-    for yol in BELGELER:
+    for yol in tanim.belgeler:
         belge = KOK / yol
         if not belge.exists():
             print(f"  [!] {yol} yok, atlandı")
@@ -394,9 +472,10 @@ def sayfa_kur() -> tuple[str, list[str]]:
         metin = belge.read_text(encoding="utf-8")
         basliklar.append(baslik_oku(metin))
         govde = markdown_cevir(metin, belge)
-        kaynak = (f'<div class="not-kaynak">Kaynak: {yol} '
-                  f"— Mermaid kaynakları belgenin kendisindedir.</div>")
-        govdeler.append(f'<div class="belge">{govde}\n{kaynak}</div>')
+        govdeler.append(
+            f'<div class="belge">{govde}\n'
+            f'<div class="not-kaynak">Kaynak: {yol}</div></div>'
+        )
         print(f"  [+] {yol}")
 
     icindekiler = "".join(
@@ -404,8 +483,8 @@ def sayfa_kur() -> tuple[str, list[str]]:
         for n, b in enumerate(basliklar, 1)
     )
     kapak = f"""<div class="kapak">
-<h1>Mimari diyagramlar</h1>
-<div class="alt">C4 modeli ve 4+1 görünümleri, akış diyagramlarıyla</div>
+<h1>{html.escape(tanim.baslik)}</h1>
+<div class="alt">{html.escape(tanim.altbaslik)}</div>
 <div class="kunye">
   <b>Kişisel Finans Otomasyon Ajanı</b><br>
   Ahmet Baran Uçar — Yazılım Tasarımı ve Mimarisi<br>
@@ -416,48 +495,69 @@ def sayfa_kur() -> tuple[str, list[str]]:
 
     belge = ("<!DOCTYPE html>\n<html lang=\"tr\">\n<head>\n"
              "<meta charset=\"utf-8\">\n"
-             "<title>Mimari diyagramlar</title>\n"
+             f"<title>{html.escape(tanim.baslik)}</title>\n"
              f"<style>{STIL}</style>\n</head>\n<body>\n"
              + kapak + "\n" + "\n".join(govdeler) + "\n</body>\n</html>\n")
     return belge, basliklar
 
 
-def main() -> int:
-    tarayici = tarayici_bul()
-    print(f"Tarayıcı: {tarayici.name}")
-
-    belge, basliklar = sayfa_kur()
+def bas(tanim: PdfTanimi, tarayici: Path) -> bool:
+    print(f"\n--- {tanim.dosya} ---")
+    belge, basliklar = sayfa_kur(tanim)
     if not basliklar:
-        print("Basılacak belge bulunamadı.")
-        return 1
+        print("  Basılacak belge bulunamadı.")
+        return False
 
+    hedef = TESLIM / tanim.dosya
     calisma = Path(tempfile.mkdtemp(prefix="belge-pdf-"))
     try:
-        ara = calisma / "diyagramlar.html"
+        ara = calisma / "belge.html"
         ara.write_text(belge, encoding="utf-8")
-        HEDEF.parent.mkdir(parents=True, exist_ok=True)
+        hedef.parent.mkdir(parents=True, exist_ok=True)
+        onceki = hedef.stat().st_mtime if hedef.exists() else 0.0
         sonuc = subprocess.run(
             [
                 str(tarayici), "--headless", "--disable-gpu",
                 "--no-pdf-header-footer",
                 "--virtual-time-budget=20000",
-                f"--print-to-pdf={HEDEF}",
+                f"--print-to-pdf={hedef}",
                 ara.as_uri(),
             ],
             capture_output=True,
             timeout=180,
         )
-        if not HEDEF.exists():
+        # Eski bir dosyanın varlığı başarı sayılmaz: tarayıcı sessizce
+        # çökerse dünkü PDF yerinde durur ve araç "başardım" der.
+        if not hedef.exists() or hedef.stat().st_mtime <= onceki:
             print(sonuc.stderr.decode("utf-8", "replace")[-800:])
-            return 1
+            print("  [!] PDF yazılamadı.")
+            return False
     finally:
         shutil.rmtree(calisma, ignore_errors=True)
 
-    boyut = HEDEF.stat().st_size
-    sayfa = len(re.findall(rb"/Type\s*/Page[^s]", HEDEF.read_bytes()))
-    print(f"\n{HEDEF.relative_to(KOK)} — {sayfa} sayfa, {boyut // 1024} KB")
-    return 0
+    ham = hedef.read_bytes()
+    sayfa = len(re.findall(rb"/Type\s*/Page[^s]", ham))
+    print(f"  => {hedef.relative_to(KOK)} — {sayfa} sayfa, "
+          f"{len(ham) // 1024} KB")
+    return True
+
+
+def main(argumanlar: list[str]) -> int:
+    istenen = argumanlar[0] if argumanlar else None
+    if istenen:
+        secili = tuple(t for t in PDFLER
+                       if t.dosya.removesuffix(".pdf") == istenen)
+        if not secili:
+            adlar = ", ".join(t.dosya.removesuffix(".pdf") for t in PDFLER)
+            print(f"Bilinmeyen PDF: {istenen}. Seçenekler: {adlar}")
+            return 2
+    else:
+        secili = PDFLER
+
+    tarayici = tarayici_bul()
+    print(f"Tarayıcı: {tarayici.name}")
+    return 0 if all([bas(t, tarayici) for t in secili]) else 1
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
