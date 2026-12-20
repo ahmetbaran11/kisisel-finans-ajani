@@ -20,7 +20,7 @@ Planın kendisi ve kararların gerekçesi: **[PROJE-PLANI.md](PROJE-PLANI.md)**
 ## Durum
 
 **Beş günün beşi de tamam.** Çalışan bir sistem, 12 tasarım kalıbı, 19 ADR,
-C4 ve 4+1 belgeleri. **2162 test geçiyor** (Ollama testleri gerçek
+C4 ve 4+1 belgeleri. **2169 test geçiyor** (Ollama testleri gerçek
 modelle koşuyor; model inmemişse atlanır); `pyflakes` temiz; satır
 kapsamı **%89** (iş kuralları katmanı %96, kullanım durumları %97).
 
@@ -83,7 +83,7 @@ tekil kip çalışır (`veri/finans.db`).
 | [docs/gorunumler/](docs/gorunumler/README.md) | 4+1 görünümleri + durum ve akış diyagramları |
 | [docs/kaliplar/](docs/kaliplar/README.md) | 11 fiş, 12 kalıp (3. fiş Specification + Composite) |
 | [docs/trade-off.md](docs/trade-off.md) | 13 takas ve bedelleri |
-| [docs/teslim/](docs/teslim/demo-plani.md) | Kullanım kılavuzu, sunumlar, demo planı (HTML + PDF) |
+| [docs/teslim/](docs/teslim/demo-plani.md) | Kullanım kılavuzu, sunumlar, demo planı, `diyagramlar.pdf` (HTML + PDF) |
 | [docs/sozlukce.md](docs/sozlukce.md) | Terimler, TR↔EN eşlemesi |
 
 Belgeler testle denetleniyor: `tests/belgeler/` adı geçen dosyaların var

@@ -13,8 +13,8 @@ komutla doğrulanabilir.
 | | |
 |---|---|
 | Kaynak kod | 6826 satır, 76 dosya |
-| Test kodu | 4636 satır, 38 dosya |
-| **Test sonucu** | **2162 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
+| Test kodu | 4750 satır, 38 dosya |
+| **Test sonucu** | **2169 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
 | Statik denetim | `pyflakes` temiz |
 | Test kapsamı | **%89** satır kapsamı (3104 satırın 344'sı test edilmiyor) — ayrıntı aşağıda |
 | Harici bağımlılık | **Yok** (yalnızca standart kütüphane) |
@@ -50,13 +50,16 @@ Yukarıdaki beş ister projenin kendi isterleridir. Bunların yanında dersin
 | Ana senaryo için sıra (sequence) diyagramı | [docs/gorunumler/03-surec.md](docs/gorunumler/03-surec.md) |
 | **Akış diyagramı** | [docs/gorunumler/07-akis.md](docs/gorunumler/07-akis.md) — içe aktarma, zincir, maskeleme |
 | Diğer UML diyagramları | Durum (davranışsal + protokol): [06-durum.md](docs/gorunumler/06-durum.md) · Bileşen: [docs/c4/c3-bilesen.md](docs/c4/c3-bilesen.md) · Yerleşim: [04-fiziksel.md](docs/gorunumler/04-fiziksel.md) |
-| 5 dakikalık demo — yazılım çalışır halde | `python araclar/demo.py` — sekiz adım, geçici klasörde, iz bırakmaz |
+| 5 dakikalık demo — yazılım çalışır halde | `python araclar/demo.py` — dokuz adım; veritabanı geçici klasörde, rapor PDF'i `ciktilar/` altında kalır |
+| *(ayrıca)* Demo planı | [docs/teslim/demo-plani.md](docs/teslim/demo-plani.md) — 5 dk canlı demo + 15 dk video |
 | 2–3 slaytlık sunum dosyası | [docs/teslim/demo-sunumu.html](docs/teslim/demo-sunumu.html) · `demo-sunumu.pdf` (3 slayt) |
 | *(ayrıca)* Geniş sunum | [docs/teslim/sunum.html](docs/teslim/sunum.html) — 15 slayt, mimari savunma için |
 | *(ayrıca)* Kullanım kılavuzu | [docs/teslim/kilavuz.html](docs/teslim/kilavuz.html) — 13 bölüm |
 
 Diyagramların tamamı SVG olarak da depoda: `docs/c4/gorseller/` ve
 `docs/gorunumler/gorseller/`. Üreten araç `araclar/diyagram_bas.py`.
+
+**Diyagram belgeleri tek PDF olarak da basıldı:** `docs/teslim/diyagramlar.pdf`. Markdown'ın bir dosya görüntüleyicide nasıl görüneceği bilgisayardan bilgisayara değişir; PDF'te değişmez. Üreten araç `araclar/belge_pdf.py`.
 
 ### Tek komutla doğrulama
 
@@ -520,7 +523,8 @@ docs/c4/              C1, C2, C3 + Structurizr DSL + PlantUML + SVG görseller
 docs/gorunumler/      4+1 görünümleri + durum ve akış diyagramları + SVG
 docs/kaliplar/        11 fiş, 12 kalıp
 docs/sozlukce.md      TR↔EN terim eşlemesi
-docs/teslim/          kılavuz, sunum, demo sunumu, demo planı (HTML + PDF)
+docs/teslim/          kılavuz, sunum, demo sunumu, demo planı,
+                      diyagramlar.pdf (HTML + PDF)
 docs/trade-off.md     13 takas ve bedelleri
 docs/calisma-notlari/ tasarım taslakları, denetim raporları, dekont bulguları
 src/finans_ajani/     kaynak kod (4 katman + bileşim kökü)

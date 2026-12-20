@@ -431,3 +431,91 @@ class TestBelgeSayilariGuncel:
         assert int(eslesme.group(1)) == fis, (
             f"README {eslesme.group(1)} fiş diyor; gerçek {fis}."
         )
+
+
+class TestDiyagramPdfi:
+    """`araclar/belge_pdf.py` hangi belgeleri basıyor?
+
+    NEDEN: diyagram belgeleri PDF olarak da teslim ediliyor, çünkü bir
+    Markdown dosyasının çift tıklanarak açıldığında nasıl görüneceği
+    bilgisayardan bilgisayara değişir. Yeni bir diyagram belgesi
+    eklenirse araç onu KENDİLİĞİNDEN basmaz — listede adı geçmiyorsa
+    sessizce dışarıda kalır ve PDF eksik teslim edilir. Bu testin işi o
+    sessizliği bozmak.
+    """
+
+    @staticmethod
+    def _listedekiler() -> list[str]:
+        kaynak = (KOK / "araclar" / "belge_pdf.py").read_text(encoding="utf-8")
+        govde = re.search(r"BELGELER = \((.*?)\n\)", kaynak, re.S)
+        assert govde, "belge_pdf.py içinde BELGELER listesi bulunamadı"
+        return re.findall(r'"([^"]+)"', govde.group(1))
+
+    def test_listedeki_belgeler_var(self) -> None:
+        for yol in self._listedekiler():
+            assert (KOK / yol).exists(), (
+                f"belge_pdf.py {yol} basmaya çalışıyor ama dosya yok."
+            )
+
+    def test_her_diyagram_belgesi_listede(self) -> None:
+        listedeki = set(self._listedekiler())
+        diskteki = {
+            y.relative_to(KOK).as_posix()
+            for klasor in ("docs/c4", "docs/gorunumler")
+            for y in (KOK / klasor).glob("*.md")
+        }
+        eksik = diskteki - listedeki
+        assert not eksik, (
+            f"Bu diyagram belgeleri PDF'e girmiyor: {sorted(eksik)}. "
+            f"araclar/belge_pdf.py içindeki BELGELER listesine ekleyin."
+        )
+
+    def test_pdf_basilmis(self) -> None:
+        pdf = KOK / "docs" / "teslim" / "diyagramlar.pdf"
+        assert pdf.exists(), (
+            "docs/teslim/diyagramlar.pdf yok; "
+            "`python araclar/belge_pdf.py` ile basın."
+        )
+        assert pdf.read_bytes()[:5] == b"%PDF-", "diyagramlar.pdf bozuk."
+
+
+class TestVideoMetni:
+    """Video metninin kendi süre iddiası doğru mu?
+
+    NEDEN: metne bir bölüm eklenince kelime sayısı artar ama belgenin
+    başındaki "şu kadar dakika" cümlesi olduğu yerde kalır. Hocanın üst
+    sınırı 15 dakika; yanlış bir süre iddiası kaydın ortasında fark
+    edilir, ki orası düzeltmek için geç bir yerdir.
+    """
+
+    DAKIKADA_KELIME = 135
+
+    @staticmethod
+    def _metin() -> str:
+        return (KOK / "docs" / "teslim" / "video-metni.md").read_text(
+            encoding="utf-8"
+        )
+
+    def test_kelime_sayisi_iddiasi_dogru(self) -> None:
+        metin = self._metin()
+        gercek = sum(
+            len(s.split()) for s in re.findall(r"^> (.*)$", metin, re.M)
+        )
+        iddia = re.search(r"Söylenecek metin (\d+) kelime", metin)
+        assert iddia, "video-metni.md kelime sayısını söylemiyor."
+        assert int(iddia.group(1)) == gercek, (
+            f"Belge {iddia.group(1)} kelime diyor; gerçek sayı {gercek}."
+        )
+
+    def test_sure_ust_siniri_asilmiyor(self) -> None:
+        gercek = sum(
+            len(s.split())
+            for s in re.findall(r"^> (.*)$", self._metin(), re.M)
+        )
+        dakika = gercek / self.DAKIKADA_KELIME
+        # Konuşma 11 dakikayı geçerse demo ve duraklamalarla birlikte
+        # 15 dakikalık üst sınır tehlikeye girer.
+        assert dakika < 11, (
+            f"Konuşma metni {dakika:.1f} dakika; demo ve duraklamalarla "
+            f"15 dakikayı aşma riski var. Metni kısaltın."
+        )
