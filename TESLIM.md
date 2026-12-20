@@ -13,8 +13,8 @@ komutla doğrulanabilir.
 | | |
 |---|---|
 | Kaynak kod | 6826 satır, 76 dosya |
-| Test kodu | 4913 satır, 39 dosya |
-| **Test sonucu** | **2246 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
+| Test kodu | 5007 satır, 39 dosya |
+| **Test sonucu** | **2249 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
 | Statik denetim | `pyflakes` temiz |
 | Test kapsamı | **%89** satır kapsamı (3104 satırın 344'sı test edilmiyor) — ayrıntı aşağıda |
 | Harici bağımlılık | **Yok** (yalnızca standart kütüphane) |
@@ -54,7 +54,7 @@ Yukarıdaki beş ister projenin kendi isterleridir. Bunların yanında dersin
 | *(ayrıca)* Demo planı | [docs/teslim/demo-plani.md](docs/teslim/demo-plani.md) — 5 dk canlı demo + 15 dk video |
 | 2–3 slaytlık sunum dosyası | [docs/teslim/demo-sunumu.html](docs/teslim/demo-sunumu.html) · `demo-sunumu.pdf` (3 slayt) |
 | *(ayrıca)* Geniş sunum | [docs/teslim/sunum.html](docs/teslim/sunum.html) — 15 slayt, mimari savunma için |
-| *(ayrıca)* Kullanım kılavuzu | [docs/teslim/kilavuz.html](docs/teslim/kilavuz.html) — 13 bölüm |
+| *(ayrıca)* Kullanım kılavuzu | [docs/teslim/kilavuz.html](docs/teslim/kilavuz.html) — 14 bölüm |
 
 Diyagramların tamamı SVG olarak da depoda: `docs/c4/gorseller/` ve
 `docs/gorunumler/gorseller/`. Üreten araç `araclar/diyagram_bas.py`.

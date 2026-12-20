@@ -534,3 +534,97 @@ class TestVideoMetni:
             f"Konuşma metni {dakika:.1f} dakika; demo ve duraklamalarla "
             f"15 dakikayı aşma riski var. Metni kısaltın."
         )
+
+
+class TestKilavuzOrnekleri:
+    """Kılavuzdaki örnek komutlar gerçekten var mı?
+
+    NEDEN: kılavuzun 14. bölümü `finans <komut> --<seçenek>` biçiminde
+    onlarca örnek veriyor. Bir komut yeniden adlandırılırsa ya da bir
+    seçenek kaldırılırsa kılavuz sessizce yanlış olur — ve kılavuzu
+    okuyan kişi programı değil kendini suçlar. Burada CLI'nin KENDİ
+    ayrıştırıcısı kaynak alınıyor, elle tutulan bir liste değil.
+    """
+
+    # Kılavuzda `finans ...` diye kısaltılmış komut satırları.
+    _ORNEK = re.compile(r"finans (?:--profil \w+ )?([a-z-]+)")
+    # PowerShell değişkenleri ve kılavuzun kendi takma adı komut değildir.
+    _KOMUT_DISI = frozenset({"iceaktar-"})
+
+    @staticmethod
+    def _kilavuz() -> str:
+        return (KOK / "docs" / "teslim" / "kilavuz.html").read_text(
+            encoding="utf-8"
+        )
+
+    @staticmethod
+    def _cli():
+        from finans_ajani.arayuz.cli.ana import _ayristirici
+        return _ayristirici()
+
+    @staticmethod
+    def _alt_ayristiricilar(ayristirici) -> dict:
+        """Alt KOMUTLAR. `choices` taşıyan her eylem alt komut değildir:
+        `duzelt` komutunun `kategori` argümanı da choices taşır."""
+        import argparse as _ap
+        for eylem in ayristirici._actions:
+            if isinstance(eylem, _ap._SubParsersAction):
+                return dict(eylem.choices)
+        return {}
+
+    def test_ornek_komutlar_gercekten_var(self) -> None:
+        komutlar = set(self._alt_ayristiricilar(self._cli()))
+        assert komutlar, "CLI alt komutları okunamadı"
+        gecenler = {
+            k for k in self._ORNEK.findall(self._kilavuz())
+            if k not in self._KOMUT_DISI
+        }
+        assert gecenler, "kılavuzda örnek komut bulunamadı"
+        yok = gecenler - komutlar
+        assert not yok, (
+            f"Kılavuz olmayan komutlardan söz ediyor: {sorted(yok)}. "
+            f"Gerçek komutlar: {sorted(komutlar)}"
+        )
+
+    def test_ornek_secenekler_gercekten_var(self) -> None:
+        """`finans rapor --donem` gibi her komut/seçenek çifti doğru mu?"""
+        altlar = self._alt_ayristiricilar(self._cli())
+        satirlar = re.findall(
+            r"finans (?:--profil \w+ )?([a-z-]+)([^<\n]*)", self._kilavuz()
+        )
+        denetlenen = 0
+        for komut, kalan in satirlar:
+            alt = altlar.get(komut)
+            if alt is None:
+                continue
+            # `profil sil --onayla` gibi iç içe komutlarda seçenek ALT
+            # komuta aittir; bir düzey daha inilir.
+            icerdekiler = self._alt_ayristiricilar(alt)
+            if icerdekiler:
+                sonraki = kalan.strip().split(" ")[0] if kalan.strip() else ""
+                if sonraki in icerdekiler:
+                    alt = icerdekiler[sonraki]
+            gecerli = {
+                ad for eylem in alt._actions for ad in eylem.option_strings
+            }
+            for secenek in re.findall(r"(--[a-z-]+)", kalan):
+                denetlenen += 1
+                assert secenek in gecerli, (
+                    f"`finans {komut} {secenek}` kılavuzda geçiyor ama "
+                    f"böyle bir seçenek yok. Gerçekler: {sorted(gecerli)}"
+                )
+        assert denetlenen >= 10, (
+            f"Yalnızca {denetlenen} seçenek denetlendi; desen bozulmuş olabilir."
+        )
+
+    def test_ornek_kategoriler_gercek(self) -> None:
+        """`finans duzelt <anahtar> YEMEK` gibi örneklerdeki kategoriler."""
+        from finans_ajani.alan.deger_nesneleri.kategori_kodu import KategoriKodu
+        gecerli = {k.value for k in KategoriKodu}
+        gecenler = set(
+            re.findall(r"finans duzelt \w+ ([A-Z]+)", self._kilavuz())
+        )
+        assert gecenler, "kılavuzda duzelt örneği yok"
+        assert gecenler <= gecerli, (
+            f"Kılavuzda olmayan kategori: {sorted(gecenler - gecerli)}"
+        )
