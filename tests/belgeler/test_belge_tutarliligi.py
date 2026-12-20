@@ -535,12 +535,41 @@ class TestTamPuanPlani:
         )
 
     def test_video_suresi_metinle_ayni(self) -> None:
-        plan = self._plan()
+        """Plandaki süre, anlatım metninin GERÇEK uzunluğu mu?
+
+        Sayı iki belgede birden geçiyor ve metin her düzenlendiğinde
+        değişiyor. Sabit yazarsak her ikisini de elle güncellemek
+        gerekir — ve biri unutulur. Onun yerine kelime burada sayılıyor.
+        """
         metin = (KOK / "docs" / "teslim" / "video-metni.md").read_text(
             encoding="utf-8"
         )
-        assert "1302 kelime" in plan and "1302 kelime" in metin
-        assert "9,6 dakika" in plan and "9.6 dakikalık" in metin
+        # Söylenecek metin: '>' ile başlayan satırlar.
+        kelime = sum(
+            len(satir.lstrip("> ").split())
+            for satir in metin.splitlines()
+            if satir.startswith(">")
+        )
+        dakika = kelime / 135  # ~135 kelime/dakika, metnin kendi varsayımı
+        plan = self._plan()
+        assert f"{kelime} kelime" in metin, (
+            f"video-metni.md kendi uzunluğunu yanlış söylüyor; "
+            f"gerçek {kelime} kelime."
+        )
+        assert f"{kelime} kelime" in plan, (
+            f"tam-puan-plani {kelime} kelime demiyor."
+        )
+        # Metin noktayı, plan virgülü kullanıyor (biri Markdown, biri HTML).
+        assert f"{dakika:.1f}".replace(".", ",") in plan, (
+            f"plan {dakika:.1f} dakika demiyor."
+        )
+        assert f"{dakika:.1f} dakikalık" in metin, (
+            f"video-metni.md {dakika:.1f} dakika demiyor."
+        )
+        assert dakika < 13, (
+            f"Anlatım metni {dakika:.1f} dakika konuşma; demo ve "
+            "duraklamalarla 15 dakikalık üst sınır aşılabilir."
+        )
 
     def test_demo_adim_sayisi_dogru(self) -> None:
         kaynak = (KOK / "araclar" / "demo.py").read_text(encoding="utf-8")

@@ -9,8 +9,15 @@ cümlelerinizle söyleyin; önemli olan sıra ve içindeki sayılardır. Her
 sayı projede ölçülmüştür — uydurma yoktur, o yüzden hiçbirini
 yuvarlamayın ya da büyütmeyin.
 
-**Süre.** Söylenecek metin 1302 kelime (`>` ile başlayan satırlar).
-Normal konuşma hızında — dakikada ~135 kelime — bu 9.6 dakikalık
+**Kayıt sırasında okumak için telemetin var.** Bu metni kâğıttan
+okumak yerine `python araclar/telemetin.py` ile üretilen
+`docs/teslim/telemetin.html` sayfasını açın: büyük punto, bölüm bölüm
+sayaç, 15 dakikalık üst sınır çubuğu ve her bölümde ekranda ne olacağını
+gösteren şerit. Boşluk tuşu başlatır/duraklatır. Sayfa bu dosyadan
+üretiliyor; metni değiştirirseniz telemetni yeniden basın.
+
+**Süre.** Söylenecek metin 1423 kelime (`>` ile başlayan satırlar).
+Normal konuşma hızında — dakikada ~135 kelime — bu 10.5 dakikalık
 **konuşma** demektir. Üstüne demonun kendi koşma süresi, ekran değiştirme
 ve duraklamalar binince 12–13 dakikayı bulur. Üst sınır 15 dakika; payı
 bilerek bıraktım. Bu sayı `tests/belgeler` tarafından denetleniyor:
@@ -58,6 +65,14 @@ metin uzarsa belgedeki süre iddiası da güncellenmek zorunda.
 > katman hiçbir şeye bağlı değil — veritabanını da bilmez, yapay zekâyı
 > da.
 >
+> Burada bir şeyin altını çizmek istiyorum. Katmanlı mimari anlatan her
+> projede bu ok şeması vardır. Soru şu: **oklar gerçekten o yöne mi
+> bakıyor, yoksa yalnızca diyagramda mı?** Bende bunun bir cevabı var:
+> bağımlılık yönü bir testle zorlanıyor. Arayüz katmanının altyapıyı
+> import etmesi yasak; yalnızca bileşim kökü her şeyi görebiliyor. Bu
+> kural her koşuda denetleniyor. Yani mimari bir belge değil, **kırılabilen
+> bir kural**.
+>
 > Onun dışında **uygulama** katmanı: kullanım durumları ve **portlar**.
 > Port, "bu işi birisi yapacak ama kimin yapacağı beni ilgilendirmiyor"
 > demenin yoludur.
@@ -95,6 +110,13 @@ metin uzarsa belgedeki süre iddiası da güncellenmek zorunda.
 >
 > Ekranda gördüğünüz port bir `Protocol`. Tek bir metodu var:
 > `siniflandir`. Bir işlem alır, bir sonuç döndürür.
+>
+> Soyut taban sınıf yerine `Protocol` seçtim, çünkü gerçeklemelerin
+> porttan **miras almasını istemedim**. Miras alsalardı, sınıflandırıcıyı
+> yazan kod portun varlığını bilmek zorunda kalırdı; ok yine içeriye
+> bakardı. Bedeli de var: `Protocol` ile uyumsuzluk çalışma zamanında
+> değil, tip denetiminde ya da testte görünür. Benim karşılığım o yüzden
+> sözleşme testi.
 >
 > Sözleşme testi on maddeden oluşuyor; S1'den S10'a. Örnekleri: dönen
 > kategori **kapalı bir sözlükten** gelmeli, güven değeri sıfır ile bir
@@ -260,11 +282,13 @@ metin uzarsa belgedeki süre iddiası da güncellenmek zorunda.
 > 19 mimari karar kaydı var; hocanın alt sınırı dörttü. Ama sayı önemli
 > değil — içinde ne yazdığı önemli. İkisini açayım.
 >
-> **ADR-0010: yerel model.** Kararı bulut yerine yerel modelden yana
-> verdim; kişisel finans verisi dışarı çıkmasın diye. Bedeli de yazıyor:
-> yerel model daha yavaş, daha az isabetli, ve herkesin bilgisayarında
-> çalışmaz. Bu bedel ölçüldü — yapay zekâ kolu 127 saniye, kural kolu
-> yüzde birkaç saniye.
+> **ADR-0006: kalıcılık için Repository, ORM yok.** Bunu seçtim çünkü
+> alan modelinin veritabanını bilmesini istemedim. Ama asıl söylemek
+> istediğim kararın kendisi değil, **bedelinin yazılı olması**:
+> eşleyiciyi elle yazıyorum, şema değişirse eşleyiciyi de elle
+> güncellemem gerekiyor. Bu takas tabloda T-4 numarasıyla duruyor.
+> Her kararın yanında böyle bir bedel satırı var — bedeli olmayan karar,
+> yeterince düşünülmemiş karar demektir.
 >
 > **ADR-0015: diyagramları hangi araçla çizeceğim.** Bu kaydın altında
 > bir **düzeltme notu** var. Başta "diyagramları görsel olarak basmaya
@@ -287,7 +311,7 @@ metin uzarsa belgedeki süre iddiası da güncellenmek zorunda.
 
 [SÖYLE]
 
-> Toparlayayım. Sayılar: 2162 test geçiyor, satır kapsamı %89, 12 tasarım
+> Toparlayayım. Sayılar: 2290 test geçiyor, satır kapsamı %89, 12 tasarım
 > kalıbı, 19 mimari karar kaydı, 14 diyagram. **Harici çalışma-zamanı
 > bağımlılığı yok** — yalnızca Python standart kütüphanesi.
 >
