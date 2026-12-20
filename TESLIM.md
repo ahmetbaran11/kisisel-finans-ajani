@@ -13,8 +13,8 @@ komutla doğrulanabilir.
 | | |
 |---|---|
 | Kaynak kod | 6826 satır, 76 dosya |
-| Test kodu | 5171 satır, 40 dosya |
-| **Test sonucu** | **2263 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
+| Test kodu | 5303 satır, 40 dosya |
+| **Test sonucu** | **2273 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
 | Statik denetim | `pyflakes` temiz |
 | Test kapsamı | **%89** satır kapsamı (3104 satırın 344'sı test edilmiyor) — ayrıntı aşağıda |
 | Harici bağımlılık | **Yok** (yalnızca standart kütüphane) |
@@ -55,6 +55,7 @@ Yukarıdaki beş ister projenin kendi isterleridir. Bunların yanında dersin
 | 2–3 slaytlık sunum dosyası | [docs/teslim/demo-sunumu.html](docs/teslim/demo-sunumu.html) · `demo-sunumu.pdf` (3 slayt) |
 | *(ayrıca)* Geniş sunum | [docs/teslim/sunum.html](docs/teslim/sunum.html) — 17 slayt, mimari savunma için |
 | *(ayrıca)* Kullanım kılavuzu | [docs/teslim/kilavuz.html](docs/teslim/kilavuz.html) — 14 bölüm |
+| *(ayrıca)* Tam puan planı | [docs/teslim/tam-puan-plani.html](docs/teslim/tam-puan-plani.html) · `tam-puan-plani.pdf` — sunum ve video için adım adım yapılacaklar, hazır cevaplar |
 
 Diyagramların tamamı SVG olarak da depoda: `docs/c4/gorseller/` ve
 `docs/gorunumler/gorseller/`. Üreten araç `araclar/diyagram_bas.py`.
@@ -91,7 +92,7 @@ python -m pyflakes src araclar tests
 | Bağımlılık daima içe akıyor | `tests/mimari/test_bagimlilik_yonu.py` — AST ile import denetimi |
 | Use-case gerçeklemeyi tanımıyor | `IslemleriSiniflandir` kaynağında "kural"/"LLM" kelimeleri **geçmiyor** |
 | Tek port, çok gerçekleme | `uygulama/portlar/siniflandirici.py` (S1–S10) |
-| **İkisi aynı testten geçiyor** | `tests/sozlesme/` — **1600 test**, Template Method ile |
+| **İkisi aynı testten geçiyor** | `tests/sozlesme/` — **1608 test**, Template Method ile |
 | Dizilim çalışma anında seçilir | `--dizilim kural \| llm \| hibrit` |
 
 **Diyagram:** [C3 bileşen](docs/c4/c3-bilesen.md) — bütün oklar portlara

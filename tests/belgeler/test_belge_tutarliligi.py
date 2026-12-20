@@ -433,6 +433,138 @@ class TestBelgeSayilariGuncel:
         )
 
 
+class TestSozlesmeTestiSayisi:
+    """Belgelerdeki "N sözleşme testi" sayısı gerçekle uyuşuyor mu?
+
+    NEDEN: bu sayı projenin mimari tezinin kanıtı — "beş gerçekleme aynı
+    sözleşmeden geçiyor" derken kaç testten söz edildiği önemli. Üstelik
+    sözleşme testleri parametrik: yeni bir gerçekleme eklenince sayı
+    KENDİLİĞİNDEN büyür, kimse farkı görmez. Nitekim TESLIM.md bir süre
+    1600 derken gerçek 1608'di; onu bu test yokken kaçırdık.
+    """
+
+    @staticmethod
+    def _gercek() -> int:
+        import subprocess, sys, re
+        ciktı = subprocess.run(
+            [sys.executable, "-m", "pytest", "tests/sozlesme",
+             "--collect-only", "-q"],
+            cwd=KOK, capture_output=True, text=True, timeout=180,
+        ).stdout
+        eslesme = re.search(r"(\d+) tests? collected", ciktı)
+        assert eslesme, f"toplama sayısı okunamadı:\n{ciktı[-500:]}"
+        return int(eslesme.group(1))
+
+    @pytest.mark.parametrize("belge", ["TESLIM.md", "docs/teslim/sunum.html"])
+    def test_belgedeki_sayi_gercekle_uyusur(self, belge: str) -> None:
+        import re
+        metin = (KOK / belge).read_text(encoding="utf-8")
+        # YALNIZCA sözleşme testinden söz eden satırlara bak. Belgede
+        # başka test sayıları da var (süitin tamamı, Ollama kapalı hali);
+        # satırla sınırlamazsak onlar da bu denetime takılır.
+        gecenler: set[int] = set()
+        for satir in metin.splitlines():
+            if "sozlesme" not in satir and "sözleşme test" not in satir:
+                continue
+            # Markdown kalını (**N**) ve HTML kalını (<b>N</b>) birlikte;
+            # sunum HTML, TESLIM.md Markdown.
+            desen = r"(?:\*\*|<b>)([\d.]+) (?:sözleşme )?test"
+            for n in re.findall(desen, satir):
+                gecenler.add(int(n.replace(".", "")))
+        if not gecenler:
+            pytest.skip(f"{belge} sözleşme testi sayısından söz etmiyor")
+        gercek = self._gercek()
+        assert gecenler == {gercek}, (
+            f"{belge} {sorted(gecenler)} diyor; tests/sozlesme gerçekte "
+            f"{gercek} test topluyor."
+        )
+
+
+class TestTamPuanPlani:
+    """`docs/teslim/tam-puan-plani.html` sunumda söylenecek sayıları
+    taşıyor; bayatlarsa yanlış sayı SESLİ söylenir.
+
+    NEDEN AYRI BİR TEST: bu belge diğerlerinden farklı. Kılavuz yanlışsa
+    okuyan düzeltir; bu belgedeki bir sayı yanlışsa hocanın karşısında
+    söylenir ve geri alınamaz. İçindeki her sayının kaynağı projede
+    duruyor — burada o kaynaklarla karşılaştırılıyor.
+    """
+
+    @staticmethod
+    def _plan() -> str:
+        """HTML kaynağı, boşlukları tekleştirilmiş.
+
+        Kaynakta satırlar seksen karakterde kaydırılıyor; cümle aranırken
+        o kaydırmaya takılmamak için tek boşluğa indiriliyor. Tarayıcı da
+        zaten böyle okur.
+        """
+        ham = (KOK / "docs" / "teslim" / "tam-puan-plani.html").read_text(
+            encoding="utf-8"
+        )
+        return " ".join(ham.split())
+
+    def test_belge_ve_pdfi_var(self) -> None:
+        for ad in ("tam-puan-plani.html", "tam-puan-plani.pdf"):
+            yol = KOK / "docs" / "teslim" / ad
+            assert yol.exists(), f"{ad} yok."
+            assert yol.stat().st_size > 5000, f"{ad} şüpheli küçük."
+
+    def test_dogruluk_sayilari_teslimle_ayni(self) -> None:
+        """%60, %72, %79 — kaynağı TESLIM.md'deki ölçüm tablosu."""
+        plan = self._plan()
+        teslim = (KOK / "TESLIM.md").read_text(encoding="utf-8")
+        for sayi in ("%60", "%72", "%79", "%65"):
+            assert sayi in plan, f"planda {sayi} yok."
+            assert sayi.replace("%", "") + "%" in teslim, (
+                f"TESLIM.md artık {sayi} demiyor; plan bayatladı."
+            )
+
+    def test_tesadufi_isabet_sayisi_dogru(self) -> None:
+        """Kuralın 5 tesadüfi isabeti var, hibritin 0."""
+        assert "beş tesadüfi isabeti var, hibritin sıfır" in self._plan()
+        teslim = (KOK / "TESLIM.md").read_text(encoding="utf-8")
+        assert "5 tesadüfi isabeti var, hibritin 0" in teslim
+
+    def test_diyagram_sayisi_dogru(self) -> None:
+        diskteki = len(
+            list((KOK / "docs" / "c4" / "gorseller").glob("*.svg"))
+            + list((KOK / "docs" / "gorunumler" / "gorseller").glob("*.svg"))
+        )
+        assert f"<b>{diskteki} diyagram</b>" in self._plan(), (
+            f"Diskte {diskteki} diyagram var; plan başka sayı söylüyor."
+        )
+
+    def test_video_suresi_metinle_ayni(self) -> None:
+        plan = self._plan()
+        metin = (KOK / "docs" / "teslim" / "video-metni.md").read_text(
+            encoding="utf-8"
+        )
+        assert "1302 kelime" in plan and "1302 kelime" in metin
+        assert "9,6 dakika" in plan and "9.6 dakikalık" in metin
+
+    def test_demo_adim_sayisi_dogru(self) -> None:
+        kaynak = (KOK / "araclar" / "demo.py").read_text(encoding="utf-8")
+        adim = kaynak.count("baslik(") - 1
+        assert f"{adim} adım" in self._plan() or "dokuz adım" in self._plan()
+        assert adim == 9, f"demo {adim} adım basıyor; plan 'dokuz' diyor."
+
+    def test_sayilan_pdfler_gercekten_var(self) -> None:
+        """Plan 'beş PDF'i USB'ye koyun' diyor — beşi de var mı?"""
+        plan = self._plan()
+        assert "Beş PDF'i" in plan
+        for ad in ("kilavuz", "sunum", "demo-sunumu", "diyagramlar",
+                   "kararlar"):
+            yol = KOK / "docs" / "teslim" / f"{ad}.pdf"
+            assert yol.exists(), f"Plan {ad}.pdf'ten söz ediyor ama yok."
+
+    def test_adi_gecen_adrler_var(self) -> None:
+        import re
+        for no in sorted(set(re.findall(r"ADR-(\d{4})", self._plan()))):
+            assert list((KOK / "docs" / "adr").glob(f"{no}-*.md")), (
+                f"Plan ADR-{no}'e gönderiyor ama o ADR yok."
+            )
+
+
 class TestTeslimPdfleri:
     """`araclar/belge_pdf.py` hangi belgeleri basıyor?
 
