@@ -64,6 +64,7 @@ def bolumleri_oku(kaynak: Path = KAYNAK) -> list[Bolum]:
     no = baslik = None
     basla = bitir = 0
     ekran = ""
+    ekran_suruyor = False
     paragraflar: list[str] = []
     parca: list[str] = []
 
@@ -89,6 +90,7 @@ def bolumleri_oku(kaynak: Path = KAYNAK) -> list[Bolum]:
             basla = int(eslesme.group(3)) * 60 + int(eslesme.group(4))
             bitir = int(eslesme.group(5)) * 60 + int(eslesme.group(6))
             ekran = ""
+            ekran_suruyor = False
             paragraflar = []
             continue
         if no is None:
@@ -96,7 +98,16 @@ def bolumleri_oku(kaynak: Path = KAYNAK) -> list[Bolum]:
         ekran_eslesme = _EKRAN.match(satir)
         if ekran_eslesme:
             ekran = ekran_eslesme.group(1)
+            ekran_suruyor = True
             continue
+        # [EKRAN] yönergesi bir satıra sığmayabilir; sonraki düz satırlar
+        # da ona aittir. Yalnızca ilk satırı almak, yönergeyi ortasından
+        # keser — ve bunu ancak videoyu izlerken fark edersiniz.
+        if ekran_suruyor:
+            if satir.strip() and not satir.startswith(("[", ">", "#", "-")):
+                ekran = f"{ekran} {satir.strip()}".strip()
+                continue
+            ekran_suruyor = False
         if satir.startswith(">"):
             govde = satir[1:].strip()
             if govde:
