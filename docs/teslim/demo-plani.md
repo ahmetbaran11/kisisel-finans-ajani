@@ -44,8 +44,8 @@ python araclar/demo.py
 | 2:00 | 5 — **Aynı port, iki gerçekleme** | "Çağıran kod değişmedi; takılan sınıflandırıcı değişti." |
 | 2:45 | 6 — Maskeleme | "IBAN ve TC kimlik modele gitmeden siliniyor." |
 | 3:15 | 7 — Dönem raporu | "Kategori dağılımı ve aşılan bütçeler." |
-| 4:00 | 8 — Düzelt / geri al | "Elle düzeltme geri alınabilir — Command kalıbı." |
-| 4:30 | 9 — PDF | "Rapor dosyaya da yazılıyor — `ciktilar/` klasöründe kalıyor." |
+| 4:00 | 8 — Düzelt / geri al | "Kategoriyi EGITIM'den MARKET'e çevirdim, geri aldım, eski haline döndü — Command kalıbı." |
+| 4:30 | 9 — PDF | "Rapor dosyaya da yazılıyor — `ciktilar/` klasöründe kalıyor." (rapor tekrar basılmaz, yalnızca dosya satırı) |
 
 **Üçü atlanmaz:** adım 3 (idempotentlik), adım 5 (tek port — projenin
 mimari tezi), adım 6 (gizlilik). Zaman daralırsa 7 ve 9 kısa kesilir.

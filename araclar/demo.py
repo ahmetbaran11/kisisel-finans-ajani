@@ -13,6 +13,9 @@ GEÇİCİ bir klasörde çalışır: sizin veritabanınıza, profillerinize ya d
 
 from __future__ import annotations
 
+import contextlib
+import io
+import re
 import shutil
 import sys
 import tempfile
@@ -60,6 +63,28 @@ def komut(db: Path, *argumanlar: str) -> int:
     """CLI'ı gerçek haliyle çağırır ve komutu ekranda gösterir."""
     print(f"\n$ finans {' '.join(argumanlar)}\n")
     return main(["--veritabani", str(db), *argumanlar])
+
+
+def komut_yakala(db: Path, *argumanlar: str) -> tuple[int, str]:
+    """CLI'ı çağırır ama çıktıyı EKRANA basmaz, döndürür.
+
+    İki yerde gerekiyor: işlem anahtarını çıktıdan okumak için ve
+    9. adımda raporun ikinci kez kırk satır tekrar etmesini önlemek
+    için. Beş dakikalık bir demoda kırk satırlık tekrar, sonu yer.
+    """
+    tampon = io.StringIO()
+    with contextlib.redirect_stdout(tampon):
+        kod = main(["--veritabani", str(db), *argumanlar])
+    return kod, tampon.getvalue()
+
+
+_ANAHTAR = re.compile(r"^([0-9a-f]{8})\s", re.M)
+
+
+def ilk_anahtar(listele_ciktisi: str) -> str | None:
+    """`listele` çıktısındaki ilk işlem anahtarı."""
+    eslesme = _ANAHTAR.search(listele_ciktisi)
+    return eslesme.group(1) if eslesme else None
 
 
 def ekstreleri_uret(hedef: Path) -> list[Path]:
@@ -194,19 +219,42 @@ def main_demo() -> int:
 
         baslik(
             "Düzeltme ve geri alma (Command kalıbı)",
-            "elle düzeltmenin geri alınabilir olduğu",
+            "düzeltmenin GERÇEKTEN uygulanıp geri alındığı",
         )
-        komut(db, "listele", "--adet", "1")
-        print(
-            "\n  Bir işlemin kategorisini elle değiştirip geri almak için:\n"
-            "    finans duzelt <ANAHTAR> MARKET\n"
-            "    finans geri-al\n"
-            "  Her düzeltme günlüğe yazılır; 'gecmis' ile görülebilir."
-        )
+        print("\n$ finans listele --adet 1\n")
+        _, listeleme = komut_yakala(db, "listele", "--adet", "1")
+        print(listeleme, end="")
+        anahtar = ilk_anahtar(listeleme)
+        if anahtar is None:
+            print("\n  [!] İşlem anahtarı okunamadı; düzeltme atlandı.")
+        else:
+            # Anlatmak yetmez: hoca "yazılım çalışır halde" istiyor.
+            # Üç komut gerçekten koşar; kategori değişir ve geri döner.
+            komut(db, "duzelt", anahtar, "MARKET")
+            komut(db, "gecmis")
+            komut(db, "geri-al")
+            _, sonrasi = komut_yakala(db, "listele", "--adet", "1")
+            print("\n  Düzeltmeden sonraki hali (kategori geri döndü):")
+            for satir in sonrasi.splitlines():
+                if satir.startswith(anahtar):
+                    print(f"    {satir}")
+            print(
+                "\n  Değişiklik bir KOMUT nesnesidir; günlüğe yazılır ve\n"
+                "  geri alınabilir. 'yinele' ile yeniden uygulanır."
+            )
 
         baslik("Raporu PDF olarak yazma", "dosyanın gerçekten oluştuğu")
         pdf_yolu = CIKTI_KLASORU / "demo-rapor-2026-03.pdf"
-        komut(db, "rapor", "--donem", "2026-03", "--pdf", str(pdf_yolu))
+        print(f"\n$ finans rapor --donem 2026-03 --pdf {pdf_yolu.name}\n")
+        # Rapor 7. adımda zaten basıldı; aynı kırk satırı tekrar
+        # dökmek yerine yalnızca PDF satırı gösterilir.
+        _, rapor_ciktisi = komut_yakala(
+            db, "rapor", "--donem", "2026-03", "--pdf", str(pdf_yolu)
+        )
+        print("  (rapor 7. adımdakiyle aynı; burada yalnızca dosya)")
+        for satir in rapor_ciktisi.splitlines():
+            if satir.startswith("PDF yazıldı"):
+                print(f"  {satir}")
         if pdf_yolu.exists():
             print(f"\n  PDF oluştu: {pdf_yolu.stat().st_size} bayt")
             print(f"  Dosya: {pdf_yolu}")
