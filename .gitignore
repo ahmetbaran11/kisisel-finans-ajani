@@ -30,3 +30,6 @@ veri/gelen/*
 .coverage
 .coverage.*
 htmlcov/
+
+# Demo ve rapor çıktıları: üretilir, depoya girmez.
+ciktilar/

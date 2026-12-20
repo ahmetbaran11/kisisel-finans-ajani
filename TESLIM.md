@@ -13,10 +13,10 @@ komutla doğrulanabilir.
 | | |
 |---|---|
 | Kaynak kod | 6826 satır, 76 dosya |
-| Test kodu | 4429 satır, 37 dosya |
-| **Test sonucu** | **2144 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
+| Test kodu | 4636 satır, 38 dosya |
+| **Test sonucu** | **2162 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
 | Statik denetim | `pyflakes` temiz |
-| Test kapsamı | **%89** satır kapsamı (3104 satırın 346'sı test edilmiyor) — ayrıntı aşağıda |
+| Test kapsamı | **%89** satır kapsamı (3104 satırın 344'sı test edilmiyor) — ayrıntı aşağıda |
 | Harici bağımlılık | **Yok** (yalnızca standart kütüphane) |
 | ADR sayısı | 19 (hocanın alt sınırı 4) |
 | Tasarım kalıbı | 12 (hocanın istediği 4 dâhil) |
@@ -36,6 +36,27 @@ atıf verilirse süit kırılır.
 | **5** — C4, 4+1, trade-off, en az 4 ADR | — | `tests/belgeler/` | `docs/c4/` · `docs/gorunumler/` · `docs/trade-off.md` · `docs/adr/` (19 ADR) |
 
 Her isterin ayrıntısı aşağıdaki kendi bölümündedir.
+
+### Dersin teslim maddeleri
+
+Yukarıdaki beş ister projenin kendi isterleridir. Bunların yanında dersin
+**bütün projeler için** istediği teslim maddeleri var; karşılıkları:
+
+| Teslim maddesi | Karşılığı |
+|---|---|
+| En az 2 ister uygulanmalı | **Beşi de** uygulandı — yukarıdaki tablo |
+| Kullanım durumu (use-case) diyagramı | [docs/gorunumler/05-senaryolar.md](docs/gorunumler/05-senaryolar.md) |
+| Sınıf diyagramı | [docs/gorunumler/01-mantiksal.md](docs/gorunumler/01-mantiksal.md) |
+| Ana senaryo için sıra (sequence) diyagramı | [docs/gorunumler/03-surec.md](docs/gorunumler/03-surec.md) |
+| **Akış diyagramı** | [docs/gorunumler/07-akis.md](docs/gorunumler/07-akis.md) — içe aktarma, zincir, maskeleme |
+| Diğer UML diyagramları | Durum (davranışsal + protokol): [06-durum.md](docs/gorunumler/06-durum.md) · Bileşen: [docs/c4/c3-bilesen.md](docs/c4/c3-bilesen.md) · Yerleşim: [04-fiziksel.md](docs/gorunumler/04-fiziksel.md) |
+| 5 dakikalık demo — yazılım çalışır halde | `python araclar/demo.py` — sekiz adım, geçici klasörde, iz bırakmaz |
+| 2–3 slaytlık sunum dosyası | [docs/teslim/demo-sunumu.html](docs/teslim/demo-sunumu.html) · `demo-sunumu.pdf` (3 slayt) |
+| *(ayrıca)* Geniş sunum | [docs/teslim/sunum.html](docs/teslim/sunum.html) — 15 slayt, mimari savunma için |
+| *(ayrıca)* Kullanım kılavuzu | [docs/teslim/kilavuz.html](docs/teslim/kilavuz.html) — 13 bölüm |
+
+Diyagramların tamamı SVG olarak da depoda: `docs/c4/gorseller/` ve
+`docs/gorunumler/gorseller/`. Üreten araç `araclar/diyagram_bas.py`.
 
 ### Tek komutla doğrulama
 
@@ -285,7 +306,7 @@ python -m coverage run --source=src -m pytest --ignore=tests/ollama -q
 python -m coverage report
 ```
 
-**Toplam: %89** (3104 satır, 346'sı kapsanmıyor).
+**Toplam: %89** (3104 satır, 344'sı kapsanmıyor).
 
 Asıl söyleyici olan toplam değil, KATMAN DAĞILIMI:
 
@@ -494,15 +515,16 @@ Bunlar testlerin ne işe yaradığının kanıtı.
 PROJE-PLANI.md        5 günlük plan, mimari kararların gerekçesi
 README.md             kurulum ve çalıştırma
 TESLIM.md             bu dosya
-docs/adr/             17 mimari karar kaydı
-docs/c4/              C1, C2, C3 + Structurizr DSL + PlantUML kaynakları
-docs/gorunumler/      4+1 görünümleri + durum diyagramları
-docs/kaliplar/        12 kalıp fişi
+docs/adr/             19 mimari karar kaydı
+docs/c4/              C1, C2, C3 + Structurizr DSL + PlantUML + SVG görseller
+docs/gorunumler/      4+1 görünümleri + durum ve akış diyagramları + SVG
+docs/kaliplar/        11 fiş, 12 kalıp
 docs/sozlukce.md      TR↔EN terim eşlemesi
+docs/teslim/          kılavuz, sunum, demo sunumu, demo planı (HTML + PDF)
 docs/trade-off.md     13 takas ve bedelleri
 docs/calisma-notlari/ tasarım taslakları, denetim raporları, dekont bulguları
 src/finans_ajani/     kaynak kod (4 katman + bileşim kökü)
-tests/                9 klasör, her ister için ayrı
-araclar/              sentetik veri üreteçleri, doğruluk ölçer
+tests/                11 klasör, her ister için ayrı
+araclar/              veri üreteçleri, doğruluk ölçer, demo, diyagram basma
 veri/                 kurallar.json, butce.json, altin_kume.csv, örnek ekstreler
 ```

@@ -20,7 +20,7 @@ Planın kendisi ve kararların gerekçesi: **[PROJE-PLANI.md](PROJE-PLANI.md)**
 ## Durum
 
 **Beş günün beşi de tamam.** Çalışan bir sistem, 12 tasarım kalıbı, 19 ADR,
-C4 ve 4+1 belgeleri. **2144 test geçiyor** (Ollama testleri gerçek
+C4 ve 4+1 belgeleri. **2162 test geçiyor** (Ollama testleri gerçek
 modelle koşuyor; model inmemişse atlanır); `pyflakes` temiz; satır
 kapsamı **%89** (iş kuralları katmanı %96, kullanım durumları %97).
 
@@ -34,6 +34,10 @@ python araclar/demo.py
 Sentetik ekstre üretir, içe aktarır, aynı dosyayı ikinci kez vererek
 idempotentliği gösterir, sınıflandırır, maskelemeyi ve aynı porta takılı
 iki gerçeklemeyi yan yana koyar, raporu basar.
+
+Veritabanı ve sentetik ekstreler geçici bir klasörde kalır ve çıkışta
+silinir. **Bakılacak dosyalar** — rapor PDF'i — proje içindeki
+`ciktilar/` klasörüne yazılır ve demo bittikten sonra da durur.
 
 Gerçek banka dekontları incelendi; dördü tasarımı değiştiren dört bulgu
 için bkz. [docs/calisma-notlari/07-gercek-dekont-bulgulari.md](docs/calisma-notlari/07-gercek-dekont-bulgulari.md).
@@ -74,11 +78,12 @@ tekil kip çalışır (`veri/finans.db`).
 | Belge | İçerik |
 |---|---|
 | **[TESLIM.md](TESLIM.md)** | **İster → kanıt eşlemesi; yapılmayanlar** |
-| [docs/adr/](docs/adr/README.md) | 17 mimari karar kaydı (2'si red kaydı) |
+| [docs/adr/](docs/adr/README.md) | **19 ADR** (2'si red kaydı) |
 | [docs/c4/](docs/c4/README.md) | C1, C2, C3 + Structurizr DSL + PlantUML |
-| [docs/gorunumler/](docs/gorunumler/README.md) | 4+1 görünümleri + durum diyagramları |
+| [docs/gorunumler/](docs/gorunumler/README.md) | 4+1 görünümleri + durum ve akış diyagramları |
 | [docs/kaliplar/](docs/kaliplar/README.md) | 11 fiş, 12 kalıp (3. fiş Specification + Composite) |
-| [docs/trade-off.md](docs/trade-off.md) | 12 takas ve bedelleri |
+| [docs/trade-off.md](docs/trade-off.md) | 13 takas ve bedelleri |
+| [docs/teslim/](docs/teslim/demo-plani.md) | Kullanım kılavuzu, sunumlar, demo planı (HTML + PDF) |
 | [docs/sozlukce.md](docs/sozlukce.md) | Terimler, TR↔EN eşlemesi |
 
 Belgeler testle denetleniyor: `tests/belgeler/` adı geçen dosyaların var

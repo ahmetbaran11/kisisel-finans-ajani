@@ -375,6 +375,10 @@ class TestBelgeSayilariGuncel:
         # Bu biçim ilk denetimde gözden kaçtı ve TESLIM.md bir sürüm
         # boyunca 18 dedi; desen o yüzden iki yönlü.
         ters_desen = re.compile(r"ADR sayısı\s*\|\s*(\d+)")
+        # Üçüncü biçim: "17 mimari karar kaydı". README bunu diyordu ve
+        # ADR-0018 ile ADR-0019 eklenince bayatladı — yine 'ADR' sözcüğü
+        # geçmediği için denetim görmedi.
+        uzun_desen = re.compile(r"(\d+) mimari karar kaydı")
         # Bu iki biçimin dışında yazılan sayı denetlenmez. TESLIM.md'de
         # bir hücre "**18** (7'si tam metin...)" diyordu ve bayat kaldı:
         # sayı 'ADR' sözcüğüne hiç değmiyordu. Çözüm deseni daha da
@@ -382,10 +386,32 @@ class TestBelgeSayilariGuncel:
         # BELGEYİ denetlenen biçimde yazmaktır: "19 ADR".
         for belge in ("README.md", "TESLIM.md"):
             metin = (KOK / belge).read_text(encoding="utf-8")
-            for yazan in desen.findall(metin) + ters_desen.findall(metin):
+            yazanlar = (desen.findall(metin) + ters_desen.findall(metin)
+                        + uzun_desen.findall(metin))
+            for yazan in yazanlar:
                 assert int(yazan) == gercek, (
                     f"{belge} '{yazan} ADR' diyor; gerçek {gercek}. "
                     "Belgeyi güncelleyin."
+                )
+
+    def test_takas_sayisi_uyusur(self):
+        """Trade-off tablosundaki satır sayısı belgelerle uyuşmalı.
+
+        README '12 takas' diyordu, TESLIM.md '13 takas'. İkisi aynı
+        tabloyu sayıyordu; biri bayattı. Hangisinin doğru olduğu
+        tabloya bakılarak değil, SAYILARAK bilinir.
+        """
+        metin = (KOK / "docs" / "trade-off.md").read_text(encoding="utf-8")
+        satirlar = [
+            s for s in metin.splitlines()
+            if s.startswith("|") and not re.match(r"^\|[\s:|-]+\|?$", s)
+        ]
+        gercek = len(satirlar) - 1          # başlık satırı takas değildir
+        for belge in ("README.md", "TESLIM.md"):
+            okunan = (KOK / belge).read_text(encoding="utf-8")
+            for yazan in re.findall(r"(\d+) takas", okunan):
+                assert int(yazan) == gercek, (
+                    f"{belge} '{yazan} takas' diyor; gerçek {gercek}."
                 )
 
     def test_kalip_fisi_sayisi_uyusur(self):

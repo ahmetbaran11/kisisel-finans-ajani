@@ -122,11 +122,22 @@ def ayni_portu_goster() -> None:
     )
 
 
+# Demo iki ayrı yere yazar ve ikisi BİLEREK farklıdır:
+#   - geçici klasör: veritabanı ve sentetik ekstreler. Demonun kendi
+#     çöpüdür, çıkışta silinir, sizin verinize karışmaz.
+#   - ciktilar/     : BAKILACAK dosyalar (rapor PDF'i). Geçici klasöre
+#     yazılırsa demo biter bitmez silinir ve kullanıcı ekranda gördüğü
+#     yolda hiçbir şey bulamaz. Bir kez böyle oldu; ayrım o yüzden var.
+CIKTI_KLASORU = KOK / "ciktilar"
+
+
 def main_demo() -> int:
     gecici = Path(tempfile.mkdtemp(prefix="finans-demo-"))
     db = gecici / "demo.db"
+    CIKTI_KLASORU.mkdir(exist_ok=True)
     print(f"\nGeçici çalışma klasörü: {gecici}")
     print("Sizin verilerinize dokunulmuyor; çıkışta silinecek.")
+    print(f"Üretilen dosyalar burada KALACAK: {CIKTI_KLASORU}")
 
     try:
         baslik(
@@ -194,19 +205,25 @@ def main_demo() -> int:
         )
 
         baslik("Raporu PDF olarak yazma", "dosyanın gerçekten oluştuğu")
-        pdf_yolu = gecici / "rapor.pdf"
+        pdf_yolu = CIKTI_KLASORU / "demo-rapor-2026-03.pdf"
         komut(db, "rapor", "--donem", "2026-03", "--pdf", str(pdf_yolu))
         if pdf_yolu.exists():
             print(f"\n  PDF oluştu: {pdf_yolu.stat().st_size} bayt")
+            print(f"  Dosya: {pdf_yolu}")
+            print("  Bu dosya SİLİNMEZ; demo bittikten sonra açabilirsiniz.")
+        else:
+            print("\n  [!] PDF oluşmadı.")
 
         print()
         print("=" * 70)
         print("  Demo bitti. Ayrıntı için: docs/teslim/kilavuz.pdf")
+        print(f"  Üretilen rapor: {pdf_yolu}")
         print("=" * 70)
         return 0
     finally:
         shutil.rmtree(gecici, ignore_errors=True)
         print(f"\nGeçici klasör silindi: {gecici}")
+        print(f"Çıktılar duruyor:   {CIKTI_KLASORU}")
 
 
 if __name__ == "__main__":

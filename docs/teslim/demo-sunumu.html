@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kişisel Finans Otomasyon Ajanı — Demo sunumu</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body {
+    font-family: "Segoe UI", "Calibri", system-ui, sans-serif;
+    margin: 0; color: #15232e; background: #fff;
+  }
+  .slayt {
+    width: 297mm; height: 209mm; padding: 15mm 18mm 12mm;
+    page-break-after: always; position: relative; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .slayt:last-child { page-break-after: auto; }
+  h1 { font-size: 33pt; line-height: 1.12; margin: 0 0 10px; color: #0f3d5c; letter-spacing: -0.8px; }
+  h2 {
+    font-size: 21pt; margin: 0 0 3px; color: #0f3d5c; letter-spacing: -0.3px;
+  }
+  .ust {
+    font-size: 9.5pt; color: #7d8d98; text-transform: uppercase;
+    letter-spacing: 1.6px; margin-bottom: 7px; font-weight: 600;
+  }
+  .cizgi { height: 3px; background: #0f3d5c; width: 62px; margin: 9px 0 16px; }
+  p { font-size: 12.3pt; line-height: 1.5; margin: 7px 0; }
+  ul { font-size: 12.3pt; line-height: 1.55; margin: 7px 0; padding-left: 21px; }
+  li { margin: 6px 0; }
+  code {
+    font-family: Consolas, monospace; font-size: 0.88em;
+    background: #eef3f6; padding: 1px 5px; border-radius: 3px; color: #0b3550;
+  }
+  table { border-collapse: collapse; width: 100%; font-size: 11pt; margin: 6px 0; }
+  th, td { border: 1px solid #c9d7e0; padding: 6px 10px; text-align: left; }
+  th { background: #0f3d5c; color: #fff; font-weight: 600; }
+  tbody tr:nth-child(even) { background: #f4f8fa; }
+  .vurgu { color: #c0502e; font-weight: 700; }
+  .iyi { color: #2f8f54; font-weight: 700; }
+  .sayfa-no {
+    position: absolute; bottom: 9mm; right: 18mm;
+    font-size: 9pt; color: #9aa8b2;
+  }
+  .altbilgi {
+    position: absolute; bottom: 9mm; left: 18mm;
+    font-size: 9pt; color: #9aa8b2;
+  }
+  .kapak { background: #0f3d5c; color: #fff; justify-content: center; }
+  .kapak h1 { color: #fff; font-size: 40pt; }
+  .kapak .alt { font-size: 15pt; color: #a8c6d8; margin-top: 10px; }
+  .kapak .kunye { font-size: 11.5pt; color: #7fa5bd; margin-top: 44px; line-height: 1.8; }
+  .kapak .cizgi { background: #4d9fcf; width: 86px; height: 4px; }
+  .iki { display: flex; gap: 20px; flex: 1; }
+  .iki > div { flex: 1; }
+  .kutu {
+    background: #f4f8fa; border-left: 4px solid #2b7bb9;
+    padding: 11px 15px; margin: 9px 0; font-size: 11.5pt; line-height: 1.5;
+  }
+  .kutu.dikkat { background: #fdf3f0; border-left-color: #c0502e; }
+  .kutu.olumlu { background: #eff8f2; border-left-color: #2f8f54; }
+  .kutu b { color: #0f3d5c; }
+  pre {
+    font-family: Consolas, monospace; font-size: 10pt; background: #10212e;
+    color: #e6eef3; padding: 11px 15px; border-radius: 5px; line-height: 1.5;
+    margin: 8px 0; white-space: pre-wrap;
+  }
+  .katman {
+    border: 2px solid #0f3d5c; border-radius: 6px; padding: 9px 14px;
+    margin: 7px 0; font-size: 11.5pt;
+  }
+  .katman b { color: #0f3d5c; }
+  .katman .ok { color: #7d8d98; font-size: 10pt; }
+  .buyuk-sayi {
+    font-size: 30pt; font-weight: 700; color: #0f3d5c; line-height: 1;
+  }
+  .sayi-kutu { text-align: center; padding: 12px 8px; }
+  .sayi-kutu .etiket { font-size: 10.5pt; color: #5a6b76; margin-top: 7px; }
+  .dort { display: flex; gap: 14px; margin: 10px 0; }
+  .dort > div { flex: 1; background: #f4f8fa; border-radius: 6px; }
+  /* Slayt 2 dolu: ister tablosu daha sıkı dizilir, yoksa
+     alt bilgiyle çakışıyor. */
+  table.siki { font-size: 10pt; margin: 10px 0 4px; }
+  table.siki th, table.siki td { padding: 3.5px 8px; }
+</style>
+</head>
+
+<body>
+
+<!-- 1 — KONU -->
+<div class="slayt kapak">
+  <div class="cizgi"></div>
+  <h1>Kişisel Finans<br>Otomasyon Ajanı</h1>
+  <div class="alt">Banka ekstresini okur, harcamayı kategoriye yerleştirir,<br>
+      bütçeye göre raporlar — tek bilgisayarda, internetsiz.</div>
+  <div class="kunye">
+    <b>Ahmet Baran Uçar</b><br>
+    Yazılım Tasarımı ve Mimarisi — Final Projesi · Demo sunumu<br>
+    Aralık 2026
+  </div>
+  <div class="sayfa-no" style="color:#7fa5bd">1 / 3</div>
+</div>
+
+<!-- 2 — AMAÇ -->
+<div class="slayt">
+  <div class="ust">Amaç</div>
+  <h2>Soru: aynı işi kural mı daha iyi yapar, yapay zekâ mı?</h2>
+  <div class="cizgi"></div>
+
+  <p>Ekstrede yazan şey budur — ne harcandığı belli değildir:</p>
+  <pre>12.03.2026   EPOS ADDAX TEKSTIL KONFE 6819        -849,90
+13.03.2026   HAVALE MEHMET DEMIR                 -3.000,00</pre>
+
+  <div class="iki">
+    <div>
+      <div class="kutu">
+        <b>Mimari amaç.</b> Use-case katmanı <u>tek bir porta</u> bağlıdır.
+        Kural tabanlı ve yapay zekâ tabanlı sınıflandırıcı <b>aynı
+        sözleşmeyi</b> imzalar ve <b>aynı testten</b> geçer. Hangisinin
+        takılı olduğunu soran tek satır kod yoktur.
+      </div>
+      <div class="kutu olumlu">
+        <b>Böylece ölçülebilir.</b> İki yöntem etiketli veri üzerinde
+        yan yana koşturulur; kazananı tahmin değil, ölçüm söyler.
+      </div>
+    </div>
+    <div>
+      <div class="katman"><b>arayuz</b> <span class="ok">CLI, klasör izleyici</span></div>
+      <div class="katman"><b>uygulama</b> <span class="ok">kullanım durumları + <u>portlar</u></span></div>
+      <div class="katman"><b>alan</b> <span class="ok">iş kuralları — hiçbir şeye bağlı değil</span></div>
+      <div class="katman" style="border-style:dashed"><b>altyapi</b> <span class="ok">SQLite, CSV/PDF okuyucu, Ollama</span></div>
+      <p style="font-size:10.5pt;color:#5a6b76;margin-top:10px">
+        Oklar <b>yalnızca içeri</b> bakar. <code>arayuz&nbsp;→&nbsp;altyapi</code>
+        bağımlılığı bir <b>test</b> tarafından yasaklanmıştır.
+      </p>
+    </div>
+  </div>
+  <p style="font-size:11pt;margin:12px 0 0">
+    Ders <b>en az iki</b> ister istiyordu; <span class="iyi">beşi de</span> uygulandı:
+  </p>
+  <table class="siki">
+    <thead><tr><th style="width:7%">İster</th><th>Ne istendi</th><th style="width:30%">Kanıtı</th></tr></thead>
+    <tbody>
+      <tr><td><b>1</b></td><td>Clean Architecture; use-case tek porta bağlı; iki sınıflandırıcı aynı sözleşmeyi geçer</td><td>Sözleşme testi S1–S10</td></tr>
+      <tr><td><b>2</b></td><td>Repository, Specification, Command, Adapter</td><td>12 kalıp, 11 fiş</td></tr>
+      <tr><td><b>3</b></td><td>Ayrı hat aşamaları; içe aktarma idempotent</td><td>Üç seviyeli mükerrer koruması</td></tr>
+      <tr><td><b>4</b></td><td>İki yöntemin doğruluğu ölçülür; kişisel veri maskelenir</td><td>Dört ölçü + fail-closed</td></tr>
+      <tr><td><b>5</b></td><td>C4, 4+1, trade-off, en az 4 ADR</td><td>14 diyagram, 13 takas, 19 ADR</td></tr>
+    </tbody>
+  </table>
+  <div class="altbilgi">Kişisel Finans Otomasyon Ajanı</div>
+  <div class="sayfa-no">2 / 3</div>
+</div>
+
+<!-- 3 — ÖZELLİKLER -->
+<div class="slayt">
+  <div class="ust">Özellikler</div>
+  <h2>Demoda görecekleriniz</h2>
+  <div class="cizgi"></div>
+
+  <table>
+    <thead><tr><th style="width:30%">Özellik</th><th>Ne yapar</th></tr></thead>
+    <tbody>
+      <tr><td><b>Çok biçimli içe aktarma</b></td>
+          <td>CSV ve PDF ekstreler; üç banka biçimi — yenisi <b>bir sınıf + bileşim kökünde bir satır</b> (Adapter)</td></tr>
+      <tr><td><b>Mükerrer koruması</b></td>
+          <td>Aynı ekstre iki kez yüklenirse hiçbir satır ikiye katlanmaz — üç ayrı seviyede</td></tr>
+      <tr><td><b>İki sınıflandırıcı</b></td>
+          <td>Kural → yapay zekâ → varsayılan zinciri; dizilim komut satırından değişir</td></tr>
+      <tr><td><b>Gizlilik</b></td>
+          <td>Modele giden metinde IBAN, TC kimlik, kart ve telefon maskelenir. Maskeleme
+              patlarsa <span class="vurgu">model hiç çağrılmaz</span></td></tr>
+      <tr><td><b>Düzelt / geri al</b></td>
+          <td>Yanlış kategori elle düzeltilir, geri alınır, yinelenir (Command)</td></tr>
+      <tr><td><b>Bütçe ve rapor</b></td>
+          <td>Dönem raporu ekrana ya da <b>PDF</b>'e; bütçe aşımı uyarısı</td></tr>
+      <tr><td><b>Doğruluk ölçümü</b></td>
+          <td>İki yöntem etiketli veriyle karşılaştırılır: kapsam, isabet, doğruluk</td></tr>
+    </tbody>
+  </table>
+
+  <div class="dort">
+    <div class="sayi-kutu"><div class="buyuk-sayi">2162</div><div class="etiket">test geçiyor</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">%89</div><div class="etiket">satır kapsamı</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">12</div><div class="etiket">tasarım kalıbı</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">19</div><div class="etiket">mimari karar kaydı</div></div>
+  </div>
+
+  <div class="kutu dikkat" style="margin-top:4px">
+    <b>Harici çalışma-zamanı bağımlılığı yok.</b> Python 3.12 dışında
+    kurulacak paket yoktur; yapay zekâ isteğe bağlıdır ve kendi
+    bilgisayarınızda çalışır — veri hiçbir sunucuya gitmez.
+  </div>
+
+  <div class="altbilgi">github.com/ahmetbaran11/kisisel-finans-ajani</div>
+  <div class="sayfa-no">3 / 3</div>
+</div>
+
+</body>
+</html>
