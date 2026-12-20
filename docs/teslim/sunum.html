@@ -133,7 +133,7 @@
     <thead><tr><th style="width:4%">#</th><th style="width:38%">İster</th><th>Karşılığı</th></tr></thead>
     <tbody>
       <tr><td>1</td><td>Clean Architecture; use-case tek sınıflandırıcı portuna bağlı, iki gerçekleme aynı sözleşme testini geçer</td>
-          <td>12 katmanlı yapı + <b>1600 sözleşme testi</b>; use-case kaynağında "kural"/"LLM" kelimeleri geçmiyor</td></tr>
+          <td>12 katmanlı yapı + <b>1608 sözleşme testi</b>; use-case kaynağında "kural"/"LLM" kelimeleri geçmiyor</td></tr>
       <tr><td>2</td><td>Repository, Specification, Command, Adapter</td>
           <td>Dördü de + 8 kalıp daha; toplam <b>12 kalıp</b>, 11 fişle belgelendi</td></tr>
       <tr><td>3</td><td>Ayrı hat adımları; idempotent içe aktarma</td>
@@ -213,7 +213,7 @@
         <b>Kanıt 2 — aynı test.</b> Beş gerçekleme (kural, LLM, maskeli
         LLM, zincir, varsayılan) <b>aynı</b> sözleşme testinden geçiyor.
         Template Method ile yazılan S1–S10 maddeleri her biri için
-        yeniden koşuyor: toplam <b>1600 test</b>.
+        yeniden koşuyor: toplam <b>1608 test</b>.
       </div>
     </div>
     <div>
@@ -283,6 +283,86 @@
 
 <!-- 8 -->
 <div class="slayt">
+  <div class="ust">Programın yüzü</div>
+  <h2>Bir oturum: dört komut, baştan sona</h2>
+  <div class="cizgi"></div>
+  <div class="iki">
+    <div>
+      <p>Ekstre geldi, ne harcadığımı görmek istiyorum:</p>
+      <pre>finans iceaktar vakif_2026_03.csv --hesap vakif
+finans siniflandir
+finans rapor --donem 2026-03</pre>
+      <div class="kutu">
+        <b><code>--hesap</code> neden zorunlu?</b> Program hangi hesabın
+        ekstresi olduğunu <b>tahmin etmez</b>. Bu ad, mükerrer kayıt
+        denetiminin doğal anahtarının parçasıdır.
+      </div>
+      <div class="kutu olumlu">
+        Her komut tek bir iş yapar. Hat aşamaları ayrı olduğu için
+        <b>yalnızca sınıflandırmayı</b> yeniden koşabilirsiniz —
+        ekstreyi tekrar yüklemeden.
+      </div>
+    </div>
+    <div>
+      <p>Çıktılar — <b>gerçek koşudan</b>:</p>
+      <pre>[+] vakif_2026_03.csv  profil=vakif-csv
+    okunan=47  eklenen=47  atlanan(ref=0, grup=0)</pre>
+      <pre>Takılı: zincir(kural-tabanli -&gt; varsayilan)
+  aday=47  sınıflandırılan=45
+  karar verilemeyen=2  hatalı=0
+  ortalama güven: 0.91
+  kaynak dağılımı: KURAL=45, VARSAYILAN=2</pre>
+      <div class="kutu dikkat">
+        <b>Karar verilemeyen 2.</b> Biri boş açıklamalı, diğeri
+        <code>XXXXXXXX</code>. Kural <b>tahmin etmiyor</b> — bilmediğini
+        söylüyor. <code>--dizilim hibrit</code> tam burada modele sorar.
+      </div>
+    </div>
+  </div>
+  <div class="altbilgi">Kılavuz § 14.1 · her komut çalıştırıldı</div><div class="sayfa-no">8</div>
+</div>
+
+<!-- 9 -->
+<div class="slayt">
+  <div class="ust">Programın yüzü</div>
+  <h2>Aynı veri, farklı sorular: seçenekler</h2>
+  <div class="cizgi"></div>
+  <table>
+    <thead><tr><th style="width:42%">Komut</th><th>Neyi gösterir</th></tr></thead>
+    <tbody>
+      <tr><td><code>rapor --donem 2026-03</code></td><td>Bir ay</td></tr>
+      <tr><td><code>rapor --donem 2026-H12</code></td><td>Yılın 12. ISO haftası (16–22 Mart)</td></tr>
+      <tr><td><code>rapor --donem bu-ay</code> &middot; <code>bu-hafta</code></td><td>Göreli dönem — betiklerde kullanışlı</td></tr>
+      <tr><td><code>rapor --hesap vakif</code></td><td>Tek hesaba daraltır</td></tr>
+      <tr><td><code>rapor --pdf ciktilar\mart.pdf</code></td><td>Ekrana basılanı <b>ayrıca</b> dosyaya yazar</td></tr>
+      <tr><td><code>siniflandir --dizilim kural|llm|hibrit</code></td><td>Hangi sınıflandırıcı takılsın — <b>use-case bunu bilmez</b></td></tr>
+      <tr><td><code>siniflandir --istemci sahte</code></td><td>Ağa hiç çıkmaz; Ollama kurulu değilken hat yine çalışır</td></tr>
+      <tr><td><code>duzelt &lt;anahtar&gt; YEMEK</code> &middot; <code>geri-al</code></td><td>Elle düzeltme ve geri alma (Command kalıbı)</td></tr>
+      <tr><td><code>izle veri\gelen --tur 2</code></td><td>Klasörü izler; <code>--tur</code> ile sonsuz beklemez</td></tr>
+      <tr><td><code>--profil ahmet</code> <span style="color:#7d8d98">(komuttan önce)</span></td><td>Kişi başına ayrı veritabanı</td></tr>
+    </tbody>
+  </table>
+  <div class="iki" style="margin-top:4px">
+    <div>
+      <div class="kutu dikkat">
+        <b>PowerShell joker karakteri genişletmez.</b>
+        <code>iceaktar gelen\*.csv</code> &rarr; <i>dosya bulunamadı</i>.
+        Doğrusu: <code>iceaktar (Get-ChildItem gelen\*.csv)</code>
+      </div>
+    </div>
+    <div>
+      <div class="kutu">
+        <b>Çıkış kodları:</b> 0 başarı &middot; 1 iş hatası &middot;
+        2 kullanım hatası. Geçersiz <code>--donem</code> tek satır ileti
+        verir, <b>yığın izi değil</b>.
+      </div>
+    </div>
+  </div>
+  <div class="altbilgi">Kılavuz § 14 · örnekler testle denetleniyor</div><div class="sayfa-no">9</div>
+</div>
+
+<!-- 10 -->
+<div class="slayt">
   <div class="ust">İster 4a</div>
   <h2>Gizlilik: maskeleme başarısız olursa veri gitmez</h2>
   <div class="cizgi"></div>
@@ -318,10 +398,10 @@ EFT GONDERIM TR330006100519786457841326
       </div>
     </div>
   </div>
-  <div class="altbilgi">İster 4 · ADR-0010 · Takas T-1</div><div class="sayfa-no">8</div>
+  <div class="altbilgi">İster 4 · ADR-0010 · Takas T-1</div><div class="sayfa-no">10</div>
 </div>
 
-<!-- 9 -->
+<!-- 11 -->
 <div class="slayt">
   <div class="ust">İster 4b</div>
   <h2>Doğruluk: tek sayı yalan söyler, dört ölçü söylemez</h2>
@@ -353,10 +433,10 @@ EFT GONDERIM TR330006100519786457841326
       </div>
     </div>
   </div>
-  <div class="altbilgi">İster 4 · ADR-0012</div><div class="sayfa-no">9</div>
+  <div class="altbilgi">İster 4 · ADR-0012</div><div class="sayfa-no">11</div>
 </div>
 
-<!-- 10 -->
+<!-- 12 -->
 <div class="slayt">
   <div class="ust">Bulgu</div>
   <h2>Kuralın "%100"ü şanstı — ve ölçüm bunu gösterdi</h2>
@@ -391,10 +471,10 @@ EFT GONDERIM TR330006100519786457841326
       </div>
     </div>
   </div>
-  <div class="altbilgi">İster 4 · tuzak bandı analizi</div><div class="sayfa-no">10</div>
+  <div class="altbilgi">İster 4 · tuzak bandı analizi</div><div class="sayfa-no">12</div>
 </div>
 
-<!-- 11 -->
+<!-- 13 -->
 <div class="slayt">
   <div class="ust">Süreç</div>
   <h2>Ölçüm aracının kendisi bir süre yanlış ölçtü</h2>
@@ -419,10 +499,10 @@ EFT GONDERIM TR330006100519786457841326
     <b>iki kez</b> yakalanmıştı. Üçüncüsü buydu — ve üçüncüden sonra
     teste bağlandı.
   </div>
-  <div class="altbilgi">Geliştirme sırasında yakalanan hatalar</div><div class="sayfa-no">11</div>
+  <div class="altbilgi">Geliştirme sırasında yakalanan hatalar</div><div class="sayfa-no">13</div>
 </div>
 
-<!-- 12 -->
+<!-- 14 -->
 <div class="slayt">
   <div class="ust">İster 5</div>
   <h2>Her kararın bir bedeli yazıldı</h2>
@@ -443,10 +523,10 @@ EFT GONDERIM TR330006100519786457841326
     <b>18 ADR</b>'nin ikisi <b>reddedilen</b> kararlardır (Singleton,
     LLM önbelleği) — neden yapılmadığı da kayıtta.
   </div>
-  <div class="altbilgi">İster 5 · docs/trade-off.md</div><div class="sayfa-no">12</div>
+  <div class="altbilgi">İster 5 · docs/trade-off.md</div><div class="sayfa-no">14</div>
 </div>
 
-<!-- 13 -->
+<!-- 15 -->
 <div class="slayt">
   <div class="ust">Dürüstlük</div>
   <h2>Neler yapılmadı</h2>
@@ -487,35 +567,37 @@ EFT GONDERIM TR330006100519786457841326
       </div>
     </div>
   </div>
-  <div class="altbilgi">TESLIM.md · Dürüstlük bölümü</div><div class="sayfa-no">13</div>
+  <div class="altbilgi">TESLIM.md · Dürüstlük bölümü</div><div class="sayfa-no">15</div>
 </div>
 
-<!-- 14 -->
+<!-- 16 -->
 <div class="slayt">
   <div class="ust">Özet</div>
   <h2>Sayılarla proje</h2>
   <div class="cizgi"></div>
   <div class="dort">
-    <div class="sayi-kutu"><div class="buyuk-sayi">6.545</div><div class="etiket">satır kaynak kod<br>73 dosya</div></div>
-    <div class="sayi-kutu"><div class="buyuk-sayi">2.096</div><div class="etiket">geçen test<br>1 bilinen kusur (xfail)</div></div>
-    <div class="sayi-kutu"><div class="buyuk-sayi">18</div><div class="etiket">mimari karar kaydı<br>2'si reddedilen karar</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">6.826</div><div class="etiket">satır kaynak kod<br>76 dosya</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">2.254</div><div class="etiket">geçen test<br>1 bilinen kusur (xfail)</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">19</div><div class="etiket">mimari karar kaydı<br>2'si reddedilen karar</div></div>
     <div class="sayi-kutu"><div class="buyuk-sayi">12</div><div class="etiket">tasarım kalıbı<br>11 fişle belgelendi</div></div>
   </div>
   <div class="dort">
-    <div class="sayi-kutu"><div class="buyuk-sayi">1.600</div><div class="etiket">sözleşme testi<br>5 gerçekleme × S1–S10</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">1.608</div><div class="etiket">sözleşme testi<br>5 gerçekleme × S1–S10</div></div>
     <div class="sayi-kutu"><div class="buyuk-sayi">0</div><div class="etiket">harici bağımlılık<br>yalnızca Python stdlib</div></div>
     <div class="sayi-kutu"><div class="buyuk-sayi">13</div><div class="etiket">belgelenmiş takas<br>kazanç + bedel</div></div>
     <div class="sayi-kutu"><div class="buyuk-sayi">3</div><div class="etiket">idempotentlik seviyesi<br>hepsi canlı doğrulandı</div></div>
   </div>
   <div class="kutu olumlu" style="margin-top:12px">
-    Belgelerdeki <b>23 komutun tamamı</b> izole bir veritabanında tek tek
-    çalıştırılarak doğrulandı. Ollama kapalıyken süit 2.001 test geçip
-    113'ünü atlıyor — model yokluğunda hiçbir test kırılmıyor.
+    Kılavuzdaki örnek komutların tamamı izole bir veritabanında
+    çalıştırıldı; <b>19 komutun</b> adı ve seçenekleri artık CLI'nin
+    kendi ayrıştırıcısına karşı <b>testle</b> denetleniyor. Ollama
+    kapalıyken süit 2.159 test geçip 113'ünü atlıyor — model
+    yokluğunda hiçbir test kırılmıyor.
   </div>
-  <div class="altbilgi">Özet</div><div class="sayfa-no">14</div>
+  <div class="altbilgi">Özet</div><div class="sayfa-no">16</div>
 </div>
 
-<!-- 15 -->
+<!-- 17 -->
 <div class="slayt kapak">
   <div class="cizgi"></div>
   <h1>Teşekkürler</h1>

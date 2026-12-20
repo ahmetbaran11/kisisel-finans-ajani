@@ -628,3 +628,89 @@ class TestKilavuzOrnekleri:
         assert gecenler <= gecerli, (
             f"Kılavuzda olmayan kategori: {sorted(gecenler - gecerli)}"
         )
+
+
+class TestSunumSayilari:
+    """Sunum slaytlarındaki sayılar gerçeğe uyuyor mu?
+
+    NEDEN: "Sayılarla proje" slaydı üç bayat sayıyla yakalandı — 6.545
+    satır (gerçek 6.826), 2.096 geçen test (gerçek 2.249), 18 ADR
+    (gerçek 19). Hiçbiri fark edilmemişti, çünkü denetimler yalnızca
+    Markdown'a bakıyordu; HTML sunumlara bakan bir şey yoktu. Hocaya
+    yansıtılacak slayttaki yanlış sayı, slayt olmamasından kötüdür.
+
+    Sayılar noktalı yazılır (2.249), ayrıştırırken nokta atılır.
+    """
+
+    SUNUM = "docs/teslim/sunum.html"
+
+    @staticmethod
+    def _sayi_kutulari() -> dict[str, int]:
+        """etiketin ilk satırı -> büyük sayı."""
+        metin = (KOK / TestSunumSayilari.SUNUM).read_text(encoding="utf-8")
+        kutular = re.findall(
+            r'<div class="buyuk-sayi">([\d.]+)</div>'
+            r'<div class="etiket">([^<]+)',
+            metin,
+        )
+        return {etiket.strip(): int(sayi.replace(".", ""))
+                for sayi, etiket in kutular}
+
+    def test_kaynak_satir_sayisi(self) -> None:
+        kutular = self._sayi_kutulari()
+        assert "satır kaynak kod" in kutular, "slayttaki kutular okunamadı"
+        gercek = sum(
+            len(y.read_text(encoding="utf-8").splitlines())
+            for y in (KOK / "src").rglob("*.py")
+        )
+        iddia = kutular["satır kaynak kod"]
+        sapma = abs(iddia - gercek) / gercek
+        assert sapma < 0.03, (
+            f"Sunum {iddia} satır diyor; gerçek {gercek} "
+            f"(%{sapma * 100:.1f} sapma)."
+        )
+
+    def test_adr_sayisi(self) -> None:
+        gercek = len([
+            y for y in (KOK / "docs" / "adr").glob("[0-9]*.md")
+            if y.name != "0000-sablon.md"
+        ])
+        assert self._sayi_kutulari()["mimari karar kaydı"] == gercek
+
+    def test_gecen_test_sayisi_teslim_ile_ayni(self) -> None:
+        """Sunum ile TESLIM.md aynı sayıyı söylemeli.
+
+        TESLIM.md'nin kendisi gerçek koşuya karşı denetleniyor
+        (TestSayilarGuncel), yani buradaki eşitlik sunumu da gerçeğe
+        bağlar.
+        """
+        teslim = (KOK / "TESLIM.md").read_text(encoding="utf-8")
+        eslesme = re.search(r"\*\*(\d+) geçiyor\*\*", teslim)
+        assert eslesme, "TESLIM.md geçen test sayısını söylemiyor"
+        assert self._sayi_kutulari()["geçen test"] == int(eslesme.group(1)), (
+            "Sunumdaki geçen test sayısı TESLIM.md ile uyuşmuyor."
+        )
+
+    def test_slayt_sayisi_teslim_ile_ayni(self) -> None:
+        gercek = (KOK / self.SUNUM).read_text(encoding="utf-8").count(
+            'class="slayt'
+        )
+        teslim = (KOK / "TESLIM.md").read_text(encoding="utf-8")
+        eslesme = re.search(r"sunum\.html\) — (\d+) slayt", teslim)
+        assert eslesme, "TESLIM.md sunum slayt sayısını söylemiyor"
+        assert int(eslesme.group(1)) == gercek, (
+            f"TESLIM.md {eslesme.group(1)} slayt diyor; gerçek {gercek}."
+        )
+
+    def test_sayfa_numaralari_sirali(self) -> None:
+        """Slayt araya eklenince elle yazılan numaralar kayar."""
+        metin = (KOK / self.SUNUM).read_text(encoding="utf-8")
+        numaralar = [
+            int(n) for n in
+            re.findall(r'<div class="sayfa-no">(\d+)</div>', metin)
+        ]
+        assert numaralar, "sunumda sayfa numarası yok"
+        beklenen = list(range(numaralar[0], numaralar[0] + len(numaralar)))
+        assert numaralar == beklenen, (
+            f"Sayfa numaraları sıralı değil: {numaralar}"
+        )

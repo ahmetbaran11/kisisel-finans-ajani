@@ -20,7 +20,7 @@ Planın kendisi ve kararların gerekçesi: **[PROJE-PLANI.md](PROJE-PLANI.md)**
 ## Durum
 
 **Beş günün beşi de tamam.** Çalışan bir sistem, 12 tasarım kalıbı, 19 ADR,
-C4 ve 4+1 belgeleri. **2249 test geçiyor** (Ollama testleri gerçek
+C4 ve 4+1 belgeleri. **2254 test geçiyor** (Ollama testleri gerçek
 modelle koşuyor; model inmemişse atlanır); `pyflakes` temiz; satır
 kapsamı **%89** (iş kuralları katmanı %96, kullanım durumları %97).
 
