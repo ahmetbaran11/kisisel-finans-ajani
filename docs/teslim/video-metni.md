@@ -311,7 +311,7 @@ metin uzarsa belgedeki süre iddiası da güncellenmek zorunda.
 
 [SÖYLE]
 
-> Toparlayayım. Sayılar: 2307 test geçiyor, satır kapsamı %89, 12 tasarım
+> Toparlayayım. Sayılar: 2316 test geçiyor, satır kapsamı %89, 12 tasarım
 > kalıbı, 19 mimari karar kaydı, 14 diyagram. **Harici çalışma-zamanı
 > bağımlılığı yok** — yalnızca Python standart kütüphanesi.
 >

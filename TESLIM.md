@@ -13,8 +13,8 @@ komutla doğrulanabilir.
 | | |
 |---|---|
 | Kaynak kod | 6826 satır, 76 dosya |
-| Test kodu | 5563 satır, 42 dosya |
-| **Test sonucu** | **2307 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
+| Test kodu | 5619 satır, 42 dosya |
+| **Test sonucu** | **2316 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
 | Statik denetim | `pyflakes` temiz |
 | Test kapsamı | **%89** satır kapsamı (3104 satırın 344'sı test edilmiyor) — ayrıntı aşağıda |
 | Harici bağımlılık | **Yok** (yalnızca standart kütüphane) |
@@ -55,7 +55,7 @@ Yukarıdaki beş ister projenin kendi isterleridir. Bunların yanında dersin
 | 2–3 slaytlık sunum dosyası | [docs/teslim/demo-sunumu.html](docs/teslim/demo-sunumu.html) · `demo-sunumu.pdf` (3 slayt) |
 | *(ayrıca)* Geniş sunum | [docs/teslim/sunum.html](docs/teslim/sunum.html) — 17 slayt, mimari savunma için |
 | *(ayrıca)* Kullanım kılavuzu | [docs/teslim/kilavuz.html](docs/teslim/kilavuz.html) — 14 bölüm |
-| *(ayrıca)* Prova videosu | `python araclar/video_rehber.py` → `ciktilar/rehber-video.mp4` — anlatım metninden üretilen, Türkçe altyazılı, sessiz prova videosu; teslim için değil |
+| *(ayrıca)* Prova videosu | `python araclar/video_rehber.py` → `ciktilar/rehber-video.mp4` — anlatım metninden üretilen, Türkçe altyazılı ve **Türkçe seslendirmeli** (Windows/Tolga) prova videosu, 12 dakika; makine sesi olduğu için teslim için değil |
 | *(ayrıca)* Video telemetni | `python araclar/telemetin.py` → [docs/teslim/telemetin.html](docs/teslim/telemetin.html) — anlatım metninden üretilir; sayaç, süre bütçesi ve ekran şeridiyle kayıt için |
 | *(ayrıca)* Tam puan planı | [docs/teslim/tam-puan-plani.html](docs/teslim/tam-puan-plani.html) · `tam-puan-plani.pdf` — sunum ve video için adım adım yapılacaklar, hazır cevaplar |
 
