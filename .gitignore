@@ -33,3 +33,6 @@ htmlcov/
 
 # Demo ve rapor çıktıları: üretilir, depoya girmez.
 ciktilar/
+
+# PyCharm/IntelliJ ayarları — projeye değil, editöre ait
+.idea/
