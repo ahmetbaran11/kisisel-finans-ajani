@@ -13,8 +13,8 @@ komutla doğrulanabilir.
 | | |
 |---|---|
 | Kaynak kod | 6826 satır, 76 dosya |
-| Test kodu | 5619 satır, 42 dosya |
-| **Test sonucu** | **2316 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
+| Test kodu | 5664 satır, 42 dosya |
+| **Test sonucu** | **2319 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
 | Statik denetim | `pyflakes` temiz |
 | Test kapsamı | **%89** satır kapsamı (3104 satırın 344'sı test edilmiyor) — ayrıntı aşağıda |
 | Harici bağımlılık | **Yok** (yalnızca standart kütüphane) |
@@ -67,7 +67,7 @@ Diyagramların tamamı SVG olarak da depoda: `docs/c4/gorseller/` ve
 | PDF | İçindekiler |
 |---|---|
 | `docs/teslim/diyagramlar.pdf` | C4 ve 4+1 belgeleri, 14 diyagram görseliyle — 33 sayfa |
-| `docs/teslim/kararlar.pdf` | Takas tablosu, 12 kalıp fişi, 19 ADR, sözlükçe — 42 sayfa |
+| `docs/teslim/kararlar.pdf` | Takas tablosu, 12 kalıp (11 fiş — Specification ile Composite birlikte çalıştıkları için tek fişte), 19 ADR, sözlükçe — 42 sayfa |
 
 Üreten araç `araclar/belge_pdf.py`; çeviricisinin kendi testleri `tests/birim/test_belge_cevirici.py` içinde.
 

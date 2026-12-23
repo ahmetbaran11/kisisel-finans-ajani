@@ -433,6 +433,51 @@ class TestBelgeSayilariGuncel:
         )
 
 
+class TestKalipSayilari:
+    """12 kalıp var ama fiş sayısı 11: Specification ile Composite tek
+    fişi paylaşıyor.
+
+    NEDEN TEST: belgeler bir süre "12 kalıp fişi" dedi. Hoca fişleri
+    sayarsa 11 bulur ve aradaki farkı siz değil o fark eder. Sayı
+    belgede duruyorsa gerçekle eşleşmeli.
+    """
+
+    @staticmethod
+    def _oku() -> tuple[int, int]:
+        import re
+        metin = (KOK / "docs" / "kaliplar" / "README.md").read_text(
+            encoding="utf-8"
+        )
+        tablo = re.findall(r"^\| (\d+) \| \*\*(.+?)\*\*", metin, re.M)
+        fisler = re.findall(r"^## (\d+)\. (.+)$", metin, re.M)
+        return len(tablo), len(fisler)
+
+    def test_tabloda_on_iki_kalip_var(self) -> None:
+        kalip, _ = self._oku()
+        assert kalip == 12, f"Tabloda {kalip} kalıp listeleniyor."
+
+    def test_fis_sayisi_belgelerle_uyusuyor(self) -> None:
+        _, fis = self._oku()
+        teslim = (KOK / "TESLIM.md").read_text(encoding="utf-8")
+        assert f"{fis} fiş" in teslim, (
+            f"README'de {fis} fiş var; TESLIM.md başka sayı söylüyor."
+        )
+
+    def test_birlesik_fis_aciklanmis(self) -> None:
+        """Fiş sayısı kalıp sayısından azsa, SEBEBİ yazılı olmalı."""
+        kalip, fis = self._oku()
+        if kalip == fis:
+            pytest.skip("fiş sayısı kalıp sayısına eşit")
+        for belge in ("TESLIM.md", "docs/teslim/tam-puan-plani.html"):
+            metin = (KOK / belge).read_text(encoding="utf-8")
+            if "kalıp" not in metin:
+                continue
+            assert "Specification" in metin and "Composite" in metin, (
+                f"{belge} {kalip} kalıptan söz ediyor ama {fis} fişin "
+                "sebebini söylemiyor."
+            )
+
+
 class TestSozlesmeTestiSayisi:
     """Belgelerdeki "N sözleşme testi" sayısı gerçekle uyuşuyor mu?
 
