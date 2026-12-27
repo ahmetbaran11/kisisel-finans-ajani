@@ -82,7 +82,6 @@ ağırlık vereceğine kendi karar verir; bu da ölçülebilen bir fark.
 
 ## Kanıt
 
-- Bulgu notu: `docs/calisma-notlari/07-gercek-dekont-bulgulari.md`
 - İlkeyi zorlayan test: `tests/birim/test_kural_dosyasi.py`,
   `TestVarsayilanYanliligi`
 - Kural dosyası sürüm 3: `veri/kurallar.json`

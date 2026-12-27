@@ -31,21 +31,10 @@ _YOL_DESENI = re.compile(
 _BAGLANTI = re.compile(r"\[[^\]]+\]\(([^)#]+)(?:#[^)]*)?\)")
 
 
-# calisma-notlari/ uygulama ÖNCESİ taslaklardır: planlanan ama sonradan
-# değişen dosya adları içerirler. Tarihî kayıt oldukları için denetlenmez;
-# güncel belgeler (adr, c4, gorunumler, kaliplar ve kökteki iki dosya)
-# denetlenir.
-_DENETLENMEYEN = "calisma-notlari"
-
-
 def belgeler() -> list[Path]:
     bulunan = [KOK / "TESLIM.md", KOK / "README.md"]
     for klasor in BELGE_KLASORLERI:
-        bulunan.extend(
-            yol
-            for yol in sorted((KOK / klasor).rglob("*.md"))
-            if _DENETLENMEYEN not in yol.parts
-        )
+        bulunan.extend(sorted((KOK / klasor).rglob("*.md")))
     return [b for b in bulunan if b.exists()]
 
 
@@ -467,7 +456,7 @@ class TestKalipSayilari:
         kalip, fis = self._oku()
         if kalip == fis:
             pytest.skip("fiş sayısı kalıp sayısına eşit")
-        for belge in ("TESLIM.md", "docs/teslim/tam-puan-plani.html"):
+        for belge in ("TESLIM.md", "README.md"):
             metin = (KOK / belge).read_text(encoding="utf-8")
             if "kalıp" not in metin:
                 continue
@@ -499,7 +488,7 @@ class TestSozlesmeTestiSayisi:
         assert eslesme, f"toplama sayısı okunamadı:\n{ciktı[-500:]}"
         return int(eslesme.group(1))
 
-    @pytest.mark.parametrize("belge", ["TESLIM.md", "docs/teslim/sunum.html"])
+    @pytest.mark.parametrize("belge", ["TESLIM.md"])
     def test_belgedeki_sayi_gercekle_uyusur(self, belge: str) -> None:
         import re
         metin = (KOK / belge).read_text(encoding="utf-8")
@@ -522,120 +511,6 @@ class TestSozlesmeTestiSayisi:
             f"{belge} {sorted(gecenler)} diyor; tests/sozlesme gerçekte "
             f"{gercek} test topluyor."
         )
-
-
-class TestTamPuanPlani:
-    """`docs/teslim/tam-puan-plani.html` sunumda söylenecek sayıları
-    taşıyor; bayatlarsa yanlış sayı SESLİ söylenir.
-
-    NEDEN AYRI BİR TEST: bu belge diğerlerinden farklı. Kılavuz yanlışsa
-    okuyan düzeltir; bu belgedeki bir sayı yanlışsa hocanın karşısında
-    söylenir ve geri alınamaz. İçindeki her sayının kaynağı projede
-    duruyor — burada o kaynaklarla karşılaştırılıyor.
-    """
-
-    @staticmethod
-    def _plan() -> str:
-        """HTML kaynağı, boşlukları tekleştirilmiş.
-
-        Kaynakta satırlar seksen karakterde kaydırılıyor; cümle aranırken
-        o kaydırmaya takılmamak için tek boşluğa indiriliyor. Tarayıcı da
-        zaten böyle okur.
-        """
-        ham = (KOK / "docs" / "teslim" / "tam-puan-plani.html").read_text(
-            encoding="utf-8"
-        )
-        return " ".join(ham.split())
-
-    def test_belge_ve_pdfi_var(self) -> None:
-        for ad in ("tam-puan-plani.html", "tam-puan-plani.pdf"):
-            yol = KOK / "docs" / "teslim" / ad
-            assert yol.exists(), f"{ad} yok."
-            assert yol.stat().st_size > 5000, f"{ad} şüpheli küçük."
-
-    def test_dogruluk_sayilari_teslimle_ayni(self) -> None:
-        """%60, %72, %79 — kaynağı TESLIM.md'deki ölçüm tablosu."""
-        plan = self._plan()
-        teslim = (KOK / "TESLIM.md").read_text(encoding="utf-8")
-        for sayi in ("%60", "%72", "%79", "%65"):
-            assert sayi in plan, f"planda {sayi} yok."
-            assert sayi.replace("%", "") + "%" in teslim, (
-                f"TESLIM.md artık {sayi} demiyor; plan bayatladı."
-            )
-
-    def test_tesadufi_isabet_sayisi_dogru(self) -> None:
-        """Kuralın 5 tesadüfi isabeti var, hibritin 0."""
-        assert "beş tesadüfi isabeti var, hibritin sıfır" in self._plan()
-        teslim = (KOK / "TESLIM.md").read_text(encoding="utf-8")
-        assert "5 tesadüfi isabeti var, hibritin 0" in teslim
-
-    def test_diyagram_sayisi_dogru(self) -> None:
-        diskteki = len(
-            list((KOK / "docs" / "c4" / "gorseller").glob("*.svg"))
-            + list((KOK / "docs" / "gorunumler" / "gorseller").glob("*.svg"))
-        )
-        assert f"<b>{diskteki} diyagram</b>" in self._plan(), (
-            f"Diskte {diskteki} diyagram var; plan başka sayı söylüyor."
-        )
-
-    def test_video_suresi_metinle_ayni(self) -> None:
-        """Plandaki süre, anlatım metninin GERÇEK uzunluğu mu?
-
-        Sayı iki belgede birden geçiyor ve metin her düzenlendiğinde
-        değişiyor. Sabit yazarsak her ikisini de elle güncellemek
-        gerekir — ve biri unutulur. Onun yerine kelime burada sayılıyor.
-        """
-        metin = (KOK / "docs" / "teslim" / "video-metni.md").read_text(
-            encoding="utf-8"
-        )
-        # Söylenecek metin: '>' ile başlayan satırlar.
-        kelime = sum(
-            len(satir.lstrip("> ").split())
-            for satir in metin.splitlines()
-            if satir.startswith(">")
-        )
-        dakika = kelime / 135  # ~135 kelime/dakika, metnin kendi varsayımı
-        plan = self._plan()
-        assert f"{kelime} kelime" in metin, (
-            f"video-metni.md kendi uzunluğunu yanlış söylüyor; "
-            f"gerçek {kelime} kelime."
-        )
-        assert f"{kelime} kelime" in plan, (
-            f"tam-puan-plani {kelime} kelime demiyor."
-        )
-        # Metin noktayı, plan virgülü kullanıyor (biri Markdown, biri HTML).
-        assert f"{dakika:.1f}".replace(".", ",") in plan, (
-            f"plan {dakika:.1f} dakika demiyor."
-        )
-        assert f"{dakika:.1f} dakikalık" in metin, (
-            f"video-metni.md {dakika:.1f} dakika demiyor."
-        )
-        assert dakika < 13, (
-            f"Anlatım metni {dakika:.1f} dakika konuşma; demo ve "
-            "duraklamalarla 15 dakikalık üst sınır aşılabilir."
-        )
-
-    def test_demo_adim_sayisi_dogru(self) -> None:
-        kaynak = (KOK / "araclar" / "demo.py").read_text(encoding="utf-8")
-        adim = kaynak.count("baslik(") - 1
-        assert f"{adim} adım" in self._plan() or "dokuz adım" in self._plan()
-        assert adim == 9, f"demo {adim} adım basıyor; plan 'dokuz' diyor."
-
-    def test_sayilan_pdfler_gercekten_var(self) -> None:
-        """Plan 'beş PDF'i USB'ye koyun' diyor — beşi de var mı?"""
-        plan = self._plan()
-        assert "Beş PDF'i" in plan
-        for ad in ("kilavuz", "sunum", "demo-sunumu", "diyagramlar",
-                   "kararlar"):
-            yol = KOK / "docs" / "teslim" / f"{ad}.pdf"
-            assert yol.exists(), f"Plan {ad}.pdf'ten söz ediyor ama yok."
-
-    def test_adi_gecen_adrler_var(self) -> None:
-        import re
-        for no in sorted(set(re.findall(r"ADR-(\d{4})", self._plan()))):
-            assert list((KOK / "docs" / "adr").glob(f"{no}-*.md")), (
-                f"Plan ADR-{no}'e gönderiyor ama o ADR yok."
-            )
 
 
 class TestTeslimPdfleri:
@@ -699,46 +574,20 @@ class TestTeslimPdfleri:
         assert pdf.read_bytes()[:5] == b"%PDF-", f"{pdf_adi} bozuk."
 
 
-class TestVideoMetni:
-    """Video metninin kendi süre iddiası doğru mu?
+class TestSunulanSayilar:
+    """Sunumda söylenen sayılar gerçekle aynı mı?"""
 
-    NEDEN: metne bir bölüm eklenince kelime sayısı artar ama belgenin
-    başındaki "şu kadar dakika" cümlesi olduğu yerde kalır. Hocanın üst
-    sınırı 15 dakika; yanlış bir süre iddiası kaydın ortasında fark
-    edilir, ki orası düzeltmek için geç bir yerdir.
-    """
+    def test_diyagram_sayisi_dogru(self) -> None:
+        diskteki = len([*(KOK / "docs/c4/gorseller").glob("*.svg"),
+                        *(KOK / "docs/gorunumler/gorseller").glob("*.svg")])
+        for belge in ("TESLIM.md", "docs/teslim/demo-sunumu.html"):
+            metin = (KOK / belge).read_text(encoding="utf-8")
+            assert f"{diskteki} diyagram" in metin, belge
 
-    DAKIKADA_KELIME = 135
-
-    @staticmethod
-    def _metin() -> str:
-        return (KOK / "docs" / "teslim" / "video-metni.md").read_text(
-            encoding="utf-8"
-        )
-
-    def test_kelime_sayisi_iddiasi_dogru(self) -> None:
-        metin = self._metin()
-        gercek = sum(
-            len(s.split()) for s in re.findall(r"^> (.*)$", metin, re.M)
-        )
-        iddia = re.search(r"Söylenecek metin (\d+) kelime", metin)
-        assert iddia, "video-metni.md kelime sayısını söylemiyor."
-        assert int(iddia.group(1)) == gercek, (
-            f"Belge {iddia.group(1)} kelime diyor; gerçek sayı {gercek}."
-        )
-
-    def test_sure_ust_siniri_asilmiyor(self) -> None:
-        gercek = sum(
-            len(s.split())
-            for s in re.findall(r"^> (.*)$", self._metin(), re.M)
-        )
-        dakika = gercek / self.DAKIKADA_KELIME
-        # Konuşma 11 dakikayı geçerse demo ve duraklamalarla birlikte
-        # 15 dakikalık üst sınır tehlikeye girer.
-        assert dakika < 11, (
-            f"Konuşma metni {dakika:.1f} dakika; demo ve duraklamalarla "
-            f"15 dakikayı aşma riski var. Metni kısaltın."
-        )
+    @pytest.mark.parametrize("ad", ("kilavuz", "demo-sunumu"))
+    def test_sunulacak_pdfler_var(self, ad: str) -> None:
+        pdf = KOK / "docs" / "teslim" / f"{ad}.pdf"
+        assert pdf.read_bytes()[:5] == b"%PDF-"
 
 
 class TestKilavuzOrnekleri:
@@ -790,87 +639,27 @@ class TestKilavuzOrnekleri:
         assert var <= self._komutlar()["web.py"]
 
 
-class TestSunumSayilari:
-    """Sunum slaytlarındaki sayılar gerçeğe uyuyor mu?
+class TestDemoSunumu:
+    """Hocaya yansıtılacak slaytlardaki sayılar bayatlamasın.
 
-    NEDEN: "Sayılarla proje" slaydı üç bayat sayıyla yakalandı — 6.545
-    satır (gerçek 6.826), 2.096 geçen test (gerçek 2.249), 18 ADR
-    (gerçek 19). Hiçbiri fark edilmemişti, çünkü denetimler yalnızca
-    Markdown'a bakıyordu; HTML sunumlara bakan bir şey yoktu. Hocaya
-    yansıtılacak slayttaki yanlış sayı, slayt olmamasından kötüdür.
-
-    Sayılar noktalı yazılır (2.249), ayrıştırırken nokta atılır.
+    TESLIM.md'deki test sayısı gerçek koşuya karşı denetlenir
+    (TestSayilarGuncel); buradaki eşitlik slaydı da gerçeğe bağlar.
     """
 
-    SUNUM = "docs/teslim/sunum.html"
+    SUNUM = KOK / "docs" / "teslim" / "demo-sunumu.html"
 
-    @staticmethod
-    def _sayi_kutulari() -> dict[str, int]:
-        """etiketin ilk satırı -> büyük sayı."""
-        metin = (KOK / TestSunumSayilari.SUNUM).read_text(encoding="utf-8")
-        kutular = re.findall(
-            r'<div class="buyuk-sayi">([\d.]+)</div>'
+    def _kutular(self) -> dict[str, str]:
+        return {etiket: sayi for sayi, etiket in re.findall(
+            r'<div class="buyuk-sayi">([^<]+)</div>'
             r'<div class="etiket">([^<]+)',
-            metin,
-        )
-        return {etiket.strip(): int(sayi.replace(".", ""))
-                for sayi, etiket in kutular}
-
-    def test_kaynak_satir_sayisi(self) -> None:
-        kutular = self._sayi_kutulari()
-        assert "satır kaynak kod" in kutular, "slayttaki kutular okunamadı"
-        gercek = sum(
-            len(y.read_text(encoding="utf-8").splitlines())
-            for y in (KOK / "src").rglob("*.py")
-        )
-        iddia = kutular["satır kaynak kod"]
-        sapma = abs(iddia - gercek) / gercek
-        assert sapma < 0.03, (
-            f"Sunum {iddia} satır diyor; gerçek {gercek} "
-            f"(%{sapma * 100:.1f} sapma)."
-        )
-
-    def test_adr_sayisi(self) -> None:
-        gercek = len([
-            y for y in (KOK / "docs" / "adr").glob("[0-9]*.md")
-            if y.name != "0000-sablon.md"
-        ])
-        assert self._sayi_kutulari()["mimari karar kaydı"] == gercek
+            self.SUNUM.read_text(encoding="utf-8"))}
 
     def test_gecen_test_sayisi_teslim_ile_ayni(self) -> None:
-        """Sunum ile TESLIM.md aynı sayıyı söylemeli.
-
-        TESLIM.md'nin kendisi gerçek koşuya karşı denetleniyor
-        (TestSayilarGuncel), yani buradaki eşitlik sunumu da gerçeğe
-        bağlar.
-        """
         teslim = (KOK / "TESLIM.md").read_text(encoding="utf-8")
-        eslesme = re.search(r"\*\*(\d+) geçiyor\*\*", teslim)
-        assert eslesme, "TESLIM.md geçen test sayısını söylemiyor"
-        assert self._sayi_kutulari()["geçen test"] == int(eslesme.group(1)), (
-            "Sunumdaki geçen test sayısı TESLIM.md ile uyuşmuyor."
-        )
+        gecen = re.search(r"\*\*(\d+) geçiyor\*\*", teslim).group(1)
+        assert self._kutular()["test geçiyor"] == gecen
 
-    def test_slayt_sayisi_teslim_ile_ayni(self) -> None:
-        gercek = (KOK / self.SUNUM).read_text(encoding="utf-8").count(
-            'class="slayt'
-        )
-        teslim = (KOK / "TESLIM.md").read_text(encoding="utf-8")
-        eslesme = re.search(r"sunum\.html\) — (\d+) slayt", teslim)
-        assert eslesme, "TESLIM.md sunum slayt sayısını söylemiyor"
-        assert int(eslesme.group(1)) == gercek, (
-            f"TESLIM.md {eslesme.group(1)} slayt diyor; gerçek {gercek}."
-        )
-
-    def test_sayfa_numaralari_sirali(self) -> None:
-        """Slayt araya eklenince elle yazılan numaralar kayar."""
-        metin = (KOK / self.SUNUM).read_text(encoding="utf-8")
-        numaralar = [
-            int(n) for n in
-            re.findall(r'<div class="sayfa-no">(\d+)</div>', metin)
-        ]
-        assert numaralar, "sunumda sayfa numarası yok"
-        beklenen = list(range(numaralar[0], numaralar[0] + len(numaralar)))
-        assert numaralar == beklenen, (
-            f"Sayfa numaraları sıralı değil: {numaralar}"
-        )
+    def test_adr_sayisi(self) -> None:
+        gercek = len([y for y in (KOK / "docs/adr").glob("0*.md")
+                      if y.name != "0000-sablon.md"])
+        assert int(self._kutular()["mimari karar kaydı"]) == gercek

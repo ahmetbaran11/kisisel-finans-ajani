@@ -12,9 +12,9 @@ komutla doğrulanabilir.
 
 | | |
 |---|---|
-| Kaynak kod | 9897 satır, 99 dosya |
-| Test kodu | 6791 satır, 55 dosya |
-| **Test sonucu** | **2700 geçiyor**, 18 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
+| Kaynak kod | 9902 satır, 99 dosya |
+| Test kodu | 6298 satır, 53 dosya |
+| **Test sonucu** | **2649 geçiyor**, 18 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
 | Statik denetim | `pyflakes` temiz |
 | Test kapsamı | **%92** satır kapsamı (4833 satırın 372'si test edilmiyor) — ayrıntı aşağıda |
 | Harici bağımlılık | **Yok** (yalnızca standart kütüphane) |
@@ -51,13 +51,8 @@ Yukarıdaki beş ister projenin kendi isterleridir. Bunların yanında dersin
 | **Akış diyagramı** | [docs/gorunumler/07-akis.md](docs/gorunumler/07-akis.md) — içe aktarma, zincir, maskeleme |
 | Diğer UML diyagramları | Durum (davranışsal + protokol): [06-durum.md](docs/gorunumler/06-durum.md) · Bileşen: [docs/c4/c3-bilesen.md](docs/c4/c3-bilesen.md) · Yerleşim: [04-fiziksel.md](docs/gorunumler/04-fiziksel.md) |
 | 5 dakikalık demo — yazılım çalışır halde | `python araclar/demo.py` — dokuz adım; veritabanı geçici klasörde, rapor PDF'i `ciktilar/` altında kalır |
-| *(ayrıca)* Demo planı | [docs/teslim/demo-plani.md](docs/teslim/demo-plani.md) — 5 dk canlı demo + 15 dk video |
 | 2–3 slaytlık sunum dosyası | [docs/teslim/demo-sunumu.html](docs/teslim/demo-sunumu.html) · `demo-sunumu.pdf` (3 slayt) |
-| *(ayrıca)* Geniş sunum | [docs/teslim/sunum.html](docs/teslim/sunum.html) — 17 slayt, mimari savunma için |
 | *(ayrıca)* Kullanım kılavuzu | [docs/teslim/kilavuz.html](docs/teslim/kilavuz.html) — 12 bölüm |
-| *(ayrıca)* Prova videosu | `python araclar/video_rehber.py` → `ciktilar/rehber-video.mp4` — anlatım metninden üretilen, Türkçe altyazılı ve **Türkçe seslendirmeli** (Windows/Tolga) prova videosu, 12 dakika; makine sesi olduğu için teslim için değil |
-| *(ayrıca)* Video telemetni | `python araclar/telemetin.py` → [docs/teslim/telemetin.html](docs/teslim/telemetin.html) — anlatım metninden üretilir; sayaç, süre bütçesi ve ekran şeridiyle kayıt için |
-| *(ayrıca)* Tam puan planı | [docs/teslim/tam-puan-plani.html](docs/teslim/tam-puan-plani.html) · `tam-puan-plani.pdf` — sunum ve video için adım adım yapılacaklar, hazır cevaplar |
 | *(ayrıca)* Web arayüzü | `python web.py` — kayıt, giriş, ekstre yükleme, pano, rapor · [diyagramları](docs/gorunumler/08-web.md) |
 
 Diyagramların tamamı SVG olarak da depoda: `docs/c4/gorseller/` ve
@@ -457,7 +452,7 @@ gerçeklemeyi aynı koşulda karşılaştıran bir **yöntem** kurmaktır.
 
 **Gerçek dekontlar kullanıldı ama teslim edilemez.** 10 gerçek banka
 dekontu (Yapı Kredi, Garanti BBVA) incelendi ve dört mimari bulguya yol
-açtı ([docs/calisma-notlari/07-gercek-dekont-bulgulari.md](docs/calisma-notlari/07-gercek-dekont-bulgulari.md)).
+açtı.
 Dosyaların kendisi TCKN, IBAN ve ev adresi içerdiği için `.gitignore`
 ile sürüm kontrolü dışındadır. Bulgulara yalnızca **biçim** bilgisi
 girmiştir.
@@ -518,7 +513,6 @@ Bunlar testlerin ne işe yaradığının kanıtı.
 ## Dosya haritası
 
 ```
-PROJE-PLANI.md        5 günlük plan, mimari kararların gerekçesi
 README.md             kurulum ve çalıştırma
 TESLIM.md             bu dosya
 docs/adr/             24 mimari karar kaydı
@@ -526,10 +520,9 @@ docs/c4/              C1, C2, C3 + Structurizr DSL + PlantUML + SVG görseller
 docs/gorunumler/      4+1 görünümleri + durum ve akış diyagramları + SVG
 docs/kaliplar/        11 fiş, 12 kalıp
 docs/sozlukce.md      TR↔EN terim eşlemesi
-docs/teslim/          kılavuz, sunum, demo sunumu, demo planı,
-                      video metni, diyagramlar.pdf, kararlar.pdf
+docs/teslim/          kılavuz, sunum, demo sunumu,
+                      diyagramlar.pdf, kararlar.pdf
 docs/trade-off.md     13 takas ve bedelleri
-docs/calisma-notlari/ tasarım taslakları, denetim raporları, dekont bulguları
 src/finans_ajani/     kaynak kod (4 katman + bileşim kökü)
 tests/                11 klasör, her ister için ayrı
 araclar/              veri üreteçleri, doğruluk ölçer, demo, diyagram basma

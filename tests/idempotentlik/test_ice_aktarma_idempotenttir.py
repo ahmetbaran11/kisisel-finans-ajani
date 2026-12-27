@@ -1,6 +1,6 @@
 """İster 3 — "aynı ekstre iki kez işlenmez" isterinin kanıtı.
 
-Her test, PROJE-PLANI.md §6'daki üç savunma seviyesinden birini sınar.
+Her test, ADR-0009'daki üç savunma seviyesinden birini sınar.
 """
 from __future__ import annotations
 

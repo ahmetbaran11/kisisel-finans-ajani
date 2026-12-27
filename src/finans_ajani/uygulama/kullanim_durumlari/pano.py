@@ -119,6 +119,10 @@ class PanoOlustur:
             son_islemler=tuple(reversed(islemler))[:6],
         )
 
+    def harcama_mi(self, islem: Islem) -> bool:
+        """Dağılım dilimlerine giren işlem mi? (panodaki hesapla aynı ölçüt)"""
+        return self._raporcu.harcama_mi(islem)
+
     def egilim(self, son: Donem, ay_sayisi: int = 6) -> list[tuple[str, int, dict]]:
         """Son `ay_sayisi` ayın kategori toplamları, eskiden yeniye."""
         aylar = [son]

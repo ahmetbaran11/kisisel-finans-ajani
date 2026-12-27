@@ -16,6 +16,7 @@ const menuAcik = sinyal(false);
 const kurtarmaKodu = sinyal(null);
 const analizler = sinyal([]);               // yüklenen belgelerin ilerlemesi
 const analizAcik = sinyal(false);           // ilerleme penceresi
+const kategoriDetayi = sinyal(null);        // dairede tıklanan dilim
 const SON_ASAMALAR = ["BITTI", "HATA", "MODEL_YOK"];
 const bittiMi = (a) => SON_ASAMALAR.includes(a.asama);
 
@@ -23,6 +24,7 @@ const tazele = () => surum.yaz(surum.bak() + 1);
 addEventListener("hashchange", () => {
   sayfa.yaz(location.hash.slice(1) || "ana");
   menuAcik.yaz(false);
+  kategoriDetayi.yaz(null);
 });
 
 // Bir uca bağlı veri. Eski veri yenisi gelene kadar ekranda kalır; cevap
@@ -315,6 +317,40 @@ function pencere(icerik, kapat) {
   queueMicrotask(() => { if (d.isConnected) d.showModal(); });
   return d;
 }
+// ==== kategori penceresi: dairede tıklanan dilimin harcamaları ===========
+async function kategoriyiAc(kategori) {
+  const { donem: ay } = pano.bak();
+  try {
+    const v = await api("GET", `/api/islemler?donem=${ay}`);
+    // `harcama`: iade ve kendi hesaplarınız arası aktarım dilime girmez.
+    kategoriDetayi.yaz({ kategori, ay, liste: v.islemler.filter((i) =>
+      i.harcama && (i.kategori ?? "SINIFLANDIRILMAMIS") === kategori)
+      .sort((a, b) => a.kurus - b.kurus) });
+  } catch (hata) { hataGoster(hata); }
+}
+function kategoriPenceresi() {
+  const k = kategoriDetayi();
+  if (!k || !kullanici()) return null;
+  const kapat = () => kategoriDetayi.yaz(null);
+  const d = pencere(h("div", { class: "kategori-detay" },
+    h("h2", {}, nokta(k.kategori), katAdi(k.kategori)),
+    h("p", {}, `${ayAdi(k.ay)} · ${k.liste.length} harcama · `,
+      h("b", {}, tl(-k.liste.reduce((t, i) => t + i.kurus, 0)))),
+    h("ul", { tabindex: 0, "aria-label": "Harcamalar" }, k.liste.map((i) =>
+      h("li", {}, h("span", {}, i.aciklama, h("small", {}, gun(i.tarih))),
+        h("b", {}, tl(-i.kurus))))),
+    h("div", { class: "dugmeler" },
+      h("button", { class: "ana", autofocus: true, onclick: kapat }, "Kapat"),
+      h("button", { class: "ikincil", onclick: () => {
+        arama.yaz(""); suzgec.yaz(k.kategori); location.hash = "islem";
+      } }, "İşlemlerde düzelt"))), kapat);
+  d.addEventListener("click", (o) => {           // dışarı tıklayınca kapan
+    const r = d.getBoundingClientRect();
+    if (o.target === d && (o.clientX < r.left || o.clientX > r.right
+      || o.clientY < r.top || o.clientY > r.bottom)) kapat();
+  });
+  return d;
+}
 const maasiDuzenle = (m) => maasSorulari.yaz([m]);
 
 // ==== giriş ekranı =======================================================
@@ -473,7 +509,7 @@ function maasSeridi(p) {
       onclick: () => maasiDuzenle(p.maas) }, "Maaş gir"));
 }
 const dilimListesi = (p, secili) => h("ul", { class: "dilimler" },
-  p.dilimler.map((d) => h("li", {
+  p.dilimler.map((d) => h("li", { onclick: () => kategoriyiAc(d.kategori),
     onmouseenter: () => secili.yaz(d.kategori),
     onmouseleave: () => secili.yaz(null) },
     nokta(d.kategori), h("span", {}, katAdi(d.kategori)),
@@ -510,7 +546,7 @@ function anaSayfa() {
               `${tl(p.gider)} / ${tl(p.limit)}`)])),
     h("div", { class: "izgara2" },
       kart("Harcama Dağılımı", p.dilimler.length
-        ? h("div", { class: "dagilim" }, halka(p, secili),
+        ? h("div", { class: "dagilim" }, halka(p, secili, kategoriyiAc),
           dilimListesi(p, secili))
         : bos("Bu ayda harcama yok.")),
       kart("Aylık Özet", h("ul", { class: "ozet" },
@@ -654,12 +690,13 @@ function raporSayfasi() {
   if (!p) return null;
   const secili = sinyal(null);
   return [maasSeridi(p), kart(null, p.dilimler.length
-    ? h("div", { class: "rapor" }, halka(p, secili),
+    ? h("div", { class: "rapor" }, halka(p, secili, kategoriyiAc),
       h("div", { class: "tablo-kap" }, h("table", {},
         h("thead", {}, h("tr", {}, h("th", {}, "Kategori"),
           h("th", { class: "sag" }, "Tutar"), h("th", { class: "sag" },
             "Yüzde"), h("th", {}))),
-        h("tbody", {}, p.dilimler.map((d) => h("tr", {
+        h("tbody", {}, p.dilimler.map((d) => h("tr", { class: "tiklanir",
+          onclick: () => kategoriyiAc(d.kategori),
           onmouseenter: () => secili.yaz(d.kategori),
           onmouseleave: () => secili.yaz(null) },
           h("td", {}, nokta(d.kategori), katAdi(d.kategori)),
@@ -830,7 +867,7 @@ function cerceve() {
     () => {
       const uret = SAYFALAR[etkinSayfa()][2]();
       return h("div", { class: "icerik" }, uret);
-    }), analizPenceresi, maasPenceresi);
+    }), analizPenceresi, maasPenceresi, kategoriPenceresi);
 }
 
 document.getElementById("kok").append(h("div", {}, () => {

@@ -1,7 +1,7 @@
 """A0 — Sentetik ekstre üreteci.
 
 Elde gerçek banka ekstresi olmadığı için test ve değerlendirme verisi burada
-üretilir (PROJE-PLANI.md §10.3). Üreteç SABİT TOHUMLUDUR: her çalıştırmada
+üretilir. Üreteç SABİT TOHUMLUDUR: her çalıştırmada
 aynı dosyaları verir, böylece testler deterministik kalır.
 
 Bilinçli olarak "kötü huylu" satırlar da üretilir — aynı gün aynı tutarda iki
@@ -22,7 +22,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 TOHUM = 20261215
-VARSAYILAN_HEDEF = Path("veri/ornek")
+VARSAYILAN_HEDEF = Path("ciktilar/ornek")
 
 
 @dataclass(frozen=True)

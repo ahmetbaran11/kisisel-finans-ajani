@@ -4,7 +4,7 @@ import {
 
 // Halka grafik. Dilim renkleri tek bilgi taşıyıcısı DEĞİL: her ekranda
 // yanında adları ve tutarları yazan bir liste vardır.
-export function halka(pano, secili) {
+export function halka(pano, secili, ac) {
   const r = 70, cevre = 2 * Math.PI * r;
   let kayma = 0;
   const dilimler = pano.dilimler.map((d) => {
@@ -17,6 +17,13 @@ export function halka(pano, secili) {
       class: "dilim", "data-kategori": d.kategori,
       onmouseenter: () => secili.yaz(d.kategori),
       onmouseleave: () => secili.yaz(null),
+      onfocus: () => secili.yaz(d.kategori), onblur: () => secili.yaz(null),
+      onclick: () => ac(d.kategori), tabindex: 0, role: "button",
+      "aria-label": `${katAdi(d.kategori)} harcamalarını göster`,
+      onkeydown: (o) => {
+        if (o.key !== "Enter" && o.key !== " ") return;
+        o.preventDefault(); ac(d.kategori);
+      },
     });
     const aci = ((kayma + boy / 2) / cevre) * 2 * Math.PI - Math.PI / 2;
     kayma += boy;
@@ -27,7 +34,7 @@ export function halka(pano, secili) {
     return [parca, etiket];
   });
   return h("div", { class: "halka" },
-    h("svg", { viewBox: "0 0 200 200", role: "img",
+    h("svg", { viewBox: "0 0 200 200", role: "group",
       "aria-label": "Harcamaların kategorilere dağılımı" }, dilimler),
     h("div", { class: "halka-orta" }, () => {
       const d = pano.dilimler.find((x) => x.kategori === secili());

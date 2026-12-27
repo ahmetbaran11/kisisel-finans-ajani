@@ -58,7 +58,7 @@ graph LR
 
 | # | Adım | Sistem ne yapar |
 |---|---|---|
-| 1 | Kullanıcı `vakif_2026_03.csv` dosyasını tekrar klasöre kopyalar | İzleyici dosyayı görür, 2 sn durulma bekler |
+| 1 | Kullanıcı Mart ekstresini (CSV) tekrar klasöre kopyalar | İzleyici dosyayı görür, 2 sn durulma bekler |
 | 2 | İzleyici `dosya_hazir` duyurur | Facade içe aktarmayı çağırır |
 | 3 | İçe aktarma dosyanın SHA-256 özetini hesaplar | **Seviye 1** eşleşir: bu dosya daha önce işlenmiş |
 | 4 | — | Durum `ATLANDI`, veritabanına dokunulmaz |
@@ -66,7 +66,7 @@ graph LR
 
 **Sonuç:** 0 yeni kayıt, 0 LLM çağrısı. İdempotentliğin görünür kazancı.
 
-**Varyant — dosya adı farklı (`vakif_2026_03 (1).csv`):** Seviye 1 yine
+**Varyant — dosya adı farklı (sonuna "(1)" eklenmiş):** Seviye 1 yine
 eşleşir, çünkü anahtar addan değil **içerikten** üretilir.
 
 ---
@@ -77,7 +77,7 @@ eşleşir, çünkü anahtar addan değil **içerikten** üretilir.
 
 | # | Adım | Sistem ne yapar |
 |---|---|---|
-| 1 | `vakif_2026_02_03.csv` (79 satır) gelir | Seviye 1 eşleşmez: yeni dosya |
+| 1 | Şubat-Mart ekstresi (79 satır) gelir | Seviye 1 eşleşmez: yeni dosya |
 | 2 | Her satır için doğal anahtar üretilir | Normalize açıklama + tarih + tutar + yön |
 | 3 | Veritabanına "bu gruplardan kaç tane var?" sorulur | **Çok kümeli fark** |
 | 4 | Mart satırları: dosyada 1, veritabanında 1 → eklenmez | 47 satır atlanır |

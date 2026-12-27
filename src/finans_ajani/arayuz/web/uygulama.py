@@ -405,7 +405,8 @@ class WebUygulamasi:
             donem = self._donem(alan, istek.sorgu("donem"))
             return _json({
                 "islemler": [
-                    islem_json(i) for i in reversed(
+                    {**islem_json(i), "harcama": alan.pano.harcama_mi(i)}
+                    for i in reversed(
                         alan.k.islem_deposu.donem_islemleri(
                             donem.baslangic, donem.bitis))
                 ],

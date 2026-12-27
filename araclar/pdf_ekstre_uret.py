@@ -193,7 +193,7 @@ def _pdf_yaz(satirlar: list[str]) -> bytes:
     return bytes(cikti)
 
 
-def uret(hedef: Path = Path("veri/ornek")) -> Path:
+def uret(hedef: Path = Path("ciktilar/ornek")) -> Path:
     hedef.mkdir(parents=True, exist_ok=True)
     rastgele = random.Random(TOHUM)
     yol = hedef / "akdeniz_2026_03.pdf"

@@ -1,7 +1,7 @@
 # ADR-0020 — Web arayüzü: standart kütüphane WSGI, SSE ve derlemesiz ön yüz
 
 ## Durum
-**Kabul edildi** · 2026-12-25 · PROJE-PLANI'ndaki "Arayüz: yalnızca CLI"
+**Kabul edildi** · 2026-12-25 · İlk plandaki "Arayüz: yalnızca CLI"
 kararının (karar no 2) yerini alır.
 
 ## Bağlam

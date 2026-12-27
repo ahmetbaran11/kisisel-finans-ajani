@@ -10,8 +10,7 @@ JavaScript kütüphanesidir. Bu araç, belgelere zaten gömülü olan Mermaid
 kaynağını başsız (headless) bir tarayıcıda çizdirip SVG'yi alır.
 
 KAPSAM. Yalnızca TESLİM belgeleri basılır: `docs/c4/` ve
-`docs/gorunumler/`. `docs/calisma-notlari/` altındaki taslaklar
-basılmaz; onlar karar sürecinin kaydıdır, teslim edilen belge değildir.
+`docs/gorunumler/`.
 
 MERMAID KÜTÜPHANESİ DEPODA TUTULMAZ. 3,5 MB'lık bir JavaScript dosyası,
 yalnızca belge üretmek için depoya girmeyi hak etmiyor. Yolu dışarıdan

@@ -37,8 +37,9 @@ classDiagram
         <<enumeration>>
         MARKET, ULASIM, FATURA
         EGLENCE, SAGLIK, GIYIM
-        EGITIM, YEMEK, KIRA
-        GELIR, TRANSFER, DIGER
+        EGITIM, YEMEK, KANTIN
+        KIRA, TAKSIT, GELIR
+        TRANSFER, DIGER
     }
 
     class IslemYonu {

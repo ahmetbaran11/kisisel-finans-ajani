@@ -47,3 +47,20 @@ def test_klasor_eksiksiz_okunur_ve_YANLIS_siniflandirilmaz(ali, klasor):
 
 def test_ayni_ekstre_iki_bicimde_BIR_kez_sayilir(ali):
     assert len(yukle(ali, TEKRAR)) == len(KLASORLER[TEKRAR][0].kalemler)
+
+
+@pytest.mark.parametrize("klasor", list(KLASORLER))
+def test_daireye_tiklaninca_acilan_liste_dilimle_TUTAR(ali, klasor):
+    """Penceredeki harcamaların adedi ve toplamı dilimin kendisidir."""
+    yukle(ali, klasor)
+    for ay in AYLAR:
+        sorgu = {"donem": f"{YIL}-{ay:02d}"}
+        toplam, adet = Counter(), Counter()
+        for i in ali.iste("GET", "/api/islemler", sorgu=sorgu).json["islemler"]:
+            if i["harcama"]:
+                ad = i["kategori"] or "SINIFLANDIRILMAMIS"
+                toplam[ad] -= i["kurus"]
+                adet[ad] += 1
+        dilimler = ali.iste("GET", "/api/pano", sorgu=sorgu).json["dilimler"]
+        assert toplam == {d["kategori"]: d["kurus"] for d in dilimler}
+        assert adet == {d["kategori"]: d["adet"] for d in dilimler}
