@@ -1,7 +1,7 @@
 """Donem — bütçenin üzerinde hesaplandığı kapalı tarih aralığı.
 
 Ay ve hafta sınırları alan bilgisidir, altyapı değil: "mart ayı" ne
-SQLite'ın ne de CLI'ın tanımlayacağı bir şeydir. Bu yüzden burada durur.
+SQLite'ın ne de arayüzün tanımlayacağı bir şeydir. Bu yüzden burada durur.
 
 Aralık İKİ UCU DA DAHİLDİR (baslangic <= t <= bitis). Yarı açık aralık
 (bitis hariç) daha yaygındır ama rapor metninde "01.03 - 31.03" yazıp

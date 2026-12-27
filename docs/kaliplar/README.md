@@ -14,7 +14,7 @@ zorlamadan ortaya çıkan yedi kalıp daha var.
 | # | Kalıp | Hangi sorunu çözdü | Kod | Test |
 |---|---|---|---|---|
 | 1 | **Repository** | Alan modeli SQL tanımasın | [↓](#1-repository) | `tests/idempotentlik/` |
-| 2 | **Adapter** | Üç banka biçimi, tek use-case | [↓](#2-adapter) | `tests/birim/test_okuyucular.py` |
+| 2 | **Adapter** | Beş ekstre biçimi, tek use-case | [↓](#2-adapter) | `tests/birim/test_okuyucular.py` |
 | 3 | **Specification** | Bütçe kuralı veri olsun, kod olmasın | [↓](#3-specification--composite) | `tests/butce/` |
 | 4 | **Composite** | Kurallar `&` `\|` `~` ile birleşsin | [↓](#3-specification--composite) | `tests/birim/test_belirtim.py` |
 | 5 | **Command** | Düzeltme geri alınabilsin | [↓](#4-command) | `tests/birim/test_komutlar.py` |
@@ -88,8 +88,8 @@ bütçe okuyucusuna eklendi, kural okuyucusuna bir uzantı noktası açılarak.
 
 ## 4. Command
 
-**Sorun.** Kategori düzeltmesi geri alınabilmeli, ve CLI her çağrıda yeni
-bir süreç.
+**Sorun.** Kategori düzeltmesi geri alınabilmeli; sunucu yeniden
+başlatılsa bile.
 
 **Çözüm.** `Komut` protokolü (`yap`/`geri_al`), `KomutGecmisi`, ve günlük
 **diskte** (`komut_gunlugu` tablosu).
@@ -200,7 +200,7 @@ varyantlar.
 kontrolü yapmak zorunda kalır ve bu kontrol bir yerde unutulur.
 
 **Çözüm.** `VarsayilanSiniflandirici` daima `DIGER` döndürür. Aynı fikir
-`ButceRaporuUret` içinde de var: profil yoksa "hiçbir işlem kendi hesabım
+`ButceRaporuUret` içinde de var: IBAN girilmemişse "hiçbir işlem kendi hesabım
 değildir" diyen bir Belirtim takılır.
 
 **Kod.** `altyapi/siniflandirici/varsayilan.py`

@@ -243,7 +243,7 @@ class TestFacade:
         assert not sonuc.basarili
         # Mesaj, istisnadan da içe aktarma raporundan da gelebilir;
         # çağıran bunu bilmek zorunda değil.
-        assert "hiçbir adaptör tanımadı" in sonuc.mesaj
+        assert "ekstre biçimi tanınmadı" in sonuc.mesaj
 
     def test_gecmis_tutulur(self, konteyner, ornek_veri):
         konteyner.ajan.dosyayi_isle(ornek_veri / "vakif_2026_03.csv")

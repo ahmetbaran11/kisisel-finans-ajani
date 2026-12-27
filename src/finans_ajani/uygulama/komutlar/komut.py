@@ -52,7 +52,7 @@ class KomutGunlugu(Protocol):
     """Komut geçmişinin KALICI kaydı.
 
     Bellekte tutulsaydı geri alma yalnızca tek bir çalıştırma içinde işe
-    yarardı; CLI'da her komut yeni bir süreçtir. Geçmişin kalıcı olması,
+    yarardı; web'de her istek ayrı bir bağlantıdır. Geçmişin kalıcı olması,
     "dün yaptığım düzeltmeyi bugün geri al" senaryosunu mümkün kılar.
     """
 

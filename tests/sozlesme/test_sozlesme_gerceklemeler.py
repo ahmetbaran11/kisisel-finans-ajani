@@ -11,6 +11,9 @@ from pathlib import Path
 
 import pytest
 
+from finans_ajani.altyapi.siniflandirici.hafizali import (
+    HafizaliSiniflandirici,
+)
 from finans_ajani.altyapi.siniflandirici.kural_tabanli import (
     KuralTabanliSiniflandirici,
 )
@@ -28,6 +31,19 @@ class TestKuralTabanliSozlesme(SiniflandiriciSozlesmesi):
     @pytest.fixture
     def siniflandirici(self):
         return KuralTabanliSiniflandirici(KURALLAR)
+
+
+class TestSektorSozlesme(SiniflandiriciSozlesmesi):
+    @pytest.fixture
+    def siniflandirici(self):
+        return KuralTabanliSiniflandirici(
+            KURALLAR.with_name("sektor-sozcukleri.json"))
+
+
+class TestHafizaSozlesme(SiniflandiriciSozlesmesi):
+    @pytest.fixture
+    def siniflandirici(self):
+        return HafizaliSiniflandirici("bos", lambda: [])
 
 
 class TestVarsayilanSozlesme(SiniflandiriciSozlesmesi):

@@ -51,6 +51,12 @@ class KomutGecmisi:
             return GecmisDurumu.YINELENEBILIR
         return GecmisDurumu.BOS
 
+    @property
+    def geri_alinacak_hedef(self) -> str:
+        """Sıradaki geri almanın değiştireceği işlem; yoksa boş metin."""
+        kayit = self._gunluk.son_uygulanan()
+        return kayit["hedef"] if kayit else ""
+
     # --- geçişler ------------------------------------------------------
     def yap(self, komut: Komut) -> None:
         komut.calistir()

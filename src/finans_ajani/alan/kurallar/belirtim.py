@@ -279,8 +279,8 @@ class KendiHesabina(Belirtim):
     aylık toplam şişer.
 
     Kimlikler bileşim kökünden verilir, kural dosyasından değil: kendi
-    IBAN'ınız ve adınız kişisel veridir ve sürüm kontrolüne girmemelidir
-    (bkz. veri/ornek-profil.json).
+    IBAN'ınız ve adınız kişisel veridir ve sürüm kontrolüne girmemelidir.
+    Web'de Ayarlar ekranından girilir.
     """
 
     def __init__(

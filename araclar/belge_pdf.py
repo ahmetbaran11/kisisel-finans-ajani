@@ -5,7 +5,7 @@
 
 İki PDF üretilir:
   diyagramlar.pdf  — C4 ve 4+1 belgeleri, görselleriyle
-  kararlar.pdf     — takas tablosu, kalıp fişleri, 19 ADR, sözlükçe
+  kararlar.pdf     — takas tablosu, kalıp fişleri, bütün ADR'ler, sözlükçe
 
 NEDEN VAR. Belgeler Markdown'dır ve GitHub'da düzgün görünür.
 Ama bir Markdown dosyası ÇİFT TIKLAYARAK açıldığında ne görüneceği
@@ -46,7 +46,7 @@ from typing import NamedTuple
 KOK = Path(__file__).resolve().parents[1]
 TESLIM = KOK / "docs" / "teslim"
 
-# ADR dosyaları 0001'den 0019'a numaralı; elle yazmak yerine taranır,
+# ADR dosyaları 0001'den başlayarak numaralı; elle yazmak yerine taranır,
 # yoksa yeni bir ADR eklendiğinde liste sessizce geride kalır.
 _ADRLER = tuple(
     sorted(
@@ -85,12 +85,13 @@ PDFLER = (
             "docs/gorunumler/05-senaryolar.md",
             "docs/gorunumler/06-durum.md",
             "docs/gorunumler/07-akis.md",
+            "docs/gorunumler/08-web.md",
         ),
     ),
     PdfTanimi(
         "kararlar.pdf",
         "Mimari kararlar ve tasarım kalıpları",
-        "Takas tablosu, 12 kalıp, 19 ADR ve sözlükçe",
+        "Takas tablosu, 12 kalıp, bütün ADR'ler ve sözlükçe",
         # Önce NEYİN tartıldığı (takaslar), sonra NE kullanıldığı
         # (kalıplar), sonra NEDEN öyle karar verildiği (ADR'ler).
         # Şablon ve sözlükçe ek olarak sona konur.

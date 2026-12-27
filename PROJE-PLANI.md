@@ -915,7 +915,7 @@ tests/
 | # | Karar | Sonucu |
 |---|---|---|
 | 1 | **Dil: Python 3.12** | `Protocol` ile port tanımı, kalıtımsız DIP; yol haritası bu varsayımla yazıldı |
-| 2 | **Arayüz: yalnızca CLI** | Grafik arayüz kapsam dışı; katman ayrımı CLI ile daha net görünür |
+| 2 | **Arayüz: yalnızca CLI** *(ADR-0020 ve ADR-0024 ile değişti: yalnızca web)* | Grafik arayüz kapsam dışı; katman ayrımı CLI ile daha net görünür |
 | 3 | **Beş isterin beşi de yapılacak** | PDF kapsama girdi (İster 2 adıyla sayıyor); kırpma aşama değil derinlik üzerinden (§9.4) |
 | 4 | **LLM: yerel model (Ollama)** | API ücreti yok → doğruluk ölçümü gerçek çağrılarla çalışır; `temperature=0` ile S7 kararlılığı yüksek; maskeleme yine zorunlu ve gerekçesi güçlendi (§7.1) |
 | 5 | **Veri: tamamen sentetik** | A0 aşamasında ekstre üreteci yazılır; altın küme 60 işlem; sınır raporun başına yazılır (§7.2, §10.3) |

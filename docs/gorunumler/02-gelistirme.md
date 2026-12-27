@@ -23,10 +23,11 @@ src/finans_ajani/
 │   ├── siniflandirici/
 │   ├── depo/
 │   ├── gizlilik/
+│   ├── kimlik/           scrypt parola özeti
 │   └── llm/
 │
-├── arayuz/               CLI ve dosya izleyici.
-│   ├── cli/
+├── arayuz/               Web ve dosya izleyici.
+│   ├── web/              WSGI uygulaması, canlı yayın, statik/ ön yüz
 │   └── izleyici/
 │
 └── kurulum/              BİLEŞİM KÖKÜ — tek istisna, her şeyi tanır.
@@ -67,10 +68,11 @@ Bu test iki gerçek ihlal yakaladı:
 
 | Ne zaman | İhlal | Çözüm |
 |---|---|---|
-| Gün 2 | `arayuz/cli/ana.py` → `altyapi.siniflandirici.kural_tabanli` | Kural dökümü `Konteyner.kural_dokumu()`'ne taşındı |
-| Gün 3 | `arayuz/cli/ana.py` → `altyapi.llm.ollama_istemcisi` | `VARSAYILAN_MODEL` bileşim kökünden yeniden dışa verildi |
+| Gün 2 | CLI → `altyapi.siniflandirici.kural_tabanli` | Kural dökümü bileşim köküne taşındı |
+| Gün 3 | CLI → `altyapi.llm.ollama_istemcisi` | `VARSAYILAN_MODEL` bileşim kökünden yeniden dışa verildi |
 
-İkisi de "küçük bir import" gibi görünüyordu. Testin değeri burada.
+İkisi de "küçük bir import" gibi görünüyordu. Testin değeri burada. (CLI sonradan kaldırıldı:
+[ADR-0024](../adr/0024-komut-satirinin-kaldirilmasi.md); kural web için de geçerli.)
 
 ## Test ağacı — her ister için ayrı klasör
 
@@ -84,7 +86,6 @@ tests/
 ├── gizlilik/        maskelenmemiş veri modele ulaşmaz     (İster 4)
 ├── butce/           bütçe kuralları ve raporun dürüstlüğü (İster 2/4)
 ├── dogruluk/        ölçüm hattının kendisi                (İster 4)
-├── profil/          profil izolasyonu değişmezleri        (ADR-0018)
 ├── belgeler/        belge ↔ kod tutarlılığı               (İster 5)
 └── ollama/          gerçek modelle isteğe bağlı koşu
 ```

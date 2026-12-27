@@ -25,7 +25,7 @@ class OkuyucuSecici:
                 return okuyucu
         bilinen = ", ".join(o.profil_adi for o in self._okuyucular)
         raise BicimTaninmadiHatasi(
-            f"{yol.name}: hiçbir adaptör tanımadı. Bilinen profiller: {bilinen}"
+            f"{yol.name}: ekstre biçimi tanınmadı. Okunabilen biçimler: {bilinen}"
         )
 
     @property

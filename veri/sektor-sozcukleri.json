@@ -1,0 +1,126 @@
+{
+  "surum": 1,
+  "aciklama": "Sektör sözcükleri: işyerinin ADI bilinmese de ne iş yaptığını söyleyen sözcükler ('X ECZANESI', 'Y PETROL'). Yalnızca web'de, kurallar.json'dan SONRA çalışır; doğruluk ölçümüne girmez. Şirket ünvanlarında her sektörde geçen sözcükler (GIDA, TEKSTIL, TURIZM, SANAYI) bilerek YOKTUR: 'X GIDA TEKSTIL SAN TIC' ne iş yaptığını söylemez.",
+  "kurallar": [
+    {
+      "ad": "sektor-banka-masrafi",
+      "kategori": "DIGER",
+      "guven": 0.9,
+      "oncelik": 95,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "\\b(komisyon\\w*|hesap isletim\\w*|faiz\\w*|para cekme|nakit (cekim|avans)\\w*|atm|sigorta\\w*)\\b"
+      }
+    },
+    {
+      "ad": "sektor-saglik",
+      "kategori": "SAGLIK",
+      "guven": 0.92,
+      "oncelik": 80,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "\\b(eczane\\w*|eczaci\\w*|hastane\\w*|poliklini\\w*|klinik|klinigi|tip merkezi|dis hekim\\w*|agiz ve dis|dental|optik|laboratuvar\\w*|medikal|doktor\\w*|dr|muayenehane\\w*|goz (merkezi|vakfi|hastalik\\w*)|tahlil|goruntuleme|fizik tedavi|saglik ocagi|sifa|gozluk\\w*|psikolo\\w*|isitme cihaz\\w*|diyetisyen\\w*|fizyoterapi\\w*|radyoloji|ortopedi\\w*|kadin dogum|cocuk hastaliklari|cerrahi|aile hekim\\w*|goruntuleme merkezi|dis (klinig\\w*|merkezi)|agiz dis|estetik cerrah\\w*|kardiyoloji|dermatoloji|ambulans|saglik (merkezi|kabini)|asm)\\b"
+      }
+    },
+    {
+      "ad": "sektor-egitim",
+      "kategori": "EGITIM",
+      "guven": 0.9,
+      "oncelik": 80,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "\\b(okul|okulu|okullari|kolej|koleji|universite\\w*|dershane\\w*|kurs|kursu|kirtasiye\\w*|kitabev\\w*|kitapev\\w*|kitapci\\w*|yayinev\\w*|yayincilik|anaokulu|kres|kresi|kitap|kitaplari|etut|udemy|sinav\\w*|surucu kursu|ogrenci\\w*|yabanci dil|dil akademisi|egitim kurum\\w*|ozel ders|sahaf\\w*|kitaplar|kitap\\w*|english|school|academy|akademi\\w*|ingilizce|yurdu|ogretim|yks|lgs|osym|harc|harci)\\b"
+      }
+    },
+    {
+      "ad": "sektor-ulasim",
+      "kategori": "ULASIM",
+      "guven": 0.92,
+      "oncelik": 79,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "\\b(petrol\\w*|akaryakit\\w*|benzin\\w*|otogaz|taksi|taksisi|taksici\\w*|taksiler\\w*|otopark\\w*|otobus\\w*|metro istanbul|metrobus|marmaray|tcdd|hgs|ogs|otoyol\\w*|hava ?yol\\w*|airlines|feribot|rent a car|arac kiralama|oto yikama|sarj istasyon\\w*|yedek parca|oto (lastik|servis|elektrik|tamir\\w*|ekspertiz|sanayi|yag\\w*)|lastikci\\w*|scooter|istanbulkart|marti|opet|shell|vapur|iskele\\w*|motosiklet\\w*|motor servis\\w*|oto \\w+|otogar\\w*|terminal\\w*|havaalani|havalimani|airport|shuttle|dolmus\\w*|minibus\\w*|servis taksi|lastik\\w*|akucu\\w*|arac muayene\\w*|tuvturk|bisiklet\\w*|ucak bileti|car rental|garaj\\w*|cekici)\\b"
+      }
+    },
+    {
+      "ad": "sektor-diger-magaza",
+      "kategori": "DIGER",
+      "guven": 0.85,
+      "oncelik": 45,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "\\b(elektronik|mobilya\\w*|nalbur\\w*|hirdavat\\w*|kuafor\\w*|berber\\w*|guzellik|kozmetik|parfumeri|otel|oteli|hotel|cicekci\\w*|kuyumcu\\w*|pet ?shop|veteriner\\w*|noter\\w*|kargo|kuru temizleme|oyuncak\\w*|elektrikci\\w*|tesisatci\\w*|aksesuar\\w*|hali yikama|cicekcilik|cicek\\w*|zuccaciye|hediyelik\\w*|emlak\\w*|pansiyon|kuaforu|pet dunyasi|tekel urun\\w*|saat|taki|avukat\\w*|hukuk|muhasebe\\w*|musavir\\w*|insaat\\w*|hafriyat\\w*|cam balkon|perde\\w*|hali|matbaa\\w*|fotograf\\w*|bilgisayar\\w*|telefoncu\\w*|beyaz esya|servisi|tamir\\w*|anahtar\\w*|boya\\w*|avize\\w*|aydinlatma|hamam\\w*|spa|masaj|guzellik salonu|nakliyat\\w*|temizlik|vergi dairesi|trafik cezasi|bagis\\w*|vakfi|dernegi|tekstil sanayi|petshop|cicek|yikama|optimum avm)\\b"
+      }
+    },
+    {
+      "ad": "sektor-yemek",
+      "kategori": "YEMEK",
+      "guven": 0.9,
+      "oncelik": 70,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "\\b(restoran\\w*|restaurant|restorant|lokanta\\w*|kebap\\w*|kebab\\w*|doner|donerci\\w*|pide|pideci\\w*|lahmacun\\w*|kofte|kofteci\\w*|cigkofte\\w*|pastane\\w*|patisserie|borek|borekci\\w*|simit|simitci\\w*|firin|firini|cafe|kafe|kahve|kahveci\\w*|kahvalti\\w*|coffee|bistro|burger|pizza\\w*|meyhane\\w*|corbaci\\w*|tantuni|waffle|dondurma\\w*|baklava\\w*|tatlici\\w*|cay bahcesi|ocakbasi|yemek|corba\\w*|tatli\\w*|sofrasi|cay ocagi|cay evi|kebabi|donerci|izgara\\w*|balikci\\w*|cigerci\\w*|mangal\\w*|kunefe\\w*|pastahane\\w*|unlu mamul\\w*|catering|kokorec\\w*|midyeci\\w*|kahvesi|cafesi|et lokantasi|balik evi|cikolata\\w*|chocolate|durum|durumcu\\w*|manti|steakhouse|pub|bar|salep|boza|tatlisi|muhallebi\\w*|sutlac|profiterol|dondurmaci\\w*|kumpir|gozleme\\w*|sushi|steak|grill|mutfak|mutfagi|roastery|espresso|tostcu\\w*|bufe tost|kavurma\\w*|iskembe\\w*|cay salonu|nargile\\w*|lounge|fast food|fried chicken|tavukcu\\w*|ev yemekleri|pilavci\\w*|kokorecci\\w*|makarna\\w*|noodle|bakery|ekmek\\w*)\\b"
+      }
+    },
+    {
+      "ad": "sektor-eglence",
+      "kategori": "EGLENCE",
+      "guven": 0.9,
+      "oncelik": 78,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "\\b(sinema\\w*|tiyatro\\w*|konser\\w*|muze|muzesi|bowling|playstation|lunapark|internet cafe|spor salonu|hali saha|fitness|gym|kultur merkezi|gosteri merkezi|bilet\\w*|gise|bilardo|playstation cafe|steam|spotify|netflix|cinemaximum|aquapark|su parki|hayvanat bahcesi|oyun salonu|tema park\\w*|paintball|stadyum\\w*|mac|yuzme havuzu|havuz|plaj|beach|tekne turu|kart racing|karting|yoga|pilates|tenis|spor (kulubu|merkezi)|kulup|kulubu|festival\\w*|gosteri|lunapark|eglence|oyun|kamp alani|milli park|kayak merkezi|buz pateni|escape room|kacis oyunu)\\b"
+      }
+    },
+    {
+      "ad": "sektor-giyim",
+      "kategori": "GIYIM",
+      "guven": 0.88,
+      "oncelik": 60,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "\\b(giyim|ayakkabi\\w*|konfeksiyon|triko|terzi|butik\\w*|moda|canta\\w*|gelinlik\\w*|cocuk giyim|ic giyim|kundura\\w*|addax|tekstil konfeksiyon|bebe|corap\\w*|tesettur|deri|kiyafet\\w*|kumas\\w*|elbise\\w*|abiye|gomlek\\w*|jeans|kot|sneaker\\w*|shoes|fashion|triko\\w*|tuhafiye\\w*|ic camasir\\w*|takim elbise)\\b"
+      }
+    },
+    {
+      "ad": "sektor-market",
+      "kategori": "MARKET",
+      "guven": 0.9,
+      "oncelik": 50,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "\\b(market|marketi|marketler\\w*|marketcilik|supermarket\\w*|hipermarket\\w*|grossmarket|bakkal\\w*|manav|manavi|kasap|kasabi|sarkuteri|kuruyemis\\w*|tekel|bufe\\w*|damacana|su istasyonu|sebze|meyve|sarkuteri\\w*|sut urunleri|peynir\\w*|yumurta\\w*|migros|a101|carrefour\\w*|gida paz\\w*|baharat\\w*|pazari|koy urunleri|sut|sutcu\\w*|zeytin\\w*|bal|balci|yufka\\w*|organik|et urunleri|tavuk ciftligi|su bayii|icecek|gida toptan\\w*|semt pazari|hal|toptan gida)\\b"
+      }
+    },
+    {
+      "ad": "banka-subesi",
+      "kategori": "DIGER",
+      "guven": 0.7,
+      "oncelik": 10,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "^\\w+ subesi( \\d+)*( \\w+){0,2}$"
+      }
+    },
+    {
+      "ad": "sektor-diger-belirli",
+      "kategori": "DIGER",
+      "guven": 0.88,
+      "oncelik": 85,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "\\b(veteriner\\w*|yapi market|teknoloji market|(hali|koltuk) yikama|elektrikci\\w*|beyaz esya|cam balkon|vergi dairesi|trafik cezasi|kuru temizleme|elektronik)\\b"
+      }
+    },
+    {
+      "ad": "sektor-kantin",
+      "kategori": "KANTIN",
+      "guven": 0.95,
+      "oncelik": 82,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "\\bkantin\\w*"
+      }
+    }
+  ]
+}

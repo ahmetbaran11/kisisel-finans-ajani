@@ -1,4 +1,4 @@
-"""KlasorIzleyici — Observer özneси (İster 3, hattın 1. adımı).
+"""KlasorIzleyici — Observer öznesi (İster 3, hattın 1. adımı).
 
 NEDEN YOKLAMA (polling) VE NEDEN BU KADAR BASİT: işletim sistemi dosya
 olayları (ReadDirectoryChangesW / inotify) platforma bağlıdır ve harici
@@ -87,7 +87,7 @@ class KlasorIzleyici:
         """Bir tur yoklar ve HAZIR olan dosyaları duyurur.
 
         Döngü kurmaz: ne zaman çağrılacağına çağıran karar verir. Testler
-        bunu doğrudan çağırır, CLI bir uyku döngüsü içinde.
+        bunu doğrudan çağırır, web sunucusu bir arka plan döngüsünde.
         """
         simdi = self._saat.simdi()
         hazirlar: list[DosyaOlayi] = []

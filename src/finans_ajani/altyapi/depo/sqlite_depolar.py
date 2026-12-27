@@ -149,6 +149,20 @@ class SqliteIslemDeposu:
         sorgu += " ORDER BY tarih, ordinal"
         return [satirdan_islem(s) for s in self._b.execute(sorgu, parametreler)]
 
+    def ekstre_islemleri(self, icerik_ozeti: str) -> list[Islem]:
+        from finans_ajani.altyapi.depo.esleyiciler import satirdan_islem
+
+        return [satirdan_islem(s) for s in self._b.execute(
+            "SELECT * FROM islem WHERE kaynak_ekstre_ozeti = ?",
+            (icerik_ozeti,))]
+
+    def kaynaktan_siniflandirilanlar(self, kaynak: str) -> list[Islem]:
+        from finans_ajani.altyapi.depo.esleyiciler import satirdan_islem
+
+        return [satirdan_islem(s) for s in self._b.execute(
+            "SELECT * FROM islem WHERE kategori_kaynagi = ? "
+            "AND kategori IS NOT NULL ORDER BY tarih, ordinal", (kaynak,))]
+
     def kategori_guncelle(
         self, islem_anahtari: str, kategori, guven, kaynak
     ) -> None:
@@ -163,6 +177,15 @@ class SqliteIslemDeposu:
                 islem_anahtari,
             ),
         )
+
+    def sil(self, islem_anahtarlari: Iterable[str]) -> int:
+        silinen = 0
+        for parca in _parcala(list(islem_anahtarlari)):
+            yer = ",".join("?" * len(parca))
+            silinen += self._b.execute(
+                f"DELETE FROM islem WHERE islem_anahtari IN ({yer})", parca
+            ).rowcount
+        return silinen
 
     def tumu(self) -> list[Islem]:
         from finans_ajani.altyapi.depo.esleyiciler import satirdan_islem

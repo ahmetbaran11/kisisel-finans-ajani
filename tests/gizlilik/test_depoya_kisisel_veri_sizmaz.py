@@ -28,7 +28,6 @@ KOK = Path(__file__).resolve().parents[2]
 TANINAN_HESAPLAR = {
     "TR330006100519786457841326",   # üreteçlerin sahte hesabı
     "TR870009900123456789012345",   # PDF üretecinin sahte hesabı
-    "TR000000000000000000000000",   # veri/ornek-profil.json şablonu
 }
 TANINAN_KIMLIKLER = {
     "12345678901",                  # maskeleme testlerinin sahte TCKN'si

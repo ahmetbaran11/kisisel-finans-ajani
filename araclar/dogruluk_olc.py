@@ -257,7 +257,7 @@ def main() -> int:
     if argumanlar.maskeleme_bedeli:
         # T-1: maskelemenin doğruluğa bedeli VARSAYILMAZ, ölçülür.
         # maskele=False YALNIZCA burada kullanılır; üretim yolunda
-        # (CLI, konteyner_kur) maskeleme her zaman açıktır.
+        # (web, konteyner_kur) maskeleme her zaman açıktır.
         for etiket, maskeli in (("maskeli", True), ("MASKESİZ", False)):
             halka = llm_halkasi_kur(
                 tur, argumanlar.model, maskele=maskeli, sure_butcesi_sn=20.0

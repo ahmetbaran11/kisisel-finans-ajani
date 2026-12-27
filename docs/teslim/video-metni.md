@@ -80,7 +80,7 @@ metin uzarsa belgedeki süre iddiası da güncellenmek zorunda.
 > Üçüncüsü **altyapı**: SQLite, CSV ve PDF okuyucuları, Ollama istemcisi.
 > Yani dış dünya burada.
 >
-> Dördüncüsü **arayüz**: komut satırı ve klasör izleyici.
+> Dördüncüsü **arayüz**: web sayfası ve klasör izleyici.
 >
 > Kritik kural şu: **oklar yalnızca içeri bakar.** Dıştaki katman içtekini
 > çağırabilir, içteki dıştakini çağıramaz. Bu bir temenni değil, denetlenen
@@ -89,7 +89,7 @@ metin uzarsa belgedeki süre iddiası da güncellenmek zorunda.
 > süiti kırar.
 >
 > Bir tanesini özellikle söyleyeyim: **arayüz katmanının altyapıya
-> bakması yasak.** Komut satırı kodu doğrudan SQLite'a dokunamaz. Buna
+> bakması yasak.** Web kodu doğrudan SQLite'a dokunamaz. Buna
 > ihtiyaç duyarsanız bir port açmanız gerekir. Bu kural yazılı değil,
 > test edilmiş bir kuraldır — unutulduğunda kimse hatırlatmaz, test
 > kırılır.
@@ -123,13 +123,13 @@ metin uzarsa belgedeki süre iddiası da güncellenmek zorunda.
 > arasında olmalı, sonuç hangi kaynaktan geldiğini damgalamalı, aynı
 > girdiye aynı cevabı vermeli, karar veremiyorsa bunu açıkça söylemeli.
 >
-> Bu testi **beş gerçekleme** geçiyor: kural tabanlı, yapay zekâ tabanlı,
-> zincir, maskeleyen sarmalayıcı ve varsayılan. Beşi de aynı testten
-> geçiyor, çünkü beşi de aynı sözleşmeyi imzalıyor.
+> Bu testi **altı gerçekleme** geçiyor: kural tabanlı, yapay zekâ tabanlı,
+> zincir, hafıza, maskeleyen sarmalayıcı ve varsayılan. Altısı da aynı testten
+> geçiyor, çünkü altısı da aynı sözleşmeyi imzalıyor.
 >
 > Sonucu şudur: kullanım durumu kodunda "hangisi takılı?" diye soran tek
-> bir satır yoktur. Hangi sınıflandırıcının çalışacağı komut satırından
-> seçilir, bileşim kökünde kurulur. Bağımlılığı Tersine Çevirme ilkesi
+> bir satır yoktur. Hangi sınıflandırıcının çalışacağı bileşim kökünde
+> seçilir ve orada kurulur. Bağımlılığı Tersine Çevirme ilkesi
 > teorik bir laf değil; burada **değiştirilebilirlik** olarak karşılığı
 > var.
 
@@ -279,7 +279,7 @@ metin uzarsa belgedeki süre iddiası da güncellenmek zorunda.
 
 [SÖYLE]
 
-> 19 mimari karar kaydı var; hocanın alt sınırı dörttü. Ama sayı önemli
+> 24 mimari karar kaydı var; hocanın alt sınırı dörttü. Ama sayı önemli
 > değil — içinde ne yazdığı önemli. İkisini açayım.
 >
 > **ADR-0006: kalıcılık için Repository, ORM yok.** Bunu seçtim çünkü
@@ -311,8 +311,8 @@ metin uzarsa belgedeki süre iddiası da güncellenmek zorunda.
 
 [SÖYLE]
 
-> Toparlayayım. Sayılar: 2319 test geçiyor, satır kapsamı %89, 12 tasarım
-> kalıbı, 19 mimari karar kaydı, 14 diyagram. **Harici çalışma-zamanı
+> Toparlayayım. Sayılar: 2700 test geçiyor, satır kapsamı %92, 12 tasarım
+> kalıbı, 24 mimari karar kaydı, 17 diyagram. **Harici çalışma-zamanı
 > bağımlılığı yok** — yalnızca Python standart kütüphanesi.
 >
 > Şimdi yapılmayanları söyleyeyim, çünkü bence bir teslimin en değerli

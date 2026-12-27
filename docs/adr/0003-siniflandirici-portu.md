@@ -53,12 +53,12 @@ geçemezdi ve port yalan söylemiş olurdu.
 ## Sonuçlar
 
 **İyi.** `IslemleriSiniflandir` use-case'inin kaynağında "kural" ve "LLM"
-kelimeleri **hiç geçmiyor**. Dizilim bir CLI parametresi
-(`--dizilim kural|llm|hibrit`); use-case değişmiyor.
+kelimeleri **hiç geçmiyor**. Dizilim bileşim kökünde bir
+parametredir (`kural`, `llm`, `hibrit`); use-case değişmiyor.
 
 **İyi.** Sözleşme testi bir taban sınıf (Template Method); yeni bir
-gerçekleme eklemek, testi *miras almak* demek. Beş gerçekleme aynı
-testten geçiyor: kural, varsayılan, zincir, LLM, maskeleyen LLM — artı
+gerçekleme eklemek, testi *miras almak* demek. Altı gerçekleme aynı
+testten geçiyor: kural, varsayılan, zincir, hafıza, LLM, maskeleyen LLM — artı
 kasten bozuk "kaotik" istemciler.
 
 **Kötü.** Kapalı sözlük esnek değil: yeni kategori eklemek enum

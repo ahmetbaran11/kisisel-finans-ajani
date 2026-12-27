@@ -32,7 +32,7 @@ geçsin.* Yani bağımlılığın yönü denetlenebilir olmalı.
 ## Karar
 
 Dört katman: `alan/` (saf iş kuralları) → `uygulama/` (use-case ve portlar)
-→ `altyapi/` (portların gerçeklemeleri) ve `arayuz/` (CLI, izleyici).
+→ `altyapi/` (portların gerçeklemeleri) ve `arayuz/` (web, izleyici).
 Bağımlılık **daima içe** akar. `kurulum/` bileşim kökü, bu kuralın tek
 istisnasıdır: her şeyi tanır çünkü işi bağlamaktır.
 

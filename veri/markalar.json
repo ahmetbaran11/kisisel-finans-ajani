@@ -1,0 +1,86 @@
+{
+  "surum": 1,
+  "aciklama": "Türkiye'de yaygın zincirler. Yerel model bu adları bilmiyor (ölçüldü: KOTON, OPET, PENTI -> 'bilinmiyor'), kart harcamasının çoğu ise bunlarda. Ad yalnızca açıklamanın BAŞINDA aranır; 'SOK', 'FILE', 'MAVI' gibi kısa adlar metnin ortasında başka anlama gelir. Yalnızca web'de çalışır, doğruluk ölçümüne girmez. Gündelik sözcük ya da soyadı olan markalar (MAVI, KARACA, CAGRI) yalnızca ardından mağaza numarası geliyorsa ya da ad orada bitiyorsa eşleşir; kalanı modele gider.",
+  "kurallar": [
+    {
+      "ad": "marka-market",
+      "kategori": "MARKET",
+      "guven": 0.95,
+      "oncelik": 90,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "^((iyzico|paytr|param|sipay|moka|craftgate|paycell|garantipay|masterpass)[^a-z0-9]+)?((sok|a ?101|migros|macrocenter|carrefour\\w*|hakmar|tarim kredi|happy center|onur market|kim market|mopas|metro (market|gross?\\w*|toptanci)|bizim toptan|yunus market|altunbilekler|basgimpa|pehlivanoglu|ozdilek|getir(?! ?yemek)|istegelsin|banabi)\\b|(bim|file|adese|cagri)(?=[^a-z0-9]*(a[^a-z0-9]*s\\b|\\d|$|com\\b|avm\\b|magaza)))"
+      }
+    },
+    {
+      "ad": "marka-yemek",
+      "kategori": "YEMEK",
+      "guven": 0.95,
+      "oncelik": 95,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "^((iyzico|paytr|param|sipay|moka|craftgate|paycell|garantipay|masterpass)[^a-z0-9]+)?((starbucks|kahve dunyasi|mado|mc ?donald\\w*|burger king|popeyes|kfc|dominos|domino s|little caesars|pizza hut|sbarro|komagene|oses|hd iskender|tavuk dunyasi|kofteci yusuf|kofteci ramiz|simit sarayi|gloria jeans|caribou|espressolab|arabica|big ?chefs|midpoint|baydoner|usta donerci|bereket doner|yemek ?sepeti|getir ?yemek|trendyol ?yemek|migros ?yemek|tikla gelsin|nusret|gunaydin et|cigkoftem|subway|arbys|krispy kreme|bolulu hasan|hafiz mustafa|faruk gulluoglu)\\b|(iskender)(?=[^a-z0-9]*(\\d|$|com\\b|avm\\b|magaza)))"
+      }
+    },
+    {
+      "ad": "marka-ulasim",
+      "kategori": "ULASIM",
+      "guven": 0.95,
+      "oncelik": 80,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "^((iyzico|paytr|param|sipay|moka|craftgate|paycell|garantipay|masterpass)[^a-z0-9]+)?((opet|shell|petrol ofisi|aytemiz|total ?energies|lukoil|alpet|sunpet|turkiye petrolleri|tppd|moil|kadoil|bitaksi|bolt eu|uber|binbin|istanbulkart|belbim|ankarakart|izmirim|kentkart|ispark|thy|turk hava|turkish airl\\w*|ajet|anadolujet|sunexpress|corendon|kamil koc|metro turizm|pamukkale turizm|obilet|enuygun|trugo|zes|esarj|tcdd)\\b|(bp|total|bolt|marti|pegasus|varan|budo|ido)(?=[^a-z0-9]*(\\d|$|com\\b|avm\\b|magaza)))"
+      }
+    },
+    {
+      "ad": "marka-eglence",
+      "kategori": "EGLENCE",
+      "guven": 0.95,
+      "oncelik": 80,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "^((iyzico|paytr|param|sipay|moka|craftgate|paycell|garantipay|masterpass)[^a-z0-9]+)?((netflix|spotify|youtube|hbo|blutv|exxen|tod tv|amazon prime|prime video|steam\\w*|playstation|disney ?plus|sony interactive|xbox|nintendo|epic games|riot\\w*|twitch|google play|cinemaximum|paribu cineverse|cinema ?pink|biletix|bubilet|biletinial|apple com bill)\\b|(disney|gain|mubi|passo)(?=[^a-z0-9]*(\\d|$|com\\b|avm\\b|magaza)))"
+      }
+    },
+    {
+      "ad": "marka-saglik",
+      "kategori": "SAGLIK",
+      "guven": 0.95,
+      "oncelik": 80,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "^((iyzico|paytr|param|sipay|moka|craftgate|paycell|garantipay|masterpass)[^a-z0-9]+)?((acibadem|medical ?park|medicana|medipol|liv hospital|florence nightingale|dunyagoz|atasun|opmar)\\b|(memorial)(?=[^a-z0-9]*(\\d|$|com\\b|avm\\b|magaza)))"
+      }
+    },
+    {
+      "ad": "marka-giyim",
+      "kategori": "GIYIM",
+      "guven": 0.95,
+      "oncelik": 80,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "^((iyzico|paytr|param|sipay|moka|craftgate|paycell|garantipay|masterpass)[^a-z0-9]+)?((lc ?w\\w*|lcw\\w*|koton|flo magaza\\w*|defacto|de facto|colins|colin s|ltb|zara|bershka|pull bear|stradivarius|h m|deichmann|derimod|hotic|kinetix|penti|suwen|kigili|altinyildiz|beymen|boyner|ipekyol|nike|adidas|skechers|sportive|superstep|in street|lumberjack|panco|ebebek|decathlon)\\b|(mavi|mango|hm|flo|damat|vakko|twist|puma|civil)(?=[^a-z0-9]*(\\d|$|com\\b|avm\\b|magaza)))"
+      }
+    },
+    {
+      "ad": "marka-egitim",
+      "kategori": "EGITIM",
+      "guven": 0.95,
+      "oncelik": 80,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "^((iyzico|paytr|param|sipay|moka|craftgate|paycell|garantipay|masterpass)[^a-z0-9]+)?((d r|dr store|kidega|kitapyurdu|bkm kitap|idefix|nezih|udemy|coursera|duolingo|cambly)\\b)"
+      }
+    },
+    {
+      "ad": "marka-diger",
+      "kategori": "DIGER",
+      "guven": 0.95,
+      "oncelik": 80,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "^((iyzico|paytr|param|sipay|moka|craftgate|paycell|garantipay|masterpass)[^a-z0-9]+)?((trendyol(?! ?yemek)|hepsiburada|hepsipay|n11|amazon(?! prime)|pttavm|ciceksepeti|temu|aliexpress|shein|gittigidiyor|watsons|gratis|rossmann|eve kozmetik|sephora|flormar|yves rocher|teknosa|media ?markt|vatan bilgisayar|itopya|incehesap|ikea|koctas|bauhaus|tekzen|english home|madame coco|dogtas|kelebek mobilya|vestel|arcelik|miniso|tchibo|yurtici kargo|aras kargo|mng kargo|surat kargo|ptt)\\b|(karaca|bellona|istikbal|beko)(?=[^a-z0-9]*(\\d|$|com\\b|avm\\b|magaza)))"
+      }
+    }
+  ]
+}

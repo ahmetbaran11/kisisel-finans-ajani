@@ -15,11 +15,11 @@ workspace "Kisisel Finans Otomasyon Ajani" "Clean Architecture ile ekstre isleme
 
         ajan = softwareSystem "Kisisel Finans Otomasyon Ajani" "Ekstreleri okur, siniflandirir, butceye gore raporlar" {
 
-            cli = container "CLI uygulamasi" "Tek surec" "Python 3.12" {
+            web = container "Web sunucusu" "Tek surec, WSGI" "Python 3.12" {
 
                 # --- arayuz ---
                 izleyici  = component "KlasorIzleyici" "Observer oznesi: 'su dosya hazir' der, okumaz" "arayuz/izleyici"
-                konsol    = component "CLI" "Alt komutlar" "arayuz/cli"
+                sunum     = component "WebUygulamasi" "JSON API, canli yayin, is kuyrugu" "arayuz/web"
 
                 # --- uygulama: use-case ---
                 facade    = component "FinansAjani" "Facade: adimlari sirala, birlestirme" "uygulama"
@@ -46,22 +46,22 @@ workspace "Kisisel Finans Otomasyon Ajani" "Clean Architecture ile ekstre isleme
                 kok       = component "Konteyner (bilesim koku)" "Her seyi taniyan TEK yer" "kurulum" { tags "Bilesim Koku" }
             }
 
-            db = container "finans.db" "Islemler, ekstreler, komut gunlugu" "SQLite" { tags "Veri" }
+            db = container "finans.db" "Kullanici basina bir tane: islemler, ekstreler, komut gunlugu" "SQLite" { tags "Veri" }
             klasor = container "Izlenen klasor" "Gelen ekstreler" "Dosya sistemi" { tags "Veri" }
-            ayar = container "Yapilandirma" "kurallar.json, butce.json, profil.json" "JSON" { tags "Veri" }
+            ayar = container "Yapilandirma" "kurallar.json, markalar.json, odeme-kurallari.json" "JSON" { tags "Veri" }
         }
 
         # --- C1 / C2 iliskileri ---
-        kullanici -> konsol "komut verir"
+        kullanici -> sunum "tarayicidan kullanir"
         kullanici -> klasor "ekstre dosyasi birakir"
         banka -> kullanici "ekstre uretir (kullanici indirir)"
-        cli -> db "okur/yazar"
-        cli -> klasor "yoklar (1 sn)"
-        cli -> ayar "okur"
-        cli -> llm "MASKELENMIS istem gonderir"
+        web -> db "okur/yazar"
+        web -> klasor "yoklar (1 sn)"
+        web -> ayar "okur"
+        web -> llm "MASKELENMIS istem gonderir"
 
         # --- C3: use-case -> port (ASLA use-case -> adaptor) ---
-        konsol -> facade "cagirir"
+        sunum -> facade "cagirir"
         izleyici -> facade "bildirir (port uzerinden)"
         facade -> iceAktar "1. adim"
         facade -> siniflan "2. adim"
@@ -99,7 +99,7 @@ workspace "Kisisel Finans Otomasyon Ajani" "Clean Architecture ile ekstre isleme
             include *
             autolayout tb
         }
-        component cli "C3-Bilesen" {
+        component web "C3-Bilesen" {
             include *
             autolayout tb
         }

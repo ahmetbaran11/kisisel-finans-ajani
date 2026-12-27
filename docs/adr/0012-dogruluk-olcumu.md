@@ -108,7 +108,7 @@ olmadığı doğrulandı, ama **varsayılanın `kural` kalması** kararı artık
 daha güçlü bir temele oturuyor: hibrit daha doğru (79% > 72%) olsa da
 işlem başına ~1,2 saniye ve çalışan bir Ollama sunucusu istiyor; kural
 0,01 saniyede ve bağımlılıksız çalışıyor. Varsayılanın bağımlılıksız
-yol olması bilinçli bir tercihtir — hibrit `--dizilim hibrit` ile bir
+yol olması bilinçli bir tercihtir — hibrit, dizilim seçilerek bir
 bayrak uzaklıkta.
 
 **Ölçümün kendisinde yakalanan kusur.** `araclar/dogruluk_olc.py`

@@ -9,15 +9,15 @@
 graph TB
     subgraph makine ["Kullanıcının bilgisayarı · Windows 11"]
         subgraph surec ["Python 3.12 süreci"]
-            app["finans_ajani<br/><i>CLI / izleyici</i>"]
+            app["finans_ajani<br/><i>web, izleyici</i>"]
         end
         subgraph ollama_s ["Ollama servisi (isteğe bağlı)"]
             model["qwen2.5:7b<br/><i>GPU: RTX 4060</i>"]
         end
         subgraph fs ["Dosya sistemi"]
-            db[("veri/finans.db<br/><i>SQLite</i><br/>profil başına bir tane")]
-            gelen["veri/gelen/<br/><i>izlenen klasör</i>"]
-            ayar["veri/*.json<br/><i>kurallar, bütçe, profil</i>"]
+            db[("finans.db<br/><i>SQLite</i><br/>kişi başına bir tane")]
+            gelen["--izle klasörü<br/><i>izlenen klasör</i>"]
+            ayar["veri/*.json<br/><i>kurallar, markalar</i>"]
         end
     end
 
@@ -44,12 +44,12 @@ dinler; dışarıdan erişilemez. Yine de maskeleme uygulanır
 ([ADR-0010](../adr/0010-maskeleme.md)): gizlilik sınırı ağ sınırı değil,
 port sınırıdır.
 
-**Ollama zorunlu değil.** `--dizilim kural` ile sistem LLM'siz tam
-çalışır; `tests/ollama/` model inmemişse kendini atlar.
+**Ollama zorunlu değil.** Kapalıysa kural halkası tek başına
+çalışır, tanınmayanlar model açılınca tamamlanır; `tests/ollama/` model inmemişse kendini atlar.
 
-**Profiller diskte ayrı klasörlerde.** `veri/profiller/<ad>/` altında
-her kişinin kendi `finans.db` ve `profil.json` dosyası durur. Bu klasör
-tamamen `.gitignore`'dadır: gerçek kişilerin banka verisi sürüm
+**Kullanıcılar diskte ayrı klasörlerde.** `veri/kullanicilar/` altında her
+kullanıcının rastgele adlı bir klasörü ve kendi `finans.db` dosyası durur.
+Bu klasör tamamen `.gitignore`'dadır: gerçek kişilerin banka verisi sürüm
 kontrolüne girmez.
 
 **Kurulum = dosya kopyalama.** Harici bağımlılık yok

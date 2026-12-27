@@ -12,13 +12,13 @@ komutla doğrulanabilir.
 
 | | |
 |---|---|
-| Kaynak kod | 6826 satır, 76 dosya |
-| Test kodu | 5664 satır, 42 dosya |
-| **Test sonucu** | **2319 geçiyor**, 17 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
+| Kaynak kod | 9897 satır, 99 dosya |
+| Test kodu | 6791 satır, 55 dosya |
+| **Test sonucu** | **2700 geçiyor**, 18 atlanıyor, 1 bilinen kusur (xfail) — Ollama testleri gerçek `qwen2.5:7b` ile koştu; sunucu ya da model yoksa o 96 test kendiliğinden atlanır |
 | Statik denetim | `pyflakes` temiz |
-| Test kapsamı | **%89** satır kapsamı (3104 satırın 344'sı test edilmiyor) — ayrıntı aşağıda |
+| Test kapsamı | **%92** satır kapsamı (4833 satırın 372'si test edilmiyor) — ayrıntı aşağıda |
 | Harici bağımlılık | **Yok** (yalnızca standart kütüphane) |
-| ADR sayısı | 19 (hocanın alt sınırı 4) |
+| ADR sayısı | 24 (hocanın alt sınırı 4) |
 | Tasarım kalıbı | 12 (hocanın istediği 4 dâhil) |
 
 ### İster → kanıt haritası
@@ -30,10 +30,10 @@ atıf verilirse süit kırılır.
 | Hocanın isteri | Kod | Testi | Kararı |
 |---|---|---|---|
 | **1** — Clean Architecture, tek port, iki gerçekleme aynı sözleşmeyi geçer | `src/finans_ajani/uygulama/portlar/siniflandirici.py` | `tests/sozlesme/sozlesme_temeli.py` (S1-S10) · `tests/mimari/test_bagimlilik_yonu.py` | ADR-0001, ADR-0003 |
-| **2** — Repository, Specification, Command, Adapter | `src/finans_ajani/altyapi/depo/` · `src/finans_ajani/uygulama/komutlar/kategori_duzelt.py` · `src/finans_ajani/altyapi/okuyucu/` | `tests/birim/` · `tests/komut/` | ADR-0005 - ADR-0008 · `docs/kaliplar/README.md` |
+| **2** — Repository, Specification, Command, Adapter | `src/finans_ajani/altyapi/depo/` · `src/finans_ajani/uygulama/komutlar/kategori_duzelt.py` · `src/finans_ajani/altyapi/okuyucu/` | `tests/birim/test_komutlar.py` · `tests/birim/test_pdf_okuyucu.py` | ADR-0005 - ADR-0008 · `docs/kaliplar/README.md` |
 | **3** — Ayrı hat aşamaları, idempotent içe aktarma | `src/finans_ajani/uygulama/kullanim_durumlari/ekstreyi_ice_aktar.py` · `src/finans_ajani/arayuz/izleyici/klasor_izleyici.py` | `tests/idempotentlik/` | ADR-0009, ADR-0011 |
 | **4** — Doğruluk karşılaştırması, maskeleme | `araclar/dogruluk_olc.py` · `veri/altin_kume.csv` · `src/finans_ajani/altyapi/gizlilik/desen_maskeleyici.py` | `tests/dogruluk/` · `tests/gizlilik/` | ADR-0010, ADR-0012, ADR-0017 |
-| **5** — C4, 4+1, trade-off, en az 4 ADR | — | `tests/belgeler/` | `docs/c4/` · `docs/gorunumler/` · `docs/trade-off.md` · `docs/adr/` (19 ADR) |
+| **5** — C4, 4+1, trade-off, en az 4 ADR | — | `tests/belgeler/` | `docs/c4/` · `docs/gorunumler/` · `docs/trade-off.md` · `docs/adr/` (24 ADR) |
 
 Her isterin ayrıntısı aşağıdaki kendi bölümündedir.
 
@@ -54,10 +54,11 @@ Yukarıdaki beş ister projenin kendi isterleridir. Bunların yanında dersin
 | *(ayrıca)* Demo planı | [docs/teslim/demo-plani.md](docs/teslim/demo-plani.md) — 5 dk canlı demo + 15 dk video |
 | 2–3 slaytlık sunum dosyası | [docs/teslim/demo-sunumu.html](docs/teslim/demo-sunumu.html) · `demo-sunumu.pdf` (3 slayt) |
 | *(ayrıca)* Geniş sunum | [docs/teslim/sunum.html](docs/teslim/sunum.html) — 17 slayt, mimari savunma için |
-| *(ayrıca)* Kullanım kılavuzu | [docs/teslim/kilavuz.html](docs/teslim/kilavuz.html) — 14 bölüm |
+| *(ayrıca)* Kullanım kılavuzu | [docs/teslim/kilavuz.html](docs/teslim/kilavuz.html) — 12 bölüm |
 | *(ayrıca)* Prova videosu | `python araclar/video_rehber.py` → `ciktilar/rehber-video.mp4` — anlatım metninden üretilen, Türkçe altyazılı ve **Türkçe seslendirmeli** (Windows/Tolga) prova videosu, 12 dakika; makine sesi olduğu için teslim için değil |
 | *(ayrıca)* Video telemetni | `python araclar/telemetin.py` → [docs/teslim/telemetin.html](docs/teslim/telemetin.html) — anlatım metninden üretilir; sayaç, süre bütçesi ve ekran şeridiyle kayıt için |
 | *(ayrıca)* Tam puan planı | [docs/teslim/tam-puan-plani.html](docs/teslim/tam-puan-plani.html) · `tam-puan-plani.pdf` — sunum ve video için adım adım yapılacaklar, hazır cevaplar |
+| *(ayrıca)* Web arayüzü | `python web.py` — kayıt, giriş, ekstre yükleme, pano, rapor · [diyagramları](docs/gorunumler/08-web.md) |
 
 Diyagramların tamamı SVG olarak da depoda: `docs/c4/gorseller/` ve
 `docs/gorunumler/gorseller/`. Üreten araç `araclar/diyagram_bas.py`.
@@ -66,8 +67,8 @@ Diyagramların tamamı SVG olarak da depoda: `docs/c4/gorseller/` ve
 
 | PDF | İçindekiler |
 |---|---|
-| `docs/teslim/diyagramlar.pdf` | C4 ve 4+1 belgeleri, 14 diyagram görseliyle — 33 sayfa |
-| `docs/teslim/kararlar.pdf` | Takas tablosu, 12 kalıp (11 fiş — Specification ile Composite birlikte çalıştıkları için tek fişte), 19 ADR, sözlükçe — 42 sayfa |
+| `docs/teslim/diyagramlar.pdf` | C4 ve 4+1 belgeleri, 17 diyagram görseliyle — 36 sayfa |
+| `docs/teslim/kararlar.pdf` | Takas tablosu, 12 kalıp (11 fiş — Specification ile Composite birlikte çalıştıkları için tek fişte), 24 ADR, sözlükçe — 52 sayfa |
 
 Üreten araç `araclar/belge_pdf.py`; çeviricisinin kendi testleri `tests/birim/test_belge_cevirici.py` içinde.
 
@@ -94,8 +95,8 @@ python -m pyflakes src araclar tests
 | Bağımlılık daima içe akıyor | `tests/mimari/test_bagimlilik_yonu.py` — AST ile import denetimi |
 | Use-case gerçeklemeyi tanımıyor | `IslemleriSiniflandir` kaynağında "kural"/"LLM" kelimeleri **geçmiyor** |
 | Tek port, çok gerçekleme | `uygulama/portlar/siniflandirici.py` (S1–S10) |
-| **İkisi aynı testten geçiyor** | `tests/sozlesme/` — **1608 test**, Template Method ile |
-| Dizilim çalışma anında seçilir | `--dizilim kural \| llm \| hibrit` |
+| **İkisi aynı testten geçiyor** | `tests/sozlesme/` — **1796 test**, Template Method ile |
+| Dizilim çalışma anında seçilir | `kural`, `llm`, `hibrit` — `araclar/demo.py` adım 5 |
 
 **Diyagram:** [C3 bileşen](docs/c4/c3-bilesen.md) — bütün oklar portlara
 gider, use-case'ten altyapıya doğrudan ok yoktur.
@@ -105,9 +106,9 @@ gider, use-case'ten altyapıya doğrudan ok yoktur.
 
 **Göstermek için:**
 ```powershell
-$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana siniflandir --dizilim hibrit --istemci sahte
+python araclar/demo.py
 ```
-Çıktıdaki zincir adı sarma sırasını gösterir:
+Dördüncü ve beşinci adımdaki zincir adı sarma sırasını gösterir:
 `zincir(kural-tabanli -> maskeleyen(llm(...)) -> varsayilan)`
 
 ---
@@ -131,9 +132,9 @@ Null Object. **Kalıp fişleri:** [docs/kaliplar/](docs/kaliplar/README.md)
 
 **Göstermek için (Specification'ın kazancı):**
 ```powershell
-$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana butce
+python araclar/demo.py
 ```
-"Eğlence (abonelikler hariç)" kaleminin kapsamı JSON'da tanımlıdır; bu
+Yedinci adımdaki raporda bütçe satırları görünür. "Eğlence (abonelikler hariç)" kaleminin kapsamı JSON'da tanımlıdır; bu
 kuralı değiştirmek **kod değişikliği değildir**.
 
 ---
@@ -148,11 +149,11 @@ kuralı değiştirmek **kod değişikliği değildir**.
 | Adımlar ayrı | İzleyici testleri veritabanına **hiç** dokunmaz; Facade testleri izleyiciyi **hiç** çalıştırmaz |
 | İzleyici işlemciyi tanımıyor | `tests/hat/` → `test_izleyici_ajani_tanimaz` |
 | Facade sıralar, birleştirmez | `uygulama/ajan.py` |
-| **İçe aktarma idempotent** | `tests/idempotentlik/` — üç seviye ayrı ayrı |
+| **İçe aktarma idempotent** | `tests/idempotentlik/` — üç seviye ayrı ayrı; dördüncüsü `tests/web/test_mukerrer.py` |
 | Yarım dosya okunmaz | Durulma mekanizması, `tests/hat/TestDurulma` |
 
-**Üç seviye:** dosya SHA-256 → banka referans anahtarı → doğal anahtar +
-ordinal. **Çok kümeli fark** sayesinde aynı gün aynı kafede içilen iki
+**Dört seviye:** dosya SHA-256 → banka referans anahtarı → doğal anahtar +
+ordinal → başka hesaptaki aynı ekstre. **Çok kümeli fark** sayesinde aynı gün aynı kafede içilen iki
 kahve korunur, ama dosya tekrarı eklenmez.
 
 **Ölçülen senaryolar:**
@@ -164,35 +165,26 @@ kahve korunur, ama dosya tekrarı eklenmez.
 | Örtüşen dönem (Şubat-Mart) | 79 okundu, **32 eklendi**, 47 atlandı |
 | Aynı işlemler, farklı banka biçimi | **0 eklendi** |
 | Düzeltilmiş ekstre | `MUTABAKAT_GEREKLI`, fark −782,13 TL, satır silinmedi |
+| Aynı ekstre, başka hesap adı | **0 eklendi**, kullanıcıya bildirildi |
 | İki gerçek kahve | **İkisi de korundu** (ordinal 1 ve 2) |
 
 **Karar:** [ADR-0009](docs/adr/0009-idempotentlik.md),
-[ADR-0011](docs/adr/0011-hat-ve-observer.md)
+[ADR-0023](docs/adr/0023-ekstre-duzeyinde-mukerrer.md),
+[ADR-0011](docs/adr/0011-hat-ve-observer.md),
+[ADR-0024](docs/adr/0024-komut-satirinin-kaldirilmasi.md)
 
 **Göstermek için:**
 ```powershell
-$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana izle veri/gelen
+python web.py --izle C:/ekstreler --kullanici ahmet
 ```
 
-İzlenen klasöre bir ekstre düştüğünde hat kendiliğinden çalışır ve her
-adımı rapor eder:
+(`ahmet`, web'de kayıtlı kullanıcı adıdır.) Klasöre bir ekstre bırakıldığında
+belge kendiliğinden **Belgelerim** listesine düşer; ilerleme penceresi,
+sınıflandırma ve pano elle yüklemedekiyle aynıdır
+(`tests/web/test_klasorden.py`).
 
-```
-  [GELDI] vakif_2026_03.csv (2780 bayt)
-1 tur tarandı, 1 dosya işlendi.
-
-Hat geçmişi:
-  [+] vakif_2026_03.csv
-      içe aktarma [vakif-csv]: okunan 47, eklenen 47, atlanan 0 (TAMAMLANDI)
-      sınıflandırma: 47 aday → 45 karar, 2 karar yok
-      kaynaklar: KURAL 45, VARSAYILAN 2
-      rapor 2026-03: gider 17017,97 TRY, 2 bütçe aşıldı
-        ! Eğlence (abonelikler hariç): 1799,61 TRY / 800,00 TRY
-        ! Büyük harcamalar (500 TL üstü): 11153,72 TRY / 5000,00 TRY
-```
-
-Aynı dosya ikinci kez düşerse `atlanan`/`ATLANDI` satırı görünür ve
-sınıflandırma hiç çalışmaz — idempotentliğin görünür kazancı.
+Aynı dosya ikinci kez düşerse yeniden işlenmez ve sınıflandırma hiç
+çalışmaz — idempotentliğin görünür kazancı.
 
 ---
 
@@ -214,7 +206,21 @@ Değerlendirme bölümü (n=43), **gerçek model** (`qwen2.5:7b`, Ollama):
 | yalnız llm | **100%** | 65% | 65% | 0 | 127,8 s |
 | **hibrit** | **100%** | 79% | **79%** | 0 | 50,7 s |
 
-Bant kırılımı:
+**Web'in katmanlı zinciri ayrı bir kümede ölçüldü.** Kurallar yazıldıktan
+sonra hiç değiştirilmeyen 46 uydurma satır
+(`python araclar/web_dogruluk.py --istemci ollama`):
+
+| Dizilim (n=46) | Kapsam | İsabet | Doğruluk |
+|---|---|---|---|
+| yalnız kural (`kurallar.json`) | 30% | 86% | 43% |
+| yalnız model | 100% | 59% | 59% |
+| web zinciri, model kapalı | 76% | 100% | 83% |
+| **web zinciri, model açık** | **100%** | **93%** | **93%** |
+
+Satırları da kuralları da proje yazarı yazdı; gerçek ekstrede sonuç daha
+düşük çıkabilir ([ADR-0022](docs/adr/0022-kendiliginden-siniflandirma.md)).
+
+Yukarıdaki 43 satırlık kümenin bant kırılımı:
 
 | Dizilim | kolay | kural-kör | ikisi-kör | tuzak | kesik |
 |---|---|---|---|---|---|
@@ -319,20 +325,20 @@ python -m coverage run --source=src -m pytest --ignore=tests/ollama -q
 python -m coverage report
 ```
 
-**Toplam: %89** (3104 satır, 344'sı kapsanmıyor).
+**Toplam: %92** (4833 satır, 372'si kapsanmıyor).
 
 Asıl söyleyici olan toplam değil, KATMAN DAĞILIMI:
 
 | Katman | Satır | Kapsam |
 |---|---|---|
-| `uygulama/` — kullanım durumları, portlar | 626 | **%97** |
-| `kurulum/` — bileşim kökü | 206 | **%97** |
-| `alan/` — iş kuralları, değer nesneleri | 497 | **%96** |
-| `arayuz/` — CLI, izleyici | 502 | %87 |
-| `altyapi/` — okuyucular, depo, LLM, PDF | 1273 | %82 |
+| `uygulama/` — kullanım durumları, portlar | 997 | **%97** |
+| `kurulum/` — bileşim kökü | 248 | **%99** |
+| `alan/` — iş kuralları, değer nesneleri | 641 | **%96** |
+| `arayuz/` — web, izleyici | 814 | %93 |
+| `altyapi/` — okuyucular, depo, LLM, PDF | 2133 | %88 |
 
-Dağılımın yönü Clean Architecture'ın beklediği yöndür: **içeri gidildikçe
-kapsam artar.** İş kuralları saf ve bağımlılıksız olduğu için kolay
+Dağılımın yönü Clean Architecture'ın beklediği yöndür: **içerisi
+dışarıdan daha iyi sınanır.** İş kuralları saf ve bağımlılıksız olduğu için kolay
 sınanır; dış halka dosya biçimi, ağ ve tarayıcı gibi sınanması pahalı
 şeylere dokunur. Bu bir savunma değil, ölçülen olgunun mimariyle
 uyuştuğunun kaydıdır.
@@ -341,61 +347,37 @@ uyuştuğunun kaydıdır.
 
 | Dosya | Kapsam | Neden |
 |---|---|---|
-| `altyapi/okuyucu/pdf_dusuk_seviye.py` | %58 | Elde yazılan PDF ayrıştırıcı. PDF'in pek çok kodlama/sıkıştırma dalı var; sınanan, gerçek dekontlarda görülenler. Görülmemiş dallar sentetik veriyle sınanabilirdi ama o test, gerçeği değil kendi kurgusunu doğrulardı |
-| `altyapi/llm/ollama_istemcisi.py` | %33 | Bu ölçüm `--ignore=tests/ollama` ile alındı; o 96 test dahil edildiğinde rakam yükselir. Ollama'lı tam ölçüm çok uzun sürdüğü için ayrı koşulmadı ve **buradaki sayı olduğu gibi bırakıldı** — düzeltilmiş gibi göstermek yanlış olurdu |
+| `altyapi/okuyucu/pdf_dusuk_seviye.py` | %71 | Elde yazılan PDF ayrıştırıcı. PDF'in pek çok kodlama/sıkıştırma dalı var; sınanan, gerçek dekontlarda görülenler. Görülmemiş dallar sentetik veriyle sınanabilirdi ama o test, gerçeği değil kendi kurgusunu doğrulardı |
+| `altyapi/llm/ollama_istemcisi.py` | %40 | Bu ölçüm `--ignore=tests/ollama` ile alındı; o 96 test dahil edildiğinde rakam yükselir. Ollama'lı tam ölçüm çok uzun sürdüğü için ayrı koşulmadı ve **buradaki sayı olduğu gibi bırakıldı** — düzeltilmiş gibi göstermek yanlış olurdu |
 
-## Ek — Kişi profilleri (ADR-0018)
+## Ek — Komut satırının kaldırılması (ADR-0024)
 
-İsterlerin dışında, teslimden sonra eklendi. Her kişi kendi
-veritabanıyla izlenir; izolasyon **bağlantı düzeyinde**dir.
+Program önce komut satırıyla yazıldı, web sonradan eklendi. Web bütün işi
+görmeye başlayınca komut satırı ve ona özgü kişi profilleri söküldü.
 
-```powershell
-$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana profil olustur ahmet --klasor C:/ekstreler/ahmet
-```
-
-```powershell
-$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana analiz-et ahmet
-```
-
-**Neden ayrı veritabanı, tek veritabanında `profil_id` yerine?** Karar
-ölçümle alındı: çok kullanıcılı kullanım denendi ve mantıksal ayrımın
-iki kaçağı gözlendi — aynı içerikli ekstreyi ikinci kişi yüklediğinde
-sessizce sıfır işlem alıyordu, ve `rapor` hesap verilmediğinde bütün
-hesapları birleştiriyordu. Ayrı veritabanında ikisi de yok olur.
-
-Bu, projenin kendi ilkesinin tekrarıdır: bağımlılık yönünü yoruma değil
-teste bıraktık, çünkü kural olarak yazılan şey ihlal edilir. İzolasyonu
-da "her sorgunun hatırlaması gereken bir şey" olmaktan çıkardık.
-
-| Değişmez | Test |
+| Soru | Cevap |
 |---|---|
-| Bir profil diğerinin işlemlerini göremez | `test_bir_profil_digerinin_islemlerini_GOREMEZ` |
-| Aynı dosya iki profile de yüklenebilir | `test_AYNI_dosya_iki_profile_de_yuklenebilir` (gerileme) |
-| Profil içi idempotentlik korunur | `test_profil_ICINDE_idempotentlik_korunur` |
-| Profil silinince diğeri sağlam | `test_bir_profil_silinince_digeri_saglam_kalir` |
-| `..` gibi ad klasör dışına çıkamaz | `TestProfilAdi` |
-| Listeleme IBAN/ad basmaz | `test_ozet_IBAN_basmaz` |
-| `veri/profiller/` sürüm kontrolü dışında | `test_profiller_koku_surum_kontrolu_disinda` |
+| Çekirdekte ne değişti? | `alan/` ve `uygulama/` davranışı **değişmedi** |
+| Dosya izleme isteri ne oldu? | İzleyici web'e bağlandı; `KlasorIzleyici` aynı kaldı, yalnızca yeni bir dinleyici yazıldı |
+| Kişi ayrımı ne oldu? | Kişi başına ayrı veritabanı sürüyor, artık parolalı web kullanıcısıyla (ADR-0021) |
+| Bedeli | Terminalden tek adım koşturulamıyor |
 
-**Alan modeli değişmedi.** Profil `kurulum/` katmanında yaşar; bir
-dağıtım kavramıdır, iş kuralı değil. `alan/` ve `uygulama/` profilden
-habersizdir.
-
-**Bedeli:** profiller arası (hane halkı) toplam mümkün değil (T-13).
+Bir sunum adaptörünün sökülüp çekirdeğin yerinde kalması, katman ayrımının
+kâğıt üzerinde olmadığını gösterir.
 
 ---
 
 ## Ek — Rapor PDF çıktısı (ADR-0019)
 
-`rapor --pdf DOSYA` raporu ekrana basar **ve** dosyaya yazar. Bu ek,
+Web'deki **Rapor Oluştur** düğmesi dönem raporunu PDF olarak verir. Bu ek,
 mimari testinin kâğıt üzerinde kalmadığının kanıtı olduğu için burada
 anlatılıyor.
 
-**Önce yanlışı yazıldı.** İlk gerçeklemede CLI, PDF yazıcıyı doğrudan
-import etti. `tests/mimari` bunu reddetti:
+**Önce yanlışı yazıldı.** İlk gerçeklemede (o zamanki) CLI, PDF yazıcıyı
+doğrudan import etti. `tests/mimari` bunu reddetti:
 
 ```
-arayuz\cli\ana.py: arayuz -> altyapi (finans_ajani.altyapi.yazici.pdf_yazici)
+CLI: arayuz -> altyapi (finans_ajani.altyapi.yazici.pdf_yazici)
 ```
 
 Kural şudur: `arayuz` katmanı `altyapi`'yı tanıyamaz, yalnızca bileşim
@@ -434,7 +416,7 @@ değerlendirme koşuluyla birlikte yazılı.
 | **C4** | [docs/c4/](docs/c4/README.md) | C1, C2, C3 · C4 (Code) bilinçli dışarıda ([ADR-0016](docs/adr/0016-c4-kod-duzeyi.md)) |
 | **4+1 görünümleri** | [docs/gorunumler/](docs/gorunumler/README.md) | Beşi de + durum diyagramları |
 | **Trade-off tablosu** | [docs/trade-off.md](docs/trade-off.md) | 13 takas, her birinde bedel |
-| **ADR (≥4)** | [docs/adr/](docs/adr/README.md) | **19 ADR** — hepsi Bağlam / Karar / Sonuçlar yapısında, 2'si red kaydı (ADR-0013, ADR-0014) |
+| **ADR (≥4)** | [docs/adr/](docs/adr/README.md) | **24 ADR** — hepsi Bağlam / Karar / Sonuçlar yapısında, 2'si red kaydı (ADR-0013, ADR-0014) |
 | Kalıp fişleri | [docs/kaliplar/](docs/kaliplar/README.md) | 12 kalıp |
 | Sözlükçe | [docs/sozlukce.md](docs/sozlukce.md) | TR↔EN eşlemesi dâhil |
 
@@ -461,7 +443,7 @@ haber verir.
 araç inmemiş bir modeli istemeye devam etti ve her işlem `VARSAYILAN`'a
 düştü. Tablo LLM'i **%0 kapsamla** gösterdi — yani araç "ölçemedim"
 demedi, yanlış ölçtü. Sabit artık bileşim kökünden okunuyor. Aynı hata
-daha önce `ana.py`'de iki kez yakalanmıştı; üçüncüsü buydu.
+daha önce komut satırı kodunda iki kez yakalanmıştı; üçüncüsü buydu.
 
 **Ollama testleri süiti yavaşlatıyor.** Model inikken `tests/ollama/`
 yaklaşık 6,5 dakika sürüyor (96 test, her biri gerçek çıkarım). Model
@@ -481,12 +463,23 @@ ile sürüm kontrolü dışındadır. Bulgulara yalnızca **biçim** bilgisi
 girmiştir.
 
 **Kendi hesabına transfer ayıklaması kullanıcı girdisi bekliyor.**
-Mekanizma hazır (`veri/ornek-profil.json`), ama kendi IBAN bilgisi
-olmadan çalışmaz. Profil yoksa rapor bunu **söylüyor**; sessizce sıfır
-varsaymıyor.
+Kullanıcı kendi IBAN'larını web'de **Ayarlar** sayfasına yazmazsa hesapları
+arasındaki transferler gider sayılabilir.
 
-**Eşzamanlılık kapsam dışı.** Tek kullanıcı, tek süreç varsayıldı. İki
-içe aktarmanın aynı anda koşması desteklenmiyor; `UNIQUE` kısıtları
+**Kişi adı ancak banka onu ayrı bir alanda verirse maskelenir.** IBAN, TC
+kimlik, kart ve telefon desenle her yerde bulunur; kişi adının deseni
+yoktur. Yalnızca açıklama metninde geçen bir ad modele gidebilir. Model
+aynı bilgisayarda çalıştığı için veri dışarı çıkmaz, ama maskeleme bu
+noktada eksiktir.
+
+**Web arayüzü yerel kullanım içindir.** `wsgiref` üretim sunucusu değildir,
+trafik şifresiz HTTP'dir ve finans verisi diskte şifreli durmaz. Ön yüzün
+JavaScript'i otomatik testle değil, tarayıcıda elle denendi
+([ADR-0020](docs/adr/0020-web-arayuzu.md), [ADR-0021](docs/adr/0021-kimlik-ve-kullanici-veritabani.md),
+[ADR-0022](docs/adr/0022-kendiliginden-siniflandirma.md)).
+
+**Eşzamanlı içe aktarma yok.** Web sunucusu belgeleri tek işçiyle sırayla
+işler. Aynı veritabanına iki ayrı sürecin yazması desteklenmiyor; `UNIQUE` kısıtları
 veritabanı düzeyinde son savunma olarak duruyor.
 
 **Taranmış PDF okunamaz.** Metin katmanı olmayan görüntü-PDF'ler
@@ -502,7 +495,7 @@ Bunlar testlerin ne işe yaradığının kanıtı.
 | Hata | Nasıl yakalandı | Sonuç |
 |---|---|---|
 | **Türkçe I/İ tuzağı:** banka "MIGROS" yazıyor, kural `migros` arıyor | Sınıflandırma 47'de 30'da kalıyordu | `katla()` eklendi, 45'e çıktı; anahtar sürümü 1→2 |
-| **CLI altyapıyı import ediyor** (iki kez) | `tests/mimari/` | Bileşim köküne taşındı |
+| **CLI altyapıyı import ediyor** (iki kez) | `tests/mimari/` | Bileşim köküne taşındı (CLI sonradan kaldırıldı, ADR-0024) |
 | **`kanal = EFT` bütün kategorileri eziyordu** | Geliştirme bölümü ölçümü | Öncelik 80→45; ilke [ADR-0017](docs/adr/0017-varsayilan-yanliligi.md) ile teste bağlandı |
 | **Sahte LLM her işleme "YEMEK" diyordu** | Doğruluk %15 çıktı | İstemin tamamı yerine yalnızca açıklama satırı okunuyor |
 | **Altın küme ayrımı sıraya göreydi** | Geliştirme kümesinde zor bant yoktu | Katmanlı ayrıma geçildi |
@@ -511,7 +504,7 @@ Bunlar testlerin ne işe yaradığının kanıtı.
 | **Facade karantinayı başarılı sayıyordu** | `tests/hat/` | İçe aktarmanın kendi başarı tanımı kullanılıyor |
 | **Ollama testleri sunucu açılınca patlıyordu** | `ollama serve` sonrası | "Sunucu kapalı" ile "model inmemiş" ayrı teşhis |
 | **Hat, işlediği ayı değil bugünü raporluyordu** | Belgedeki komutlar tek tek çalıştırıldı | Mart ekstresi Aralık raporu basıyordu: hep "0,00 TL". `IceAktarmaSonucu` artık dönemi taşıyor |
-| **`HatGecmisi` toplanıyor ama hiç gösterilmiyordu** | ADR-0011'in "hafifletir" iddiası sınandı | `izle` artık her dosyanın hattan geçişini yazıyor |
+| **`HatGecmisi` toplanıyor ama hiç gösterilmiyordu** | ADR-0011'in "hafifletir" iddiası sınandı | Geçmiş kullanıcıya gösterilir oldu; bugün web'deki ilerleme penceresi bu işi görüyor |
 | **Belgelerdeki satır sayıları bayattı** | Sayılar yeniden sayıldı | 5103→6105 kaynak, 2579→3458 test satırı |
 | **İzlenen klasör sürüm kontrolüne dâhildi** | Depoya girecek dosyalar tarandı | Belgeler "ekstreni `veri/gelen/`'e bırak" diyor; gerçek ekstre commit'lenebilirdi. `.gitignore` düzeltildi ve `tests/gizlilik/test_depoya_kisisel_veri_sizmaz.py` ile teste bağlandı |
 | **Eklediğim sözleşme testi Ollama'sız patlıyordu** | Sunucu kapalıyken tam süit koşuldu | `test_gercek_model_SOZLESMEYI_saglar`'a `@ollama_gerekir` koymayı unutmuşum: diğer 95 test atlanırken o patlıyordu. Bir testin ortamı yokken atlanmak yerine kırılması, süiti taşınmaz yapar |
@@ -528,7 +521,7 @@ Bunlar testlerin ne işe yaradığının kanıtı.
 PROJE-PLANI.md        5 günlük plan, mimari kararların gerekçesi
 README.md             kurulum ve çalıştırma
 TESLIM.md             bu dosya
-docs/adr/             19 mimari karar kaydı
+docs/adr/             24 mimari karar kaydı
 docs/c4/              C1, C2, C3 + Structurizr DSL + PlantUML + SVG görseller
 docs/gorunumler/      4+1 görünümleri + durum ve akış diyagramları + SVG
 docs/kaliplar/        11 fiş, 12 kalıp

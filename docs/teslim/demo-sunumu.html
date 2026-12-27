@@ -129,7 +129,7 @@
       </div>
     </div>
     <div>
-      <div class="katman"><b>arayuz</b> <span class="ok">CLI, klasör izleyici</span></div>
+      <div class="katman"><b>arayuz</b> <span class="ok">web, klasör izleyici</span></div>
       <div class="katman"><b>uygulama</b> <span class="ok">kullanım durumları + <u>portlar</u></span></div>
       <div class="katman"><b>alan</b> <span class="ok">iş kuralları — hiçbir şeye bağlı değil</span></div>
       <div class="katman" style="border-style:dashed"><b>altyapi</b> <span class="ok">SQLite, CSV/PDF okuyucu, Ollama</span></div>
@@ -147,9 +147,9 @@
     <tbody>
       <tr><td><b>1</b></td><td>Clean Architecture; use-case tek porta bağlı; iki sınıflandırıcı aynı sözleşmeyi geçer</td><td>Sözleşme testi S1–S10</td></tr>
       <tr><td><b>2</b></td><td>Repository, Specification, Command, Adapter</td><td>12 kalıp, 11 fiş</td></tr>
-      <tr><td><b>3</b></td><td>Ayrı hat aşamaları; içe aktarma idempotent</td><td>Üç seviyeli mükerrer koruması</td></tr>
+      <tr><td><b>3</b></td><td>Ayrı hat aşamaları; içe aktarma idempotent</td><td>Dört seviyeli mükerrer koruması</td></tr>
       <tr><td><b>4</b></td><td>İki yöntemin doğruluğu ölçülür; kişisel veri maskelenir</td><td>Dört ölçü + fail-closed</td></tr>
-      <tr><td><b>5</b></td><td>C4, 4+1, trade-off, en az 4 ADR</td><td>14 diyagram, 13 takas, 19 ADR</td></tr>
+      <tr><td><b>5</b></td><td>C4, 4+1, trade-off, en az 4 ADR</td><td>17 diyagram, 13 takas, 24 ADR</td></tr>
     </tbody>
   </table>
   <div class="altbilgi">Kişisel Finans Otomasyon Ajanı</div>
@@ -165,17 +165,19 @@
   <table>
     <thead><tr><th style="width:30%">Özellik</th><th>Ne yapar</th></tr></thead>
     <tbody>
+      <tr><td><b>Web arayüzü</b></td>
+          <td>Kayıt ve giriş, ekstre yükleme, canlı pano; ekstrede maaş yoksa <b>sorar</b></td></tr>
       <tr><td><b>Çok biçimli içe aktarma</b></td>
-          <td>CSV ve PDF ekstreler; üç banka biçimi — yenisi <b>bir sınıf + bileşim kökünde bir satır</b> (Adapter)</td></tr>
+          <td>CSV ve PDF ekstreler; beş ekstre biçimi — yenisi <b>bir sınıf + bileşim kökünde bir satır</b> (Adapter)</td></tr>
       <tr><td><b>Mükerrer koruması</b></td>
-          <td>Aynı ekstre iki kez yüklenirse hiçbir satır ikiye katlanmaz — üç ayrı seviyede</td></tr>
+          <td>Aynı ekstre iki kez yüklenirse hiçbir satır ikiye katlanmaz — dört ayrı seviyede</td></tr>
       <tr><td><b>İki sınıflandırıcı</b></td>
-          <td>Kural → yapay zekâ → varsayılan zinciri; dizilim komut satırından değişir</td></tr>
+          <td>Kural → yapay zekâ → varsayılan zinciri; çağıran kod değişmeden takılır</td></tr>
       <tr><td><b>Gizlilik</b></td>
           <td>Modele giden metinde IBAN, TC kimlik, kart ve telefon maskelenir. Maskeleme
               patlarsa <span class="vurgu">model hiç çağrılmaz</span></td></tr>
       <tr><td><b>Düzelt / geri al</b></td>
-          <td>Yanlış kategori elle düzeltilir, geri alınır, yinelenir (Command)</td></tr>
+          <td>Yanlış kategori elle düzeltilir, geri alınır (Command)</td></tr>
       <tr><td><b>Bütçe ve rapor</b></td>
           <td>Dönem raporu ekrana ya da <b>PDF</b>'e; bütçe aşımı uyarısı</td></tr>
       <tr><td><b>Doğruluk ölçümü</b></td>
@@ -184,10 +186,10 @@
   </table>
 
   <div class="dort">
-    <div class="sayi-kutu"><div class="buyuk-sayi">2319</div><div class="etiket">test geçiyor</div></div>
-    <div class="sayi-kutu"><div class="buyuk-sayi">%89</div><div class="etiket">satır kapsamı</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">2700</div><div class="etiket">test geçiyor</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">%92</div><div class="etiket">satır kapsamı</div></div>
     <div class="sayi-kutu"><div class="buyuk-sayi">12</div><div class="etiket">tasarım kalıbı</div></div>
-    <div class="sayi-kutu"><div class="buyuk-sayi">19</div><div class="etiket">mimari karar kaydı</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">24</div><div class="etiket">mimari karar kaydı</div></div>
   </div>
 
   <div class="kutu dikkat" style="margin-top:4px">

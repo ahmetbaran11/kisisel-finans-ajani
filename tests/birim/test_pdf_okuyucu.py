@@ -173,7 +173,7 @@ class TestGuvenliReddetme:
 
 class TestMetinKatmani:
     def test_pdf_olmayan_reddedilir(self):
-        with pytest.raises(PdfOkunamadi, match="%PDF"):
+        with pytest.raises(PdfOkunamadi, match="geçerli bir PDF"):
             metni_cikar(b"merhaba")
 
     def test_sifreli_pdf_reddedilir(self):

@@ -7,18 +7,16 @@ Amacı, kılavuzu okumadan sistemin NE YAPTIĞINI göstermektir. Her adımda
 bilerek "başarısız" görünür (mükerrer dosya reddi gibi) çünkü asıl
 anlatılmak istenen odur.
 
-GEÇİCİ bir klasörde çalışır: sizin veritabanınıza, profillerinize ya da
+GEÇİCİ bir klasörde çalışır: sizin web hesabınıza ya da
 `veri/` altındaki dosyalara DOKUNMAZ. Çıkınca her şeyi siler.
 """
 
 from __future__ import annotations
 
-import contextlib
-import io
-import re
 import shutil
 import sys
 import tempfile
+from dataclasses import fields
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
@@ -27,16 +25,25 @@ sys.path.insert(0, str(KOK / "src"))
 sys.path.insert(0, str(KOK))
 
 from finans_ajani.alan.deger_nesneleri.islem_yonu import IslemYonu  # noqa: E402
-from finans_ajani.arayuz.cli.ana import main  # noqa: E402
+from finans_ajani.alan.deger_nesneleri.kategori_kodu import (  # noqa: E402
+    KategoriKodu,
+)
 from finans_ajani.altyapi.gizlilik.desen_maskeleyici import (  # noqa: E402
     DesenMaskeleyici,
 )
 from finans_ajani.kurulum.konteyner import (  # noqa: E402
     Dizilim,
+    konteyner_kur,
     siniflandirici_kur,
 )
 from finans_ajani.altyapi.siniflandirici.varsayilan import (  # noqa: E402
     VarsayilanSiniflandirici,
+)
+from finans_ajani.uygulama.komutlar.kategori_duzelt import (  # noqa: E402
+    KategoriDuzeltKomutu,
+)
+from finans_ajani.uygulama.kullanim_durumlari.butce_raporu_uret import (  # noqa: E402,E501
+    donemi_coz,
 )
 from finans_ajani.uygulama.portlar.siniflandirici import (  # noqa: E402
     SiniflandirmaIstegi,
@@ -59,32 +66,55 @@ def baslik(metin: str, neden: str = "") -> None:
     print("=" * 70)
 
 
-def komut(db: Path, *argumanlar: str) -> int:
-    """CLI'ı gerçek haliyle çağırır ve komutu ekranda gösterir."""
-    print(f"\n$ finans {' '.join(argumanlar)}\n")
-    return main(["--veritabani", str(db), *argumanlar])
+def ice_aktar(k, yol: Path) -> None:
+    sonuc = k.ice_aktar.calistir(yol, hesap_id="ev")
+    print(f"  durum    : {sonuc.durum.value}")
+    print(f"  okunan   : {sonuc.okunan}")
+    print(f"  eklenen  : {sonuc.eklenen}")
+    if sonuc.mesaj:
+        print(f"  açıklama : {sonuc.mesaj}")
 
 
-def komut_yakala(db: Path, *argumanlar: str) -> tuple[int, str]:
-    """CLI'ı çağırır ama çıktıyı EKRANA basmaz, döndürür.
+def rapor_satirlari(rapor) -> list[str]:
+    """Ekrana ve PDF'e AYNI satırlar gider."""
+    satirlar = [f"DÖNEM RAPORU — {rapor.donem}",
+                f"{rapor.islem_sayisi} işlem", ""]
+    satirlar += [f"{s.ad:<14}{str(s.toplam):>16}{s.adet:>5}"
+                 for s in rapor.kategoriler]
+    satirlar += ["-" * 35, f"{'GİDER':<14}{str(rapor.gider):>16}",
+                 f"{'GELİR':<14}{str(rapor.gelir):>16}"]
+    if rapor.bilinmeyen_adet:
+        satirlar.append(f"[!] {rapor.bilinmeyen_adet} işlem sınıflandırılmamış "
+                        f"({rapor.bilinmeyen_gider}); dağılıma dahil değil")
+    satirlar += ["", "BÜTÇE"]
+    satirlar += [f"{b.kalem.ad:<30}{str(b.harcanan):>14} / "
+                 f"{str(b.limit):>12}  {b.seviye}" for b in rapor.butceler]
+    return satirlar
 
-    İki yerde gerekiyor: işlem anahtarını çıktıdan okumak için ve
-    9. adımda raporun ikinci kez kırk satır tekrar etmesini önlemek
-    için. Beş dakikalık bir demoda kırk satırlık tekrar, sonu yer.
-    """
-    tampon = io.StringIO()
-    with contextlib.redirect_stdout(tampon):
-        kod = main(["--veritabani", str(db), *argumanlar])
-    return kod, tampon.getvalue()
 
+def duzelt_ve_geri_al(k) -> None:
+    """Anlatmak yetmez: kategori gerçekten değişir ve geri döner."""
+    islem = k.islem_deposu.tumu()[0]
 
-_ANAHTAR = re.compile(r"^([0-9a-f]{8})\s", re.M)
+    def goster(etiket: str) -> None:
+        simdiki = k.islem_deposu.bul(islem.islem_anahtari).kategori
+        print(f"  {etiket:<18}: {islem.aciklama[:30]:<30} -> {simdiki}")
 
-
-def ilk_anahtar(listele_ciktisi: str) -> str | None:
-    """`listele` çıktısındaki ilk işlem anahtarı."""
-    eslesme = _ANAHTAR.search(listele_ciktisi)
-    return eslesme.group(1) if eslesme else None
+    yeni = (KategoriKodu.MARKET if islem.kategori is not KategoriKodu.MARKET
+            else KategoriKodu.YEMEK)
+    goster("önce")
+    with k.transaction():
+        k.gecmis.yap(KategoriDuzeltKomutu(
+            depo=k.islem_deposu, islem_anahtari=islem.islem_anahtari,
+            yeni_kategori=yeni))
+    goster("düzeltince")
+    with k.transaction():
+        k.gecmis.geri_al()
+    goster("geri alınca")
+    print(
+        "\n  Değişiklik bir KOMUT nesnesidir; günlüğe yazılır, geri\n"
+        "  alınabilir. Web'deki 'Geri al' düğmesi de bunu çağırır."
+    )
 
 
 def ekstreleri_uret(hedef: Path) -> list[Path]:
@@ -174,24 +204,28 @@ def main_demo() -> int:
             print(f"  üretildi: {yol.name}")
 
         csv_yolu = next(y for y in dosyalar if y.name.endswith(".csv"))
+        k = konteyner_kur(db)
 
         baslik(
             "İçe aktarma",
             "kaç işlem okundu ve kaçı veritabanına eklendi",
         )
-        komut(db, "iceaktar", str(csv_yolu), "--hesap", "ev")
+        ice_aktar(k, csv_yolu)
 
         baslik(
             "AYNI dosya ikinci kez (idempotentlik)",
             "eklenen 0 olmalı — program aynı ekstreyi iki kez saymaz",
         )
-        komut(db, "iceaktar", str(csv_yolu), "--hesap", "ev")
+        ice_aktar(k, csv_yolu)
 
         baslik(
             "Sınıflandırma",
             "kaç işleme karar verildi, kaçında karar verilemedi",
         )
-        komut(db, "siniflandir")
+        ozet = k.siniflandir.calistir()
+        for alan in fields(ozet):
+            print(f"  {alan.name.replace('_', ' '):<20}: "
+                  f"{getattr(ozet, alan.name)}")
 
         baslik(
             "Aynı port, iki gerçekleme (İster 1)",
@@ -215,52 +249,25 @@ def main_demo() -> int:
         )
 
         baslik("Dönem raporu ve bütçe", "kategori dağılımı ve aşılan bütçeler")
-        komut(db, "rapor", "--donem", "2026-03")
+        satirlar = rapor_satirlari(
+            k.butce_raporu.calistir(donemi_coz("2026-03", k.bugun())))
+        for satir in satirlar:
+            print(f"  {satir}")
 
         baslik(
             "Düzeltme ve geri alma (Command kalıbı)",
             "düzeltmenin GERÇEKTEN uygulanıp geri alındığı",
         )
-        print("\n$ finans listele --adet 1\n")
-        _, listeleme = komut_yakala(db, "listele", "--adet", "1")
-        print(listeleme, end="")
-        anahtar = ilk_anahtar(listeleme)
-        if anahtar is None:
-            print("\n  [!] İşlem anahtarı okunamadı; düzeltme atlandı.")
-        else:
-            # Anlatmak yetmez: hoca "yazılım çalışır halde" istiyor.
-            # Üç komut gerçekten koşar; kategori değişir ve geri döner.
-            komut(db, "duzelt", anahtar, "MARKET")
-            komut(db, "gecmis")
-            komut(db, "geri-al")
-            _, sonrasi = komut_yakala(db, "listele", "--adet", "1")
-            print("\n  Düzeltmeden sonraki hali (kategori geri döndü):")
-            for satir in sonrasi.splitlines():
-                if satir.startswith(anahtar):
-                    print(f"    {satir}")
-            print(
-                "\n  Değişiklik bir KOMUT nesnesidir; günlüğe yazılır ve\n"
-                "  geri alınabilir. 'yinele' ile yeniden uygulanır."
-            )
+        duzelt_ve_geri_al(k)
 
         baslik("Raporu PDF olarak yazma", "dosyanın gerçekten oluştuğu")
         pdf_yolu = CIKTI_KLASORU / "demo-rapor-2026-03.pdf"
-        print(f"\n$ finans rapor --donem 2026-03 --pdf {pdf_yolu.name}\n")
-        # Rapor 7. adımda zaten basıldı; aynı kırk satırı tekrar
-        # dökmek yerine yalnızca PDF satırı gösterilir.
-        _, rapor_ciktisi = komut_yakala(
-            db, "rapor", "--donem", "2026-03", "--pdf", str(pdf_yolu)
-        )
-        print("  (rapor 7. adımdakiyle aynı; burada yalnızca dosya)")
-        for satir in rapor_ciktisi.splitlines():
-            if satir.startswith("PDF yazıldı"):
-                print(f"  {satir}")
-        if pdf_yolu.exists():
-            print(f"\n  PDF oluştu: {pdf_yolu.stat().st_size} bayt")
-            print(f"  Dosya: {pdf_yolu}")
-            print("  Bu dosya SİLİNMEZ; demo bittikten sonra açabilirsiniz.")
-        else:
-            print("\n  [!] PDF oluşmadı.")
+        pdf_yolu.write_bytes(
+            k.rapor_yazari.yaz(satirlar, "Dönem raporu 2026-03"))
+        print(f"  PDF oluştu: {pdf_yolu.stat().st_size} bayt")
+        print(f"  Dosya: {pdf_yolu}")
+        print("  Bu dosya SİLİNMEZ; demo bittikten sonra açabilirsiniz.")
+        k.kapat()
 
         print()
         print("=" * 70)

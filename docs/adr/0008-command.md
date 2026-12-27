@@ -10,8 +10,8 @@ vazgeçebilmeli.
 
 ## Karar
 `Komut` protokolü (`yap`/`geri_al`) ve `KomutGecmisi`. Geçmiş **bellekte
-değil diskte**: `komut_gunlugu` tablosu. CLI her çağrıda yeni bir süreç
-olduğu için bellekteki yığın işe yaramazdı.
+değil diskte**: `komut_gunlugu` tablosu. Bellekteki yığın, sunucu yeniden
+başlatıldığında kaybolurdu; kullanıcı dünkü düzeltmesini geri alamazdı.
 
 `KategoriDuzelt` komutu eski kategoriyi kaydeder; `kategori_kaynagi`
 alanı `ELLE` olur, böylece kullanıcı kararı ile makine kararı ayırt

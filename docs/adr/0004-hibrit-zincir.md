@@ -33,8 +33,8 @@ Zincir, halka hatalarını **yutar** (`hatalari_yut=True`) ve gerekçeye
 devrettiği işlemler için yapılıyor.
 **Kötü (T-2).** Sonucun hangi halkadan geldiğini bilmek gerekiyor; bu
 yüzden her sonuç `kaynak` (KURAL/LLM/VARSAYILAN) ve `gerekce` taşıyor.
-**Kötü.** Sıra önemlidir ve sıralama bileşim kökünde gizlidir; CLI
-zincirin adını yazdırarak bunu görünür kılar.
+**Kötü.** Sıra önemlidir ve sıralama bileşim kökünde gizlidir;
+zincirin adı (demo ve ölçüm araçları yazar) bunu görünür kılar.
 
 ## Kanıt
 `src/finans_ajani/altyapi/siniflandirici/zincir.py` ·

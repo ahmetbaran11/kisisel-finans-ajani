@@ -13,10 +13,6 @@ mimariyi de anlatmak gerekir.
 cd "C:\Users\baran\OneDrive\Masaüstü\ders dosyalar\yazalimtasarim_finans-ajani_proje"
 ```
 
-```powershell
-$env:PYTHONPATH="src"
-```
-
 Yapay zekâ halkasını da göstermek istiyorsanız Ollama'yı önceden açın ve
 modelin **belleğe yüklenmiş** olmasını sağlayın — ilk çağrı 20 saniye
 sürer, ikinci çağrı 3 saniye. Demodan hemen önce bir kez boşa koşturun.
@@ -85,7 +81,7 @@ tasarlandı?" sorusuna cevap vermelidir — not da oradan gelir.
 - Terminal yazı tipini büyütün (PowerShell: Ctrl + fare tekerleği).
 - Ekranda kişisel klasör adı görünüyorsa kayıttan önce proje klasörünü
   kısa bir yola kopyalayın — video OBS'e yüklenecek.
-- `demo.py` geçici klasörde çalışır; kendi `veri/profiller/` klasörünüz
+- `demo.py` geçici klasörde çalışır; kendi verileriniz
   kayda girmez. Yine de gerçek ekstrelerinizin olduğu pencereleri
   kapatın.
 - 15 dakika **üst sınır**. 12–13 dakikada bitirmek güvenlidir.
@@ -97,7 +93,7 @@ tasarlandı?" sorusuna cevap vermelidir — not da oradan gelir.
 | Ne | Nerede |
 |---|---|
 | 3 slaytlık demo sunumu | [demo-sunumu.html](demo-sunumu.html) · `demo-sunumu.pdf` |
-| Geniş sunum (15 slayt) | [sunum.html](sunum.html) · `sunum.pdf` |
+| Geniş sunum (17 slayt) | [sunum.html](sunum.html) · `sunum.pdf` |
 | Kullanım kılavuzu | [kilavuz.html](kilavuz.html) · `kilavuz.pdf` |
 | Demo aracı | `araclar/demo.py` |
 | Diyagram görselleri | `docs/c4/gorseller/` · `docs/gorunumler/gorseller/` |

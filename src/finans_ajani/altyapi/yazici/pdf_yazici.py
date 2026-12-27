@@ -150,7 +150,7 @@ class PdfRaporYazari:
 
     İnce bir sarmalayıcıdır: işi `pdfe_yaz` yapar. Sınıf olmasının tek
     nedeni portun sözleşmesini (uzantı dahil) taşıyabilmesi; bileşim
-    kökü bunu takar, CLI yalnızca portu tanır.
+    kökü bunu takar, arayüz yalnızca portu tanır.
     """
 
     @property

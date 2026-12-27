@@ -99,6 +99,43 @@ def normalize_aciklama(ham: str) -> str:
     return metin
 
 
+_ILLER = frozenset("""adana adiyaman afyon afyonkarahisar agri aksaray amasya
+ankara antalya ardahan artvin aydin balikesir bartin batman bayburt bilecik
+bingol bitlis bolu burdur bursa canakkale cankiri corum denizli diyarbakir
+duzce edirne elazig erzincan erzurum eskisehir gaziantep giresun gumushane
+hakkari hatay igdir isparta istanbul izmir kahramanmaras maras karabuk karaman
+kars kastamonu kayseri kilis kirikkale kirklareli kirsehir kocaeli konya
+kutahya malatya manisa mardin mersin icel mugla mus nevsehir nigde ordu
+osmaniye rize sakarya samsun sanliurfa siirt sinop sirnak sivas tekirdag tokat
+trabzon tunceli urfa usak van yalova yozgat zonguldak""".split())
+
+
+def _yer_mi(sozcuk: str) -> bool:
+    """İl adı ya da sonuna il yapışmış kesik ilçe ("CANKAANKARA")."""
+    return any(sozcuk == il or (len(il) > 3 and sozcuk.endswith(il))
+               for il in _ILLER)
+
+
+def isyeri_anahtari(ham: str) -> str:
+    """Aynı işyerinin farklı işlemlerini tek ada indirger.
+
+    `normalize_aciklama`dan farkı: şube, sipariş ve terminal numaraları da
+    atılır; kart ekstresinin "AD NO İL İLÇE TR" biçimindeyse yer adı da.
+    Doğal anahtarda KULLANILMAZ; orada numara iki işlemi ayırabilir.
+    """
+    metin = normalize_aciklama(ham)
+    sozcukler = [s for s in metin.split() if not s.isdigit()]
+    # Banka alanı kırpınca ülke kodu ile yapışır: "KAHRAMANMARASTR".
+    if sozcukler and sozcukler[-1][-2:] == "tr" and sozcukler[-1][:-2] in _ILLER:
+        sozcukler[-1:] = [sozcukler[-1][:-2], "tr"]
+    # Yer adı YALNIZCA ülke kodu varsa atılır: "METRO ISTANBUL" bir addır.
+    if len(sozcukler) > 1 and sozcukler[-1] == "tr":
+        sozcukler.pop()
+        while len(sozcukler) > 1 and _yer_mi(sozcukler[-1]):
+            sozcukler.pop()
+    return " ".join(dict.fromkeys(sozcukler)) or metin
+
+
 def silinen_desen_adlari() -> tuple[str, ...]:
     """Dokümantasyon ve test için: hangi gürültü türleri temizleniyor."""
     return tuple(ad for ad, _ in _GURULTU_DESENLERI)

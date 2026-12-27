@@ -116,4 +116,4 @@ sıfırlamaz.
 - Desenler ve denetim: `src/finans_ajani/altyapi/gizlilik/desen_maskeleyici.py`
 - Port: `src/finans_ajani/uygulama/portlar/maskeleyici.py` (M1–M3)
 - Testler: `tests/gizlilik/test_maskeleme.py`
-- Sarma sırasının kanıtı: zincir adı CLI çıktısında görünür.
+- Sarma sırasının kanıtı: zincir adı demo çıktısında görünür.

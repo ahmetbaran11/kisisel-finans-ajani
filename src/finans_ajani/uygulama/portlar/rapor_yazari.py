@@ -1,9 +1,9 @@
 """Rapor yazarı portu — raporu bir dosya biçimine çeviren sözleşme.
 
-Neden port. Sunum katmanı (CLI) rapor satırlarını ÜRETİR ama onları
+Neden port. Sunum katmanı rapor satırlarını ÜRETİR ama onları
 PDF'e çevirmeyi BİLMEZ. `arayuz` katmanının `altyapi`'yı doğrudan import
 etmesi bağımlılık kuralını çiğner ve `tests/mimari` bunu yakalar — nitekim
-bu port, o testin bir ihlali yakalaması üzerine eklendi. CLI artık somut
+bu port, o testin bir ihlali yakalaması üzerine eklendi. Arayüz artık somut
 PDF kodunu değil, bu sözleşmeyi tanır; gerçeklemeyi bileşim kökü takar.
 
 Sözleşme kısa:

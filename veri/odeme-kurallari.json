@@ -1,0 +1,140 @@
+{
+  "surum": 1,
+  "aciklama": "İşyeri değil ÖDEME TÜRÜ söyleyen satırlar: faiz, taksit, fatura, kira, transfer, gelir. Yalnızca web'de ve markalardan ÖNCE çalışır: 'TEKNOSA ... 2/6 Taksidi' bir taksit ödemesidir. Bütün sözcükler tam eşleşir; 'taksi' parçası 'taksit' içinde aranmaz.",
+  "kurallar": [
+    {
+      "ad": "kart-odemesi",
+      "kategori": "TRANSFER",
+      "guven": 0.97,
+      "oncelik": 101,
+      "belirtim": {
+        "tur": "ve",
+        "ogeler": [
+          {
+            "tur": "yon",
+            "deger": "ALACAK"
+          },
+          {
+            "tur": "kanal",
+            "deger": "KREDI_KARTI"
+          },
+          {
+            "tur": "aciklama_eslesir",
+            "deger": "\\bodeme\\w*"
+          }
+        ]
+      }
+    },
+    {
+      "ad": "gelir-yonu",
+      "kategori": "GELIR",
+      "guven": 0.97,
+      "oncelik": 100,
+      "belirtim": {
+        "tur": "ve",
+        "ogeler": [
+          {
+            "tur": "yon",
+            "deger": "ALACAK"
+          },
+          {
+            "tur": "tutar_araligi",
+            "alt": 10000
+          },
+          {
+            "tur": "degil",
+            "oge": {
+              "tur": "aciklama_icerir",
+              "deger": "iade"
+            }
+          },
+          {
+            "tur": "degil",
+            "oge": {
+              "tur": "kanal",
+              "deger": "KREDI_KARTI"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "ad": "kart-borcu",
+      "kategori": "TRANSFER",
+      "guven": 0.92,
+      "oncelik": 98,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "\\b(kredi kart\\w* (borc\\w* )?odeme\\w*|kart borc\\w*|ekstre borc\\w*)\\b"
+      }
+    },
+    {
+      "ad": "faiz-ve-kart-masrafi",
+      "kategori": "FATURA",
+      "guven": 0.95,
+      "oncelik": 97,
+      "belirtim": {
+        "tur": "ve",
+        "ogeler": [
+          {
+            "tur": "yon",
+            "deger": "BORC"
+          },
+          {
+            "tur": "aciklama_eslesir",
+            "deger": "\\bfaiz\\w*|\\b(bsmv|kkdf|gecikme (bedeli|zammi|cezasi))\\b|\\b(kart|uyelik|yillik kart) (ucret\\w*|aidat\\w*)"
+          }
+        ]
+      }
+    },
+    {
+      "ad": "taksit",
+      "kategori": "TAKSIT",
+      "guven": 0.95,
+      "oncelik": 96,
+      "belirtim": {
+        "tur": "ve",
+        "ogeler": [
+          {
+            "tur": "yon",
+            "deger": "BORC"
+          },
+          {
+            "tur": "aciklama_eslesir",
+            "deger": "\\btaksi(t|d)(?!im)\\w*|\\b\\d+\\.? ?tak\\b|\\bkredi\\w* (geri )?odeme\\w*"
+          }
+        ]
+      }
+    },
+    {
+      "ad": "kira",
+      "kategori": "KIRA",
+      "guven": 0.95,
+      "oncelik": 94,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "\\bkira(si)?\\b"
+      }
+    },
+    {
+      "ad": "abonelik-faturasi",
+      "kategori": "FATURA",
+      "guven": 0.93,
+      "oncelik": 92,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "\\b(iski|aski|izsu|buski|asat|hatsu|muski|kaski|saski|gaski|koski|meski|deski|maski|baski (genel|su|tahsilat)|teski|tiski|diski|suski|vaski|\\w*bedas|ayedas|enerjisa|uedas|gdz|gediz elektrik|aydem|adm elektrik|toroslar|akedas|meram (elektrik|edas)|medas|sedas|osmangazi elektrik|coruh (elektrik|edas)|corluh|dicle elektrik|firat elektrik|vangolu elektrik|yepas|yedas|trepas|tredas|kcetas|epsas|sepas|clk|ck enerji|ck bogazici|limak uludag|aras elektrik|aras edas|igdas|izgaz|izmirgaz|bursagaz|baskentgaz|esgaz|enerya|aksa (dogal ?)?gaz|palgaz|armagaz|torosgaz|akmercangaz|polgaz|surmeligaz|corumgaz|kapadokya gaz|gaz dagitim|dogal ?gaz\\w*|elektrik (perakende|dagitim|fatura\\w*|odeme\\w*|tahsilat\\w*|enerjisi|satis)|perakende satis|epsas|su (fatura\\w*|tahsilat\\w*|odeme\\w*|idaresi|bedeli)|su ve kanalizasyon|turkcell|vodafone|turk telekom|turktelekom|ttnet|tt mobil|tt net|bimcell|pttcell|teknosacell|lifecell|superonline|superbox|turk[ .]?net|turksat|kablonet|uydunet|millenicom|netspeed|d ?smart|digiturk|gsm|adsl|vdsl|tl yukleme|(telefon|internet|cep tel\\w*) (fatura\\w*|odeme\\w*|paket\\w*|abone\\w*)|telekom\\w*|kablo internet|iletisim hizmet\\w*|fatura\\w*|aidat\\w*)\\b"
+      }
+    },
+    {
+      "ad": "transfer",
+      "kategori": "TRANSFER",
+      "guven": 0.9,
+      "oncelik": 40,
+      "belirtim": {
+        "tur": "aciklama_eslesir",
+        "deger": "^(?!.*\\b(havaalani|havalimani|airport|shuttle|turizm|vip)\\b).*\\b(eft|fast(?! food)|havale\\w*|transfer\\w*|gonderim\\w*)\\b"
+      }
+    }
+  ]
+}

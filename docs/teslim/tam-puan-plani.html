@@ -167,7 +167,7 @@ göstereceğinizi</b> bilmeniz için var.
 <tr><td class="onay"><span class="kutucuk"></span></td><td>Sınıf diyagramı</td><td><code>diyagramlar.pdf</code> &mdash; Mantıksal görünüm</td></tr>
 <tr><td class="onay"><span class="kutucuk"></span></td><td>Ana senaryo için sıra diyagramı</td><td><code>diyagramlar.pdf</code> &mdash; Süreç görünümü</td></tr>
 <tr><td class="onay"><span class="kutucuk"></span></td><td><b>Akış diyagramı</b></td><td><code>diyagramlar.pdf</code> &mdash; üç akış: içe aktarma, zincir, maskeleme</td></tr>
-<tr><td class="onay"><span class="kutucuk"></span></td><td>Diğer UML diyagramları</td><td>Durum, bileşen, yerleşim &mdash; toplam <b>14 diyagram</b></td></tr>
+<tr><td class="onay"><span class="kutucuk"></span></td><td>Diğer UML diyagramları</td><td>Durum, bileşen, yerleşim &mdash; toplam <b>17 diyagram</b></td></tr>
 <tr><td class="onay"><span class="kutucuk"></span></td><td>5 dakikalık demo, yazılım çalışır halde</td><td><code>python araclar/demo.py</code> &mdash; dokuz adım</td></tr>
 <tr><td class="onay"><span class="kutucuk"></span></td><td>2&ndash;3 slaytlık sunum dosyası</td><td><code>demo-sunumu.pdf</code> &mdash; tam 3 slayt</td></tr>
 <tr><td class="onay"><span class="kutucuk"></span></td><td>15 dakikayı geçmeyen video</td><td><span class="kirmizi">sizin kaydedeceğiniz</span> &mdash; bölüm 4</td></tr>
@@ -187,11 +187,10 @@ bilgisayarında Python olmayabilir; PDF her yerde açılır.
 <p>Bunları <b>bir gün önce</b> yapın, sunum sabahına bırakmayın.</p>
 
 <div class="adim">
-<span class="no">H1.</span> Proje klasörüne girin ve ortamı kurun.
+<span class="no">H1.</span> Proje klasörüne girin.
 <pre><code>cd "C:\Users\baran\OneDrive\Masaüstü\ders dosyalar\yazalimtasarim_finans-ajani_proje"</code></pre>
-<pre><code>$env:PYTHONPATH="src"</code></pre>
-<b>Bu iki satır her yeni terminal penceresinde gerekir.</b> Unutursanız
-program "modül bulunamadı" der.
+<b>Bu satır her yeni terminal penceresinde gerekir.</b> Unutursanız
+Python dosyayı bulamaz.
 </div>
 
 <div class="adim">
@@ -285,7 +284,7 @@ isterlerine doğrudan karşılık gelir.
 <table class="uzun">
 <thead><tr><th style="width:34%">Olan</th><th>Yapılacak</th></tr></thead>
 <tbody>
-<tr><td>"ModuleNotFoundError"</td><td><code>$env:PYTHONPATH="src"</code> satırını unuttunuz. Yazın, komutu tekrarlayın.</td></tr>
+<tr><td>"can't open file"</td><td>Proje klasöründe değilsiniz. H1'deki <code>cd</code> satırını yazın, komutu tekrarlayın.</td></tr>
 <tr><td>Ollama bağlanamadı</td><td>Panik yok: "LLM kesikli bir oktur, ADR-0004" deyip devam edin. Program zaten kural tabanlıya düşüyor.</td></tr>
 <tr><td>Demo ortasında takıldı</td><td><kbd>Ctrl-C</kbd>, sonra yeniden koşturun. Demo geçici klasörde çalışır; hiçbir şey bozulmaz.</td></tr>
 <tr><td>Projeksiyonda yazı küçük</td><td>Hazırlık H5'i atlamışsınız. <kbd>Ctrl</kbd>+fare tekerleği ile büyütün.</td></tr>
@@ -408,8 +407,8 @@ bir testle denetleniyor. <i>(ADR-0001)</i></div>
 <div class="soru">
 <div class="s">S2. Bağımlılığı Tersine Çevirme ilkesini nerede kullandın?</div>
 <div class="c">Kullanım durumu tek bir sınıflandırıcı portuna bağlı.
-O portu <b>beş gerçekleme</b> imzalıyor: kural tabanlı, yapay zekâ
-tabanlı, zincir, maskeleyen sarmalayıcı ve varsayılan. Beşi de aynı
+O portu <b>altı gerçekleme</b> imzalıyor: kural tabanlı, yapay zekâ
+tabanlı, zincir, hafıza, maskeleyen sarmalayıcı ve varsayılan. Altısı da aynı
 sözleşme testini (S1&ndash;S10) geçiyor. Use-case kodunda "hangisi
 takılı?" diye soran tek satır yok. <i>(ADR-0003)</i></div>
 </div>

@@ -14,6 +14,7 @@ belgeledim' demek eksik sayılır."* Son sütun 4+1'i o çerçeveye bağlar.
 | **+1 Senaryolar** | Kim ne yapıyor? | [05-senaryolar.md](05-senaryolar.md) | — |
 | *(ek)* **Durum** | Nesneler hangi hâllerde? | [06-durum.md](06-durum.md) | Bileşen ve Konnektör |
 | *(ek)* **Akış** | Hangi kararlar veriliyor? | [07-akis.md](07-akis.md) | — |
+| *(ek)* **Web** | Web arayüzü ne ekledi? | [08-web.md](08-web.md) | Bileşen ve Konnektör |
 
 Durum diyagramları 4+1'in parçası değildir; hoca h4/h5'te iki türünü de
 öğrettiği ve bu projede State ile Command kalıplarının kanıtı oldukları

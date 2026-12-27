@@ -133,15 +133,15 @@
     <thead><tr><th style="width:4%">#</th><th style="width:38%">İster</th><th>Karşılığı</th></tr></thead>
     <tbody>
       <tr><td>1</td><td>Clean Architecture; use-case tek sınıflandırıcı portuna bağlı, iki gerçekleme aynı sözleşme testini geçer</td>
-          <td>12 katmanlı yapı + <b>1608 sözleşme testi</b>; use-case kaynağında "kural"/"LLM" kelimeleri geçmiyor</td></tr>
+          <td>4 katman + bileşim kökü + <b>1796 sözleşme testi</b>; use-case kaynağında "kural"/"LLM" kelimeleri geçmiyor</td></tr>
       <tr><td>2</td><td>Repository, Specification, Command, Adapter</td>
           <td>Dördü de + 8 kalıp daha; toplam <b>12 kalıp</b>, 11 fişle belgelendi</td></tr>
       <tr><td>3</td><td>Ayrı hat adımları; idempotent içe aktarma</td>
-          <td>Dört bağımsız adım; <b>üç seviyeli</b> mükerrer kayıt koruması</td></tr>
+          <td>Dört bağımsız adım; <b>dört seviyeli</b> mükerrer kayıt koruması</td></tr>
       <tr><td>4</td><td>İki sınıflandırıcının doğruluğu ölçülsün; kişisel veri maskelensin</td>
           <td>Dört ölçülü karşılaştırma, <b>gerçek modelle</b>; fail-closed maskeleme</td></tr>
       <tr><td>5</td><td>C4, 4+1, trade-off tablosu, en az 4 ADR</td>
-          <td>C4 (3 düzey), 4+1 (6 görünüm), 13 takas, <b>18 ADR</b></td></tr>
+          <td>C4 (3 düzey), 4+1 (6 görünüm), 13 takas, <b>24 ADR</b></td></tr>
     </tbody>
   </table>
   <div class="altbilgi">Kapsam</div><div class="sayfa-no">3</div>
@@ -155,7 +155,7 @@
   <div class="iki">
     <div>
       <div class="katman" style="border-color:#c0502e">
-        <b>arayuz/</b> — CLI, klasör izleyici
+        <b>arayuz/</b> — web, klasör izleyici
         <div class="ok">↓ yalnızca uygulama katmanını çağırır</div>
       </div>
       <div class="katman" style="border-color:#d08a28">
@@ -179,7 +179,7 @@
       <div class="kutu olumlu">
         <b>Teste bağlandı.</b> <code>tests/mimari/</code> içindeki denetim,
         bir katmanın kendinden dışarıdaki bir modülü import etmesini
-        yakalar. Geliştirme sırasında CLI'ın altyapıyı doğrudan import
+        yakalar. Geliştirme sırasında arayüzün altyapıyı doğrudan import
         ettiği <b>iki kez</b> bu testle yakalandı.
       </div>
       <div class="kutu">
@@ -210,10 +210,10 @@
         kökü karar veriyor.
       </div>
       <div class="kutu olumlu">
-        <b>Kanıt 2 — aynı test.</b> Beş gerçekleme (kural, LLM, maskeli
-        LLM, zincir, varsayılan) <b>aynı</b> sözleşme testinden geçiyor.
+        <b>Kanıt 2 — aynı test.</b> Altı gerçekleme (kural, LLM, maskeli
+        LLM, hafıza, zincir, varsayılan) <b>aynı</b> sözleşme testinden geçiyor.
         Template Method ile yazılan S1–S10 maddeleri her biri için
-        yeniden koşuyor: toplam <b>1608 test</b>.
+        yeniden koşuyor: toplam <b>1796 test</b>.
       </div>
     </div>
     <div>
@@ -241,11 +241,11 @@
       <tr><td><b>Repository</b></td><td>Alan katmanı SQL bilmesin</td><td><code>IslemDeposu</code></td></tr>
       <tr><td><b>Adapter</b></td><td>Her banka farklı biçim yolluyor</td><td>CSV / PDF okuyucular</td></tr>
       <tr><td><b>Specification + Composite</b></td><td>Bütçe kuralları birleştirilebilsin</td><td><code>TutarAraliginda</code>, <code>VeBelirtimi</code></td></tr>
-      <tr><td><b>Command</b></td><td>Düzeltme geri alınabilsin</td><td><code>duzelt</code> / <code>geri-al</code> / <code>yinele</code></td></tr>
+      <tr><td><b>Command</b></td><td>Düzeltme geri alınabilsin</td><td><code>KategoriDuzelt</code>, <code>KomutGecmisi</code></td></tr>
       <tr><td><b>Chain of Responsibility</b></td><td>Kural çözemezse LLM denesin</td><td>sınıflandırıcı zinciri</td></tr>
       <tr><td><b>Decorator</b></td><td>Maskeleme yalnızca LLM dalını sarsın</td><td><code>MaskeleyenSiniflandirici</code></td></tr>
       <tr><td><b>State</b></td><td>Geri al/yinele geçişleri yasal olsun</td><td><code>HatGecmisi</code></td></tr>
-      <tr><td><b>Template Method</b></td><td>Tek sözleşme, beş gerçekleme</td><td>sözleşme testi S1–S10</td></tr>
+      <tr><td><b>Template Method</b></td><td>Tek sözleşme, altı gerçekleme</td><td>sözleşme testi S1–S10</td></tr>
       <tr><td><b>Observer</b> · <b>Facade</b> · <b>Null Object</b></td><td>İzleme · tek giriş · "karar yok"u temsil</td><td>izleyici · <code>FinansAjani</code> · <code>VarsayilanSiniflandirici</code></td></tr>
     </tbody>
   </table>
@@ -259,13 +259,14 @@
   <div class="cizgi"></div>
   <p>Hat dört bağımsız adımdan oluşur; her biri ayrı test edilebilir:</p>
   <pre>izle  →  içe aktar  →  sınıflandır  →  raporla</pre>
-  <p>İçe aktarma <b>üç seviyede</b> mükerrer kaydı engeller:</p>
+  <p>İçe aktarma <b>dört seviyede</b> mükerrer kaydı engeller:</p>
   <table>
     <thead><tr><th style="width:8%">Seviye</th><th style="width:30%">Anahtar</th><th>Yakaladığı durum</th></tr></thead>
     <tbody>
       <tr><td><b>1</b></td><td>Dosya SHA-256 özeti</td><td>Birebir aynı dosyanın yeniden yüklenmesi</td></tr>
       <tr><td><b>2</b></td><td>Banka referans numarası</td><td>Aynı işlemin başka dosyada gelmesi</td></tr>
       <tr><td><b>3</b></td><td>Hesap + tarih + tutar + açıklama + ordinal</td><td>Referansı olmayan işlemlerin tekrarı</td></tr>
+      <tr><td><b>4</b></td><td>Başka hesaptaki belgeyle en az %80 ortaklık</td><td>Aynı ekstrenin iki ayrı hesap adıyla yüklenmesi</td></tr>
     </tbody>
   </table>
   <div class="kutu">
@@ -278,87 +279,60 @@
     yeni işlem eklenir, aynı olanlar atlanır, durum <code>MUTABAKAT_GEREKLI</code>
     olarak bildirilir — sessizce değil.
   </div>
-  <div class="altbilgi">İster 3 · ADR-0009</div><div class="sayfa-no">7</div>
+  <div class="altbilgi">İster 3 · ADR-0009, ADR-0023</div><div class="sayfa-no">7</div>
 </div>
 
 <!-- 8 -->
 <div class="slayt">
   <div class="ust">Programın yüzü</div>
-  <h2>Bir oturum: dört komut, baştan sona</h2>
+  <h2>Ekstreyi yükleyin, gerisi kendiliğinden</h2>
   <div class="cizgi"></div>
   <div class="iki">
     <div>
-      <p>Ekstre geldi, ne harcadığımı görmek istiyorum:</p>
-      <pre>finans iceaktar vakif_2026_03.csv --hesap vakif
-finans siniflandir
-finans rapor --donem 2026-03</pre>
-      <div class="kutu">
-        <b><code>--hesap</code> neden zorunlu?</b> Program hangi hesabın
-        ekstresi olduğunu <b>tahmin etmez</b>. Bu ad, mükerrer kayıt
-        denetiminin doğal anahtarının parçasıdır.
-      </div>
-      <div class="kutu olumlu">
-        Her komut tek bir iş yapar. Hat aşamaları ayrı olduğu için
-        <b>yalnızca sınıflandırmayı</b> yeniden koşabilirsiniz —
-        ekstreyi tekrar yüklemeden.
-      </div>
+      <img src="gorseller/ana-sayfa.jpg" alt="Ana sayfa" style="width:100%;border:1px solid #c9d7e0;border-radius:6px">
+      <p><b>Ana Sayfa.</b> Gelir, gider ve harcama dağılımı; ekstre
+      yüklenince canlı olarak dolar.</p>
     </div>
     <div>
-      <p>Çıktılar — <b>gerçek koşudan</b>:</p>
-      <pre>[+] vakif_2026_03.csv  profil=vakif-csv
-    okunan=47  eklenen=47  atlanan(ref=0, grup=0)</pre>
-      <pre>Takılı: zincir(kural-tabanli -&gt; varsayilan)
-  aday=47  sınıflandırılan=45
-  karar verilemeyen=2  hatalı=0
-  ortalama güven: 0.91
-  kaynak dağılımı: KURAL=45, VARSAYILAN=2</pre>
-      <div class="kutu dikkat">
-        <b>Karar verilemeyen 2.</b> Biri boş açıklamalı, diğeri
-        <code>XXXXXXXX</code>. Kural <b>tahmin etmiyor</b> — bilmediğini
-        söylüyor. <code>--dizilim hibrit</code> tam burada modele sorar.
-      </div>
+      <img src="gorseller/raporlar.jpg" alt="Raporlar sayfası" style="width:100%;border:1px solid #c9d7e0;border-radius:6px">
+      <p><b>Raporlar.</b> Her kategorinin aylara göre gidişi ve önceki aya
+      göre değişimi.</p>
     </div>
   </div>
-  <div class="altbilgi">Kılavuz § 14.1 · her komut çalıştırıldı</div><div class="sayfa-no">8</div>
+  <div class="altbilgi">python web.py · ekrandaki veriler uydurmadır</div><div class="sayfa-no">8</div>
 </div>
 
 <!-- 9 -->
 <div class="slayt">
   <div class="ust">Programın yüzü</div>
-  <h2>Aynı veri, farklı sorular: seçenekler</h2>
+  <h2>Üç giriş, tek çekirdek</h2>
   <div class="cizgi"></div>
   <table>
-    <thead><tr><th style="width:42%">Komut</th><th>Neyi gösterir</th></tr></thead>
+    <thead><tr><th style="width:24%">Giriş</th><th style="width:40%">Nasıl açılır</th><th>Ne işe yarar</th></tr></thead>
     <tbody>
-      <tr><td><code>rapor --donem 2026-03</code></td><td>Bir ay</td></tr>
-      <tr><td><code>rapor --donem 2026-H12</code></td><td>Yılın 12. ISO haftası (16–22 Mart)</td></tr>
-      <tr><td><code>rapor --donem bu-ay</code> &middot; <code>bu-hafta</code></td><td>Göreli dönem — betiklerde kullanışlı</td></tr>
-      <tr><td><code>rapor --hesap vakif</code></td><td>Tek hesaba daraltır</td></tr>
-      <tr><td><code>rapor --pdf ciktilar\mart.pdf</code></td><td>Ekrana basılanı <b>ayrıca</b> dosyaya yazar</td></tr>
-      <tr><td><code>siniflandir --dizilim kural|llm|hibrit</code></td><td>Hangi sınıflandırıcı takılsın — <b>use-case bunu bilmez</b></td></tr>
-      <tr><td><code>siniflandir --istemci sahte</code></td><td>Ağa hiç çıkmaz; Ollama kurulu değilken hat yine çalışır</td></tr>
-      <tr><td><code>duzelt &lt;anahtar&gt; YEMEK</code> &middot; <code>geri-al</code></td><td>Elle düzeltme ve geri alma (Command kalıbı)</td></tr>
-      <tr><td><code>izle veri\gelen --tur 2</code></td><td>Klasörü izler; <code>--tur</code> ile sonsuz beklemez</td></tr>
-      <tr><td><code>--profil ahmet</code> <span style="color:#7d8d98">(komuttan önce)</span></td><td>Kişi başına ayrı veritabanı</td></tr>
+      <tr><td><b>Web sayfası</b></td><td><code>python web.py</code></td><td>Kayıt, giriş, ekstre yükleme, düzeltme, rapor</td></tr>
+      <tr><td><b>İzlenen klasör</b></td><td><code>python web.py --izle KLASOR --kullanici AD</code></td><td>Klasöre düşen ekstre kendiliğinden yüklenir (Observer)</td></tr>
+      <tr><td><b>Demo aracı</b></td><td><code>python araclar/demo.py</code></td><td>Dokuz adımda bütün hat; geçici klasörde çalışır</td></tr>
     </tbody>
   </table>
-  <div class="iki" style="margin-top:4px">
+  <div class="iki" style="margin-top:10px">
     <div>
-      <div class="kutu dikkat">
-        <b>PowerShell joker karakteri genişletmez.</b>
-        <code>iceaktar gelen\*.csv</code> &rarr; <i>dosya bulunamadı</i>.
-        Doğrusu: <code>iceaktar (Get-ChildItem gelen\*.csv)</code>
+      <div class="kutu olumlu">
+        <b>Komut satırı söküldü, çekirdek kıpırdamadı.</b> Program önce
+        komut satırıyla yazılmıştı. Arayüz değişince <code>alan/</code> ve
+        <code>uygulama/</code> davranışı değişmedi. Katman ayrımının en
+        somut sınavı bu oldu.
       </div>
     </div>
     <div>
       <div class="kutu">
-        <b>Çıkış kodları:</b> 0 başarı &middot; 1 iş hatası &middot;
-        2 kullanım hatası. Geçersiz <code>--donem</code> tek satır ileti
-        verir, <b>yığın izi değil</b>.
+        <b>İzleyici kimin dinlediğini bilmez.</b> Önce komut satırına haber
+        veriyordu, şimdi web'e. <code>KlasorIzleyici</code> değişmedi;
+        yalnızca yeni bir dinleyici yazıldı.
       </div>
     </div>
   </div>
-  <div class="altbilgi">Kılavuz § 14 · örnekler testle denetleniyor</div><div class="sayfa-no">9</div>
+  <div class="altbilgi">ADR-0020 · ADR-0024</div><div class="sayfa-no">9</div>
 </div>
 
 <!-- 10 -->
@@ -433,7 +407,11 @@ EFT GONDERIM TR330006100519786457841326
       </div>
     </div>
   </div>
-  <div class="altbilgi">İster 4 · ADR-0012</div><div class="sayfa-no">11</div>
+  <div class="kutu olumlu">
+    <b>Web zinciri</b>, hiç bakılmamış 46 uydurma satırda: kural tek başına
+    %43, model tek başına %59, <b>ikisi katmanlı %93</b>.
+  </div>
+  <div class="altbilgi">İster 4 · ADR-0012, ADR-0022</div><div class="sayfa-no">11</div>
 </div>
 
 <!-- 12 -->
@@ -495,7 +473,7 @@ EFT GONDERIM TR330006100519786457841326
     kökünden okunuyor.
   </div>
   <div class="kutu olumlu">
-    Aynı hata (sabiti kopyalama) daha önce <code>ana.py</code>'de
+    Aynı hata (sabiti kopyalama) daha önce arayüz kodunda
     <b>iki kez</b> yakalanmıştı. Üçüncüsü buydu — ve üçüncüden sonra
     teste bağlandı.
   </div>
@@ -515,12 +493,12 @@ EFT GONDERIM TR330006100519786457841326
       <tr><td><b>Kural → LLM zinciri</b></td><td>Kapsam %60 → %100, doğruluk %72 → %79</td><td>Sonuç iki kaynaklı; hata ayıklaması zorlaşır</td></tr>
       <tr><td><b>LLM önbelleği yok</b></td><td>Ölçüm kirlenmez; kararlılık sahte 1,0 çıkmaz</td><td>Aynı işlem yeniden çağrılırsa model yine çalışır</td></tr>
       <tr><td><b>Belirtim, SQL değil</b></td><td>Bütçe kuralları veritabanısız test edilebilir</td><td>Büyük veride ölçeklenmez</td></tr>
-      <tr><td><b>Profil başına ayrı veritabanı</b></td><td>İzolasyon bağlantı düzeyinde; filtre unutma riski yok</td><td>Profiller arası toplam mümkün değil</td></tr>
+      <tr><td><b>Kişi başına ayrı veritabanı</b></td><td>İzolasyon bağlantı düzeyinde; filtre unutma riski yok</td><td>Kişiler arası toplam mümkün değil</td></tr>
     </tbody>
   </table>
   <div class="kutu">
     Bedeli yazılmamış karar, bedeli henüz görülmemiş karardır.
-    <b>18 ADR</b>'nin ikisi <b>reddedilen</b> kararlardır (Singleton,
+    <b>24 ADR</b>'nin ikisi <b>reddedilen</b> kararlardır (Singleton,
     LLM önbelleği) — neden yapılmadığı da kayıtta.
   </div>
   <div class="altbilgi">İster 5 · docs/trade-off.md</div><div class="sayfa-no">14</div>
@@ -576,22 +554,21 @@ EFT GONDERIM TR330006100519786457841326
   <h2>Sayılarla proje</h2>
   <div class="cizgi"></div>
   <div class="dort">
-    <div class="sayi-kutu"><div class="buyuk-sayi">6.826</div><div class="etiket">satır kaynak kod<br>76 dosya</div></div>
-    <div class="sayi-kutu"><div class="buyuk-sayi">2.319</div><div class="etiket">geçen test<br>1 bilinen kusur (xfail)</div></div>
-    <div class="sayi-kutu"><div class="buyuk-sayi">19</div><div class="etiket">mimari karar kaydı<br>2'si reddedilen karar</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">9.897</div><div class="etiket">satır kaynak kod<br>99 dosya</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">2.700</div><div class="etiket">geçen test<br>1 bilinen kusur (xfail)</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">24</div><div class="etiket">mimari karar kaydı<br>2'si reddedilen karar</div></div>
     <div class="sayi-kutu"><div class="buyuk-sayi">12</div><div class="etiket">tasarım kalıbı<br>11 fişle belgelendi</div></div>
   </div>
   <div class="dort">
-    <div class="sayi-kutu"><div class="buyuk-sayi">1.608</div><div class="etiket">sözleşme testi<br>5 gerçekleme × S1–S10</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">1.796</div><div class="etiket">sözleşme testi<br>6 gerçekleme × S1–S10</div></div>
     <div class="sayi-kutu"><div class="buyuk-sayi">0</div><div class="etiket">harici bağımlılık<br>yalnızca Python stdlib</div></div>
     <div class="sayi-kutu"><div class="buyuk-sayi">13</div><div class="etiket">belgelenmiş takas<br>kazanç + bedel</div></div>
-    <div class="sayi-kutu"><div class="buyuk-sayi">3</div><div class="etiket">idempotentlik seviyesi<br>hepsi canlı doğrulandı</div></div>
+    <div class="sayi-kutu"><div class="buyuk-sayi">4</div><div class="etiket">idempotentlik seviyesi<br>hepsi canlı doğrulandı</div></div>
   </div>
   <div class="kutu olumlu" style="margin-top:12px">
-    Kılavuzdaki örnek komutların tamamı izole bir veritabanında
-    çalıştırıldı; <b>19 komutun</b> adı ve seçenekleri artık CLI'nin
-    kendi ayrıştırıcısına karşı <b>testle</b> denetleniyor. Ollama
-    kapalıyken süit 2.168 test geçip 113'ünü atlıyor — model
+    Kılavuzda geçen her betiğin ve seçeneğin gerçekten var olduğu
+    <b>testle</b> denetleniyor. Ollama
+    kapalıyken süit 2.605 test geçip 114'ünü atlıyor — model
     yokluğunda hiçbir test kırılmıyor.
   </div>
   <div class="altbilgi">Özet</div><div class="sayfa-no">16</div>

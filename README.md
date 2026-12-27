@@ -19,12 +19,26 @@ Planın kendisi ve kararların gerekçesi: **[PROJE-PLANI.md](PROJE-PLANI.md)**
 
 ## Durum
 
-**Beş günün beşi de tamam.** Çalışan bir sistem, 12 tasarım kalıbı, 19 ADR,
-C4 ve 4+1 belgeleri. **2319 test geçiyor** (Ollama testleri gerçek
+**Beş günün beşi de tamam.** Çalışan bir sistem, 12 tasarım kalıbı, 24 ADR,
+C4 ve 4+1 belgeleri. **2700 test geçiyor** (Ollama testleri gerçek
 modelle koşuyor; model inmemişse atlanır); `pyflakes` temiz; satır
-kapsamı **%89** (iş kuralları katmanı %96, kullanım durumları %97).
+kapsamı **%92** (iş kuralları katmanı %96, kullanım durumları %97).
 
-**Sistemi görmek için tek komut** — geçici klasörde çalışır, sizin
+**Web arayüzünü başlatmak için** (tarayıcı kendiliğinden açılır):
+
+```powershell
+python web.py
+```
+
+Kaydolun, ekstrenizi yükleyin; işlemler kategorilere ayrılıp panoya gelir.
+Ekstrede maaş satırı yoksa bir pencere maaşınızı sorar. Her kullanıcının
+kendi veritabanı vardır ([ADR-0020](docs/adr/0020-web-arayuzu.md),
+[ADR-0021](docs/adr/0021-kimlik-ve-kullanici-veritabani.md)). Denemek için
+`python araclar/ekstre_uret.py` `veri/ornek/` altına sentetik ekstre üretir.
+Sunum için altı ayrı kişinin gerçekçi ekstreleri:
+[`veri/ornek/OKU.md`](veri/ornek/OKU.md).
+
+**Bütün hattı terminalde görmek için** — geçici klasörde çalışır, sizin
 verinize dokunmaz:
 
 ```powershell
@@ -50,35 +64,27 @@ için bkz. [docs/calisma-notlari/07-gercek-dekont-bulgulari.md](docs/calisma-not
 | 4 | A7a bütçe/rapor · A7b PDF adaptörü · A8 dosya izleyici + Facade | **bitti** |
 | 5 | A9 dokümantasyon: ADR, C4, 4+1, kalıp fişleri, teslim belgesi | **bitti** |
 
-Kararlar: Python 3.12 · yalnızca CLI · beş isterin beşi de · yerel LLM (Ollama)
+Kararlar: Python 3.12 · web arayüzü · beş isterin beşi de · yerel LLM (Ollama)
 · tamamen sentetik veri.
 
-## Kişi profilleri
+## Klasör izleme
 
-Birden çok kişiyi (ya da bütçeyi) ayrı ayrı izlemek için. Her profilin
-**kendi veritabanı** vardır; biri diğerinin verisini göremez
-([ADR-0018](docs/adr/0018-profil-izolasyonu.md)).
-
-```powershell
-$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana profil olustur ahmet --klasor C:/ekstreler/ahmet
-```
+Bir klasöre düşen ekstre kendiliğinden yüklensin istiyorsanız (Observer,
+İster 3), sunucuyu şöyle başlatın; ad, web'de kayıtlı kullanıcı adınızdır:
 
 ```powershell
-$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana analiz-et ahmet
+python web.py --izle C:/ekstreler --kullanici ahmet
 ```
 
-`profil listele` · `profil goster <ad>` · `profil sil <ad> --onayla`
-Diğer komutlar `--profil <ad>` bayrağını alır. Bayrak verilmezse
-tekil kip çalışır (`veri/finans.db`).
-
-`veri/profiller/` tamamen `.gitignore`'dadır.
+Asıl dosyaya dokunulmaz, daha önce yüklenmiş dosya yeniden işlenmez
+([ADR-0024](docs/adr/0024-komut-satirinin-kaldirilmasi.md)).
 
 ## Belgeler
 
 | Belge | İçerik |
 |---|---|
 | **[TESLIM.md](TESLIM.md)** | **İster → kanıt eşlemesi; yapılmayanlar** |
-| [docs/adr/](docs/adr/README.md) | **19 ADR** (2'si red kaydı) |
+| [docs/adr/](docs/adr/README.md) | **24 ADR** (2'si red kaydı) |
 | [docs/c4/](docs/c4/README.md) | C1, C2, C3 + Structurizr DSL + PlantUML |
 | [docs/gorunumler/](docs/gorunumler/README.md) | 4+1 görünümleri + durum ve akış diyagramları |
 | [docs/kaliplar/](docs/kaliplar/README.md) | 11 fiş, 12 kalıp (3. fiş Specification + Composite) |
@@ -95,27 +101,26 @@ doğrudan ok çizilmediğini doğrular.
 Harici bağımlılık yok; yalnızca standart kütüphane. Test için `pytest`.
 
 ```powershell
-$env:PYTHONPATH="src"; python araclar/ekstre_uret.py
+python web.py
 ```
 
-```powershell
-$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana iceaktar veri/ornek/vakif_2026_03.csv --hesap ev
-```
+Sentetik ekstreleri yeniden üretmek için:
 
 ```powershell
-$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana siniflandir --dizilim hibrit --istemci sahte
+python araclar/ekstre_uret.py
 ```
 
 Dizilim bir parametredir; use-case katmanı hangisinin takıldığını bilmez:
 
-| `--dizilim` | zincir |
+| dizilim | zincir |
 |---|---|
 | `kural` | kural → varsayılan |
 | `llm` | maskeleyen(llm) → varsayılan |
 | `hibrit` | kural → maskeleyen(llm) → varsayılan |
 
-`--istemci sahte` ağ gerektirmez. Gerçek model için `ollama serve` çalışır
-durumdayken `--istemci ollama`.
+Web üçüncü dizilimin gelişmişini kullanır
+([ADR-0022](docs/adr/0022-kendiliginden-siniflandirma.md)); demo ve ölçüm
+araçları üçünü yan yana koşar.
 
 İki sınıflandırıcıyı aynı etiketli veriyle karşılaştırmak (İster 4):
 
@@ -129,6 +134,13 @@ Gerçek modelle (`ollama serve` ayakta olmalı; ~2 dakika sürer):
 python araclar/dogruluk_olc.py --bolum degerlendirme --istemci ollama --yanlislari-goster
 ```
 
+Web'in katmanlı zincirini tek başına kural ve modelle karşılaştırmak
+(~3 dakika):
+
+```powershell
+python araclar/web_dogruluk.py --istemci ollama
+```
+
 Maskelemenin doğruluğa bedelini ölçmek (T-1) — maskeli ve maskesiz kolu
 aynı veriyle koşar:
 
@@ -136,35 +148,11 @@ aynı veriyle koşar:
 python araclar/dogruluk_olc.py --bolum degerlendirme --istemci ollama --maskeleme-bedeli
 ```
 
-```powershell
-$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana listele --siniflandirilmamis
-```
+Bütçe limitleri web'de **Bütçe** sayfasından verilir. Kategori düzeltme ve
+geri alma (Command kalıbı) **İşlemler** sayfasındadır; geçmiş diskte
+kalıcıdır.
 
-Dönem raporu ve bütçe durumu:
-
-```powershell
-$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana rapor --donem 2026-03
-```
-
-Klasörü izle; yeni ekstre düşünce hat kendiliğinden çalışsın (Observer):
-
-```powershell
-$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana izle veri/gelen
-```
-
-Bütçe kalemleri `veri/butce.json` dosyasındadır; limit değiştirmek kod
-değişikliği değildir. Kapsam alanı sınıflandırma kurallarıyla **aynı**
-Belirtim sözdizimini kullanır, örneğin "EGLENCE ama abonelikler hariç".
-
-Kategori düzeltme ve geri alma (Command kalıbı; geçmiş diskte kalıcıdır):
-
-```powershell
-$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana duzelt 8cc07a64 YEMEK
-```
-
-```powershell
-$env:PYTHONPATH="src"; python -m finans_ajani.arayuz.cli.ana geri-al
-```
+Testler:
 
 ```powershell
 python -m pytest -q
@@ -177,7 +165,7 @@ src/finans_ajani/
 ├── alan/        iş kuralları — hiçbir katmanı tanımaz
 ├── uygulama/    portlar ve kullanım durumları
 ├── altyapi/     portların gerçeklemeleri (SQLite, CSV, PDF, LLM)
-├── arayuz/      CLI ve dosya izleyici
+├── arayuz/      web ve dosya izleyici
 └── kurulum/     bileşim kökü — bağımlılıkların birleştiği tek yer
 araclar/         sentetik ekstre üreteci
 tests/mimari/         bağımlılık kuralını zorlayan test
@@ -196,9 +184,8 @@ tests/hat/            Observer ve Facade: adımların ayrı kaldığının kanı
 > genellenemez. Ölçümün amacı mutlak doğruluğu ilan etmek değil, iki
 > gerçeklemeyi aynı koşulda karşılaştıran bir yöntemi kurmaktır.
 >
-> `veri/profil.json` (kendi IBAN ve adınız) sürüm kontrolünde DEĞİLDİR;
-> örneği `veri/ornek-profil.json`. Olmadan da çalışır, ama kendi
-> hesaplarınız arasındaki transferler gider sayılır ve rapor bunu söyler.
+> Kendi hesaplarınız arasındaki transferlerin gider sayılmaması için
+> IBAN'larınızı web'de **Ayarlar** sayfasına yazın.
 >
 > Altın kümedeki **kesik** bandı gerçek dekontların BİÇİMİNİ taklit eder
 > (36 karaktere kırpılmış işyeri adı, ödeme yolu öneki); kişi adı, IBAN

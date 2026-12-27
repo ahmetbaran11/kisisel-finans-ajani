@@ -43,5 +43,5 @@ TCKN modele ulaşmadan silinir ([ADR-0010](../adr/0010-maskeleme.md)).
 Model yerelde koşsa bile maskeleme uygulanır: sınır ağ sınırı değil,
 port sınırıdır.
 
-**LLM kesikli bir oktur, zorunlu değil.** `--dizilim kural` ile sistem
+**LLM kesikli bir oktur, zorunlu değil.** `kural` dizilimiyle sistem
 LLM'siz tam olarak çalışır.

@@ -65,6 +65,7 @@
   .yeni-sayfa { page-break-before: always; }
   .kucuk { font-size: 8.8pt; color: #5a6b76; }
   .adim { font-weight: 600; color: #0f3d5c; }
+  img { width: 100%; border: 1px solid #cfdbe3; border-radius: 6px; }
 </style>
 </head>
 <body>
@@ -74,1079 +75,196 @@
   <div class="alt">Kullanım Kılavuzu</div>
   <div class="kunye">
     Ahmet Baran Uçar · Yazılım Tasarımı ve Mimarisi · Aralık 2026<br>
-    Python 3.12 · harici bağımlılık yok · tek kullanıcı, tek makine
+    Python 3.12 · harici bağımlılık yok · kendi bilgisayarınızda çalışır
   </div>
 </div>
 
 <h2>1. Bu program ne yapıyor?</h2>
 
 <p>
-Banka ekstrelerinizi (CSV veya PDF) okur, her işlemi bir kategoriye yerleştirir,
-dönemlik harcama raporu çıkarır ve bütçe sınırlarınızı aşıp aşmadığınızı söyler.
-Üç şeyi özellikle önemser:
+Banka ekstrelerinizi (CSV veya PDF) okur, her işlemi bir kategoriye
+yerleştirir ve ay ay ne harcadığınızı tarayıcıda gösterir.
 </p>
 
 <ul>
-  <li><b>Aynı ekstreyi iki kez yüklerseniz işlemler ikiye katlanmaz.</b>
-      Üç ayrı korumayla aynı işlemi tanır.</li>
-  <li><b>Emin olmadığında tahmin etmez.</b> Kategoriyi boş bırakır ve
-      "şu kadar işlem sınıflandırılmadı" der. Sessizce yanlış kategori
-      yazmaz.</li>
-  <li><b>Yapay zekâya kişisel bilginizi göndermez.</b> IBAN, kişi adı,
-      telefon gibi alanlar modele gitmeden önce maskelenir.</li>
+  <li><b>Aynı ekstreyi iki kez yüklerseniz işlemler ikiye katlanmaz.</b></li>
+  <li><b>Emin olmadığında tahmin etmez.</b> İşlemi "sınıflandırılmamış"
+      olarak gösterir.</li>
+  <li><b>Veriniz bilgisayarınızdan çıkmaz.</b> Yapay zekâ da (Ollama) kendi
+      bilgisayarınızda çalışır; internet gerekmez.</li>
 </ul>
 
-<div class="not">
-<b>Çalışmak için internet gerekmez.</b> Kural tabanlı sınıflandırma tamamen
-yerelde çalışır. Yapay zekâ desteği isteğe bağlıdır ve o da kendi
-bilgisayarınızda çalışan bir model kullanır (Ollama) — veriniz hiçbir
-sunucuya gitmez.
-</div>
+<h2>2. Kurulum ve başlatma</h2>
 
-<h2>2. Kurulum</h2>
+<p>Tek gereken <b>Python 3.12</b>. Kurulacak başka paket yok.</p>
 
-<p>Tek gereken <b>Python 3.12</b>. Kurulması gereken paket yok.</p>
-
-<h3>Önce: hangi terminal?</h3>
-
-<p>
-Bu kılavuzdaki komutlar <b>PowerShell</b> içindir. Windows'ta iki ayrı
-terminal vardır ve söz dizimleri birbirini tutmaz. Hangisinde
-olduğunuzu satır başından anlarsınız:
-</p>
-
-<table>
-<thead><tr><th style="width:34%">Satır başı</th><th>Hangisi</th></tr></thead>
-<tbody>
-<tr><td><code>PS C:\Users\...&gt;</code></td><td><b>PowerShell</b> — aradığınız bu</td></tr>
-<tr><td><code>C:\Users\...&gt;</code></td><td>Komut İstemi (cmd.exe)</td></tr>
-</tbody>
-</table>
-
-<p>
-Komut İstemi'ndeyseniz <code>powershell</code> yazıp Enter'a basmanız
-yeter; aynı pencerede PowerShell'e geçersiniz.
-</p>
-
-<div class="uyari">
-<b>cmd.exe'de PowerShell komutu çalışmaz.</b> <code>$env:PYTHONPATH="src"</code>
-yazarsanız <i>"Dosya adı, dizin adı veya birim etiketi sözdizimi hatalı"</i>
-hatasını alırsınız. Bu, bir şeyin bozuk olduğu anlamına gelmez — yalnızca
-yanlış terminaldesiniz demektir.
-</div>
-
-<h3>Sonra: doğru klasör</h3>
-
-<p>
-Komutlar <b>proje kökünden</b> çalışır — <code>src</code> klasörünün
-içinden değil. Doğru yerde olup olmadığınızı şöyle anlarsınız:
-</p>
-
-<pre><code>dir README.md</code></pre>
-
-<p>
-Bu dosyayı göremiyorsanız bir üst klasöre çıkın (<code>cd ..</code>).
-<code>src</code> içindeyken <code>PYTHONPATH</code> ayarı yanlış yeri
-gösterir ve <code>ModuleNotFoundError</code> alırsınız.
-</p>
-
-<h3>Kaynak kodun yerini tanıtmak</h3>
-
-<p>
-Her yeni terminal penceresinde bir kez çalıştırın:
-</p>
-
-<pre><code>$env:PYTHONPATH="src"</code></pre>
-
-<p>Bundan sonra komutlar şu kalıpla çalışır:</p>
-
-<pre><code>python -m finans_ajani.arayuz.cli.ana &lt;komut&gt; [komutun kendi seçenekleri]</code></pre>
-
-<h3>Seçeneklerin yeri önemlidir</h3>
-
-<p>
-İki <b>genel</b> seçenek vardır ve bunlar komuttan <b>ÖNCE</b> yazılır,
-çünkü hangi veri üzerinde çalışılacağını belirlerler:
-</p>
-
-<table>
-<thead><tr><th>Genel seçenek</th><th>Ne yapar</th></tr></thead>
-<tbody>
-<tr><td><code>--profil &lt;ad&gt;</code></td><td>O kişinin kendi veritabanını kullanır</td></tr>
-<tr><td><code>--veritabani &lt;dosya&gt;</code></td><td>Belirli bir veritabanı dosyasını kullanır</td></tr>
-</tbody>
-</table>
-
-<p>Diğer bütün seçenekler komuta aittir ve komuttan <b>sonra</b> gelir:</p>
-
-<pre><code>python -m finans_ajani.arayuz.cli.ana --profil ahmet rapor --donem 2026-03
-                                      └──── 1 ─────┘ └ 2 ┘ └───── 3 ─────┘</code></pre>
-
-<p><b>1</b> genel seçenek — komuttan <b>önce</b> &middot; <b>2</b> komutun kendisi &middot; <b>3</b> o komuta ait seçenek — komuttan <b>sonra</b></p>
-
-<div class="uyari">
-<b>En sık yapılan hata.</b> <code>--profil</code> komuttan sonra yazılırsa
-program hata vermez — sessizce <b>varsayılan</b> veritabanıyla çalışır.
-Örneğin şu komut Ahmet'in verisine hiç bakmaz:
-<br><br>
-<code>... siniflandir --profil ahmet</code> &nbsp;&larr; yanlış
-<br>
-<code>... --profil ahmet siniflandir</code> &nbsp;&larr; doğru
-<br><br>
-Belirtisi şudur: yapılacak iş olduğunu bildiğiniz hâlde çıktıda
-<code>aday=0</code> görürsünüz. Böyle bir durumda ilk bakacağınız yer
-seçeneğin yeridir.
-</div>
-
-<div class="ipucu">
-<b>Kısaltma.</b> Her seferinde uzun yolu yazmamak için takma ad tanımlayın
-(PowerShell):
-<br><code>function finans { python -m finans_ajani.arayuz.cli.ana @args }</code>
-<br>Sonrasında yalnızca <code>finans rapor</code> yazmanız yeter. Kılavuzun geri
-kalanında uzun hâli yazılmıştır ki kopyalayıp yapıştırabilesiniz.
-</div>
-
-<h3>Komut İstemi'nde kalmak isterseniz</h3>
-
-<p>
-Önerilmez ama mümkündür. Yalnızca bu iki satır değişir; kılavuzdaki
-diğer tüm komutlar aynen çalışır:
-</p>
-
-<table>
-<thead><tr><th style="width:17%">İş</th><th style="width:41%">PowerShell</th><th>Komut İstemi (cmd.exe)</th></tr></thead>
-<tbody>
-<tr>
-  <td>Kaynak yolu</td>
-  <td><code>$env:PYTHONPATH="src"</code></td>
-  <td><code>set PYTHONPATH=src</code></td>
-</tr>
-<tr>
-  <td>Takma ad</td>
-  <td><code>function finans { python -m finans_ajani.arayuz.cli.ana @args }</code></td>
-  <td><code>doskey finans=python -m finans_ajani.arayuz.cli.ana $*</code></td>
-</tr>
-</tbody>
-</table>
-
-<h2>3. İlk beş dakika</h2>
-
-<p>
-Elinizde ekstre yoksa önce örnek veri üretin. Bu komut gerçekçi ama
-<b>tamamen uydurma</b> ekstreler yazar:
-</p>
-
-<pre><code>$env:PYTHONPATH="src"; python araclar/ekstre_uret.py</code></pre>
-
-<p>Sonra sırasıyla:</p>
-
-<div class="ic">
 <ol>
-  <li><span class="adim">İçe aktar.</span> Ekstreyi veritabanına alır.
-    <pre><code>python -m finans_ajani.arayuz.cli.ana iceaktar veri/ornek/vakif_2026_03.csv --hesap ev</code></pre>
-  </li>
-  <li><span class="adim">Sınıflandır.</span> İşlemleri kategorilere yerleştirir.
-    <pre><code>python -m finans_ajani.arayuz.cli.ana siniflandir</code></pre>
-  </li>
-  <li><span class="adim">Raporu oku.</span>
-    <pre><code>python -m finans_ajani.arayuz.cli.ana rapor --donem 2026-03</code></pre>
-  </li>
+  <li>Proje klasöründe bir terminal (PowerShell) açın.</li>
+  <li>Şu komutu yazın:
+<pre><code>python web.py</code></pre></li>
+  <li>Sayfa tarayıcıda kendiliğinden açılır. Açılmazsa terminalde yazan
+      adresi tarayıcıya yapıştırın: <code>http://127.0.0.1:8000/</code></li>
 </ol>
+
+<p>Kapatmak için terminalde <code>Ctrl+C</code>.</p>
+
+<div class="ipucu">
+<b>Yapay zekâ isteğe bağlıdır.</b> Ollama kuruluysa <code>web.py</code> onu
+arka planda kendisi başlatır. Kurulu değilse program yine çalışır; yalnızca
+tanınmayan işyerleri "sınıflandırılmamış" kalır (bölüm 9).
 </div>
 
-<p>Rapor şuna benzer bir çıktı verir:</p>
+<h2>3. Hesap açma</h2>
 
-<pre><code>DÖNEM RAPORU — 2026-03 (01.03.2026 - 31.03.2026)
-47 işlem
-
-KATEGORİ            TUTAR  ADET  PAY
-----------------------------------------------------
-SAGLIK        5956,37 TRY     4    35%
-FATURA        3056,32 TRY     5    18%
-GIYIM         2289,67 TRY     4    13%
-...
-----------------------------------------------------
-GİDER        17017,97 TRY
-GELİR        27500,00 TRY
-NET              10482,03</code></pre>
-
-<div class="not">
-<b><code>--hesap</code> neden zorunlu?</b> Aynı işlem iki farklı hesapta
-gerçekten var olabilir (örneğin iki kartınızdan da 50 TL market harcaması).
-Program hesabı tahmin etmez; siz söylersiniz. Bu, mükerrer kayıt korumasının
-da parçasıdır.
-</div>
-
-<h3>Hangi dönemi istediğinizi söylemek</h3>
-
-<p>
-<code>--donem</code> dört biçim kabul eder. Hiç yazmazsanız
-<b>içinde bulunduğunuz ay</b> alınır:
-</p>
-
-<table>
-<thead><tr><th>Yazdığınız</th><th>Anlamı</th><th>Örnek karşılığı</th></tr></thead>
-<tbody>
-<tr><td><code>bu-ay</code></td><td>İçinde bulunulan takvim ayı (varsayılan)</td><td>01.12.2026 - 31.12.2026</td></tr>
-<tr><td><code>bu-hafta</code></td><td>İçinde bulunulan hafta (pazartesi-pazar)</td><td>14.12.2026 - 20.12.2026</td></tr>
-<tr><td><code>2026-03</code></td><td>Belirli bir ay: <b>yıl-ay</b></td><td>01.03.2026 - 31.03.2026</td></tr>
-<tr><td><code>2026-H12</code></td><td>Belirli bir hafta: <b>yıl-H-hafta numarası</b>. Yılın kaçıncı haftası olduğunu söyler</td><td>16.03.2026 - 22.03.2026</td></tr>
-</tbody>
-</table>
-
-<p>
-Ay <code>1</code> ile <code>12</code>, hafta <code>1</code> ile
-<code>53</code> arasında olmalıdır. Ayrıca her yılda 53. hafta yoktur;
-2026'da vardır, 2025'te yoktur. Anlaşılmayan bir değer yazarsanız program
-ne yazmanız gerektiğini söyler ve hiçbir şeyi değiştirmez:
-</p>
-
-<pre><code>$ ... rapor --donem bahar
-[!] 'bahar' anlaşılmadı. Geçerli biçimler: 2026-03 | 2026-H12 | bu-ay | bu-hafta</code></pre>
-
-<h3>Raporu PDF olarak almak</h3>
-
-<p>
-Aynı raporu dosya olarak da alabilirsiniz; <code>--pdf</code> ekleyin ve
-dosya adını yazın. Rapor yine ekrana basılır, <b>ayrıca</b> dosyaya yazılır:
-</p>
-
-<pre><code>python -m finans_ajani.arayuz.cli.ana rapor --donem 2026-03 --pdf rapor-mart.pdf</code></pre>
-
-<p>
-Profil kullanıyorsanız <code>--profil</code> her zamanki gibi en başa gelir:
-</p>
-
-<pre><code>python -m finans_ajani.arayuz.cli.ana --profil ahmet rapor --donem 2026-03 --pdf ahmet-mart.pdf</code></pre>
-
-<p>
-Olmayan bir klasör yazarsanız program onu kendisi açar
-(<code>raporlar/mart.pdf</code> gibi). Dosya varsa üzerine yazılır.
-</p>
-
-<div class="not">
-<b>PDF'teki yazı tipi neden daktilo harfi gibi?</b> Rapor sütunlarını
-boşlukla hizalar ve bütçe doluluğunu <code>[####....]</code> diye çizer.
-Her harfin aynı genişlikte olduğu bir yazı tipi kullanılmasaydı bu tablo
-PDF'te eğrilirdi.
-</div>
-
-<div class="uyari">
-<b>Bilinen sınır.</b> PDF'e yazı tipi gömülmez (dosyayı 2,7 KB'de tutmak
-için). Bazı PDF görüntüleyiciler <code>ğ</code> ve <code>Ğ</code>
-harflerini boş bırakabilir &mdash; "Eğlence" yerine "E lence" görürsünüz.
-Edge ve Chrome'da sorun yoktur. Metnin kendisi her durumda doğrudur:
-PDF'ten kopyaladığınızda ya da içinde arama yaptığınızda harfler tamdır.
-</div>
-
-<h2 class="yeni-sayfa">4. Komut çıktılarını okumak</h2>
-
-<p>
-Komutlar kısa ama yoğun çıktı verir. Bu bölüm her alanın ne anlama
-geldiğini tek tek açıklar; böylece ekrandaki hiçbir sayı sizin için
-belirsiz kalmaz.
-</p>
-
-<h3>Satır başındaki işaretler</h3>
-
-<p>Çoğu satır bir işaretle başlar. İşaret, sonucu tek bakışta söyler:</p>
-
-<table>
-<thead><tr><th>İşaret</th><th>Anlamı</th></tr></thead>
-<tbody>
-<tr><td><code>[+]</code></td><td>Bir şey <b>yapıldı</b> — dosya işlendi, kategori değişti</td></tr>
-<tr><td><code>[=]</code></td><td><b>Değişiklik yok</b> — bu iş zaten daha önce yapılmış. Hata değildir</td></tr>
-<tr><td><code>[&lt;]</code></td><td>Bir işlem <b>geri alındı</b></td></tr>
-<tr><td><code>[!]</code></td><td><b>Dikkat</b> — ya bir hata, ya da bilmeniz gereken bir durum</td></tr>
-<tr><td><code>[i]</code></td><td><b>Bilgi</b> — işi etkilemeyen ama farkında olmanız iyi olan bir not</td></tr>
-</tbody>
-</table>
-
-<h3>İçe aktarma çıktısı</h3>
-
-<pre><code>[+] vakif_2026_03.csv  profil=vakif-csv  okunan=47  eklenen=47  atlanan(ref=0, grup=0)</code></pre>
-
-<table>
-<thead><tr><th>Alan</th><th>Ne söyler</th></tr></thead>
-<tbody>
-<tr><td><code>profil=vakif-csv</code></td><td>Dosyanın hangi banka biçimi olarak tanındığı. Siz söylemezsiniz; program dosyanın içeriğine bakıp kendi seçer. Tanıdığı biçimleri <code>bicimler</code> komutu listeler</td></tr>
-<tr><td><code>okunan=47</code></td><td>Dosyadan okunabilen hareket sayısı</td></tr>
-<tr><td><code>eklenen=47</code></td><td>Bunların kaçının veritabanına <b>yeni</b> girdiği</td></tr>
-<tr><td><code>atlanan(ref=…)</code></td><td>Bankanın kendi referans numarası daha önce görüldüğü için atlananlar</td></tr>
-<tr><td><code>atlanan(grup=…)</code></td><td>Referans numarası olmayıp tarih + tutar + açıklama üçlüsü daha önce görüldüğü için atlananlar</td></tr>
-</tbody>
-</table>
-
-<p>
-<code>okunan</code> ile <code>eklenen</code> arasındaki fark hep
-<code>atlanan</code> toplamına eşittir. Eşit değilse bir hata vardır.
-</p>
-
-<div class="not">
-<b>Neden iki ayrı atlama sayacı?</b> Bazı bankalar her harekete benzersiz
-bir referans numarası verir, bazıları vermez. Numara varsa onu kullanmak
-kesindir. Yoksa program tarih, tutar ve açıklamaya bakmak zorunda kalır —
-bu daha zayıf bir ölçüttür. İki sayacı ayrı tutmak, hangi yöntemin işe
-yaradığını görmenizi sağlar.
-</div>
-
-<h3>Sınıflandırma çıktısı</h3>
-
-<pre><code>Takılı sınıflandırıcı: zincir(kural-tabanli -&gt; varsayilan)
-  aday=94  sınıflandırılan=90  karar verilemeyen=4  hatalı=0
-  ortalama güven: 0.91
-  kaynak dağılımı: KURAL=90, VARSAYILAN=4</code></pre>
-
-<table>
-<thead><tr><th>Alan</th><th>Ne söyler</th></tr></thead>
-<tbody>
-<tr><td><code>Takılı sınıflandırıcı</code></td><td>O an hangi zincirin çalıştığı. <code>--dizilim</code> ve <code>--istemci</code> seçimleriniz buraya yansır; yani komutun gerçekten istediğiniz gibi kurulduğunu buradan doğrularsınız</td></tr>
-<tr><td><code>aday=94</code></td><td>Kategorisi olmayan, yani üzerinde çalışılacak işlem sayısı</td></tr>
-<tr><td><code>sınıflandırılan=90</code></td><td>Bir kategoriye yerleştirilenler</td></tr>
-<tr><td><code>karar verilemeyen=4</code></td><td>Hiçbir yöntemin karar veremediği işlemler. <b>Hata değildir.</b> Program emin olmadığında tahmin etmek yerine boş bırakır</td></tr>
-<tr><td><code>hatalı=0</code></td><td>İşlenirken gerçekten hata çıkan sayısı. Burası 0 değilse sorun vardır</td></tr>
-<tr><td><code>ortalama güven</code></td><td>0 ile 1 arasında. Kararların ne kadar sağlam olduğunun ortalaması; 1'e yakın olması iyidir</td></tr>
-<tr><td><code>kaynak dağılımı</code></td><td>Kararı kimin verdiği: <code>KURAL</code> anahtar kelime kuralları, <code>LLM</code> yapay zekâ modeli, <code>VARSAYILAN</code> ise "karar verilemedi" demektir</td></tr>
-</tbody>
-</table>
-
-<h3>Listeleme sütunları</h3>
-
-<pre><code>ANAHTAR    TARIH              TUTAR KATEGORI  KAYNAK     AÇIKLAMA
-0fb8c236   2026-03-01     81,89 TRY EGITIM    KURAL      KIRTASIYE AS TERM 2698 ****1727</code></pre>
-
-<p>
-<b>ANAHTAR</b> sekiz karakterlik kimliktir; düzeltme yaparken bunu
-kullanırsınız. <b>KAYNAK</b> kategoriyi kimin verdiğini söyler —
-<code>ELLE</code> yazıyorsa o kategoriyi siz koymuşsunuzdur ve
-sınıflandırma onu bir daha değiştirmez. Kategorisi olmayan işlemlerde
-KATEGORI ve KAYNAK sütunlarında <code>-</code> görürsünüz.
-</p>
-
-<h3>Rapordaki uyarı satırları</h3>
-
-<pre><code>[!] 6 işlem sınıflandırılmamış (500,88 TRY). Yukarıdaki dağılıma DAHİL DEĞİL;
-    giderin 98%'i sınıflandırılmış.</code></pre>
-
-<p>
-Bu satır çıkıyorsa yukarıdaki kategori tablosu <b>giderinizin tamamını
-göstermiyor</b> demektir. Program bilmediğini bir kategoriye tıkıştırmak
-yerine ayrıca bildiriyor. Oranı yükseltmek için <code>siniflandir</code>
-komutunu yapay zekâ ile çalıştırabilir ya da kalanları elle
-düzeltebilirsiniz.
-</p>
-
-<pre><code>[i] veri/profil.json yok: kendi hesaplarınız arasındaki transferler
-    gider sayılıyor olabilir.</code></pre>
-
-<p>
-Kendi hesaplarınız arasında para aktardığınızda bu bir harcama değildir.
-Program hangi hesapların size ait olduğunu bilmezse bu aktarmaları gider
-sayar ve toplamınız olduğundan büyük görünür. Kendi IBAN'larınızı
-tanıtırsanız bu uyarı kalkar.
-</p>
-
-<h3>Bütçe çubuğu</h3>
-
-<pre><code>Market                         2940,72 TRY / 3000,00 TRY [####################]  UYARI
-Zorunlu giderler               7400,73 TRY / 9000,00 TRY [################....]  UYARI
-Dışarıda yemek                 2533,93 TRY / 1500,00 TRY [####################]! ASILDI</code></pre>
-
-<p>
-Çubuk yirmi karakterdir: <code>#</code> harcanan, <code>.</code> kalan
-kısmı gösterir. Sonundaki <code>!</code> işareti limitin
-<b>aşıldığı</b> anlamına gelir — çubuk zaten dolduğu için aşımın ne kadar
-olduğunu çubuktan göremezsiniz, soldaki sayılar söyler.
-</p>
-
-<table>
-<thead><tr><th>Seviye</th><th>Ne zaman çıkar</th></tr></thead>
-<tbody>
-<tr><td>(boş)</td><td>Limitin %80'inin altındasınız</td></tr>
-<tr><td><code>UYARI</code></td><td>Limitin <b>%80'i veya üstü</b>, ama henüz aşmadınız</td></tr>
-<tr><td><code>ASILDI</code></td><td>Limiti <b>geçtiniz</b></td></tr>
-</tbody>
-</table>
-
-<h3>Çıkış kodları</h3>
-
-<p>
-Komutları bir betik içinde çalıştıracaksanız sonucu çıkış kodundan
-anlayabilirsiniz:
-</p>
-
-<table>
-<thead><tr><th>Kod</th><th>Anlamı</th></tr></thead>
-<tbody>
-<tr><td><code>0</code></td><td>Başarılı</td></tr>
-<tr><td><code>1</code></td><td>İş yapılamadı — örneğin dosya bulunamadı</td></tr>
-<tr><td><code>2</code></td><td>Komut yanlış kullanıldı — geçersiz kategori, anlaşılmayan dönem, bilinmeyen profil</td></tr>
-</tbody>
-</table>
-
-<h2 class="yeni-sayfa">5. Profil ile çalışmak (önerilen yol)</h2>
-
-<p>
-Yukarıdaki akış tek seferlik denemeler için iyidir. Düzenli kullanım için
-<b>profil</b> açın. Profil üç işi birden halleder: kendi ayrı veritabanı,
-kendi ekstre klasörü ve tek komutla tüm akışın çalıştırılması.
-</p>
-
-<h3>Profil açma</h3>
-
-<pre><code>python -m finans_ajani.arayuz.cli.ana profil olustur ahmet --klasor C:/ekstreler/ahmet</code></pre>
-
-<p>
-<code>--klasor</code> vermezseniz profilin kendi içinde bir <code>gelen/</code>
-klasörü kullanılır. Profil adı küçük harf, rakam, <code>-</code> ve
-<code>_</code> içerebilir (en çok 32 karakter).
-</p>
-
-<h3>Her şeyi tek komutla çalıştırma</h3>
-
-<p>
-Ekstrelerinizi profilin klasörüne attıktan sonra:
-</p>
-
-<pre><code>python -m finans_ajani.arayuz.cli.ana analiz-et ahmet</code></pre>
-
-<p>
-Bu komut klasördeki her dosyayı sırayla içe aktarır, sınıflandırır ve
-dönem raporunu basar. Her dosya için ne olduğunu tek tek yazar:
-</p>
-
-<pre><code>[+] vakif_2026_03.csv
-    içe aktarma [vakif-csv]: okunan 47, eklenen 47, atlanan 0 (TAMAMLANDI)
-    sınıflandırma: 47 aday → 28 karar, 19 karar yok
-    rapor 2026-03: gider 17017,97 TRY, 2 bütçe aşıldı
-      ! Eğlence (abonelikler hariç): 1799,61 TRY / 800,00 TRY</code></pre>
-
-<h3>Profiller birbirini görmez</h3>
-
-<p>
-Her profilin veritabanı ayrı bir dosyadır
-(<code>veri/profiller/&lt;ad&gt;/finans.db</code>). Ahmet profilindeki
-işlemler Mehmet profilinin raporunda <b>görünmez</b>. Bu, filtre unutmaya
-dayalı değil fiziksel bir ayrımdır.
-</p>
-
-<table>
-<thead><tr><th>Komut</th><th>Ne yapar</th></tr></thead>
-<tbody>
-<tr><td><code>profil olustur &lt;ad&gt;</code></td><td>Yeni profil açar</td></tr>
-<tr><td><code>profil listele</code></td><td>Tüm profilleri gösterir</td></tr>
-<tr><td><code>profil goster &lt;ad&gt;</code></td><td>Klasör, veritabanı, ayar ayrıntısı</td></tr>
-<tr><td><code>profil sil &lt;ad&gt; --onayla</code></td><td>Profili ve <b>bütün verisini</b> siler</td></tr>
-<tr><td><code>analiz-et &lt;ad&gt;</code></td><td>Klasördeki ekstreleri işler ve raporlar</td></tr>
-</tbody>
-</table>
-
-<div class="uyari">
-<b>Silme geri alınamaz.</b> <code>profil sil</code> komutu <code>--onayla</code>
-olmadan hiçbir şey silmez, yalnızca ne olacağını söyler. Onayladığınızda
-profilin veritabanı dâhil tüm verisi gider.
-</div>
-
-<h2>6. Sınıflandırma: üç seçenek</h2>
-
-<p>
-İşlemleri kategorilere yerleştiren üç farklı yapılandırma var.
-<code>--dizilim</code> ile seçilir.
-</p>
-
-<table>
-<thead><tr><th>Seçenek</th><th>Nasıl çalışır</th><th>Ne zaman</th></tr></thead>
-<tbody>
-<tr>
-  <td><code>kural</code><br><span class="kucuk">varsayılan</span></td>
-  <td>Anahtar kelime kuralları. Anında, internetsiz, bağımlılıksız.</td>
-  <td>Günlük kullanım. Cevap verdiğinde çok nadir yanılır.</td>
-</tr>
-<tr>
-  <td><code>llm</code></td>
-  <td>Yalnızca yerel yapay zekâ modeli.</td>
-  <td>Karşılaştırma ve ölçüm için.</td>
-</tr>
-<tr>
-  <td><code>hibrit</code></td>
-  <td>Önce kural bakar; kural karar veremezse model devreye girer.</td>
-  <td>En yüksek kapsama. Model kurulmuşsa en iyi sonuç.</td>
-</tr>
-</tbody>
-</table>
-
-<pre><code>python -m finans_ajani.arayuz.cli.ana siniflandir --dizilim hibrit</code></pre>
-
-<h3>Yapay zekâ olmadan denemek</h3>
-
-<p>
-Model kurmadan hibrit akışın nasıl davrandığını görmek isterseniz
-<code>--istemci sahte</code> kullanın. Ağ gerektirmez:
-</p>
-
-<pre><code>python -m finans_ajani.arayuz.cli.ana siniflandir --dizilim hibrit --istemci sahte</code></pre>
-
-<h3>Gerçek modeli kurmak</h3>
-
-<p>Yapay zekâ desteğini açmak için iki adım:</p>
-
-<div class="ic">
 <ol>
-  <li><a href="https://ollama.com">ollama.com</a> adresinden Ollama'yı kurun.</li>
-  <li>Modeli indirin ve sunucuyu başlatın:
-    <pre><code>ollama pull qwen2.5:7b</code></pre>
-    <pre><code>ollama serve</code></pre>
-  </li>
+  <li><b>Yeni hesap oluştur</b> deyin; ad, kullanıcı adı ve şifre girin.</li>
+  <li>Ekranda <b>bir kez</b> gösterilen <b>kurtarma kodunu</b> bir yere
+      yazın. Şifrenizi unutursanız hesabı açmanın tek yolu odur.</li>
 </ol>
-</div>
 
-<p>Sonrasında <code>--istemci ollama</code> ile çalıştırın:</p>
+<p>Her kullanıcının verisi ayrı bir veritabanında durur; başkasının
+hesabından sizin işlemleriniz görünmez.</p>
 
-<pre><code>python -m finans_ajani.arayuz.cli.ana siniflandir --dizilim hibrit --istemci ollama</code></pre>
+<h2>4. Ekstre yükleme</h2>
 
-<div class="not">
-<b>Model yoksa program çalışmayı sürdürür.</b> Ollama kurulu değilse veya
-sunucu kapalıysa hata vermez; kural tabanlı sınıflandırmaya devam eder,
-model gerektiren kısmı atlar. Hiçbir işlem kaybolmaz.
-</div>
-
-<h2 class="yeni-sayfa">7. Kategoriyi elle düzeltmek</h2>
-
-<p>
-Program bir işlemi yanlış yerleştirirse düzeltebilirsiniz. Önce işlemi
-listede bulun:
-</p>
-
-<pre><code>python -m finans_ajani.arayuz.cli.ana listele</code></pre>
-
-<p>
-Her satırın başında sekiz karakterlik bir kimlik vardır. Onu kullanın:
-</p>
-
-<pre><code>python -m finans_ajani.arayuz.cli.ana duzelt 0fb8c236 YEMEK</code></pre>
-
-<p>Beğenmezseniz geri alın; sonra yine isterseniz yineleyin:</p>
-
-<pre><code>python -m finans_ajani.arayuz.cli.ana geri-al</code></pre>
-<pre><code>python -m finans_ajani.arayuz.cli.ana yinele</code></pre>
-
-<p>Ne yaptığınızı görmek için:</p>
-
-<pre><code>python -m finans_ajani.arayuz.cli.ana gecmis</code></pre>
-
-<p><b>Geçerli kategoriler:</b> MARKET, ULASIM, FATURA, EGLENCE, SAGLIK,
-GIYIM, EGITIM, YEMEK, KIRA, GELIR, TRANSFER, DIGER.</p>
-
-<h2>8. Klasörü otomatik izlemek</h2>
-
-<p>
-Bir klasörü izleyip yeni gelen ekstreleri kendiliğinden işlemesini
-isteyebilirsiniz:
-</p>
-
-<pre><code>python -m finans_ajani.arayuz.cli.ana izle veri/gelen</code></pre>
-
-<p>
-Program klasörü tarar, yeni dosya gördüğünde <b>dosyanın yazılmasının
-bitmesini bekler</b>, sonra hattan geçirir. Durdurmak için Ctrl-C.
-</p>
+<ol>
+  <li><b>Belgelerim</b> sayfasında dosyaları seçin ya da sürükleyip bırakın.
+      Birden çok dosyayı birlikte bırakabilirsiniz (dosya başına en çok
+      10 MB).</li>
+  <li>Açılan pencere analizin yüzdesini gösterir. Beklemek istemezseniz
+      <b>Arka planda sürdür</b> deyin.</li>
+  <li>Ekstrede maaş satırı yoksa bir pencere sorar: tutarı yazın ya da
+      listedeki gelirlerden birini maaşınız olarak seçin.</li>
+</ol>
 
 <table>
-<thead><tr><th>Seçenek</th><th>Anlamı</th></tr></thead>
+<thead><tr><th style="width:50%">Okunur</th><th>Okunmaz</th></tr></thead>
 <tbody>
-<tr><td><code>--bastan</code></td><td>Klasörde hâlihazırda duran dosyaları da işler</td></tr>
-<tr><td><code>--tur N</code></td><td>N tur tarayıp çıkar (<code>0</code> = sonsuz)</td></tr>
-<tr><td><code>--aralik N</code></td><td>Taramalar arası bekleme (saniye)</td></tr>
-<tr><td><code>--durulma N</code></td><td>Dosya bu süre değişmezse "yazılması bitti" sayılır</td></tr>
+<tr><td>Metin içeren PDF: hesap özeti, kredi kartı, banka kartı</td><td>Taranmış (resim) PDF</td></tr>
+<tr><td>Bankanın verdiği CSV dosyası</td><td>Şifreli PDF</td></tr>
 </tbody>
 </table>
 
-<h2>9. Aynı ekstreyi iki kez yüklerseniz</h2>
+<div class="not">
+<b>Denemek için hazır ekstreler var.</b> <code>veri/ornek/</code> altında altı
+ayrı kişinin uydurma ekstreleri duruyor (öğrenci, çalışan, aile, serbest
+çalışan, yönetici, emekli). Her biri için ayrı hesap açın ve klasördeki
+dosyaların hepsini birlikte yükleyin. Liste: <code>veri/ornek/OKU.md</code>
+</div>
 
-<p>
-Hiçbir şey bozulmaz. Program üç ayrı seviyede aynı işlemi tanır:
-</p>
+<h2>5. Ana Sayfa ve Raporlar</h2>
+
+<img src="gorseller/raporlar.jpg" alt="Raporlar sayfasında kategori trendleri">
+<p class="kucuk">Raporlar sayfası, uydurma verilerle.</p>
+
+<ul>
+  <li><b>Ana Sayfa</b>: seçili ayın geliri, gideri, net bakiyesi, harcama
+      dağılımı ve son işlemler. Ayı sağ üstten değiştirirsiniz.</li>
+  <li><b>Raporlar</b>: kategori tablosu ve <b>Kategori Trendleri</b>. Üstteki
+      sütunlar aylık toplam gideri gösterir. Her kategorinin kendi kartı
+      vardır: tutar, önceki aya göre değişim ve son altı ayın gidişi. Bir ayın
+      üstüne gelince bütün kartlar o ayı gösterir.</li>
+  <li><b>Rapor Oluştur</b> seçili ayın raporunu PDF olarak verir.</li>
+</ul>
+
+<h2>6. Yanlış kategoriyi düzeltme</h2>
+
+<ol>
+  <li><b>İşlemler</b> sayfasında satırın kategorisini listeden değiştirin.</li>
+  <li>Aynı işyerinin diğer işlemleri de kendiliğinden düzelir.</li>
+  <li>Vazgeçerseniz <b>Geri al</b> son düzeltmeyi geri çevirir.</li>
+</ol>
+
+<p>Elle verdiğiniz kategoriyi program bir daha değiştirmez.</p>
+
+<h2>7. Bütçe, hedefler ve ayarlar</h2>
 
 <table>
-<thead><tr><th>Seviye</th><th>Neye bakar</th><th>Ne yakalar</th></tr></thead>
+<thead><tr><th style="width:22%">Sayfa</th><th>Ne yaparsınız</th></tr></thead>
 <tbody>
-<tr><td>1</td><td>Dosyanın içerik özeti</td><td>Birebir aynı dosyanın yeniden yüklenmesi</td></tr>
-<tr><td>2</td><td>Bankanın referans numarası</td><td>Aynı işlemin farklı dosyada gelmesi</td></tr>
-<tr><td>3</td><td>Hesap + tarih + tutar + açıklama</td><td>Referansı olmayan işlemlerin tekrarı</td></tr>
+<tr><td><b>Bütçe</b></td><td>Kategorilere aylık limit verirsiniz; aşılınca uyarılırsınız</td></tr>
+<tr><td><b>Hedeflerim</b></td><td>Birikim hedefi eklersiniz (örneğin tatil)</td></tr>
+<tr><td><b>Ayarlar</b></td><td>Her ay geçerli maaşınızı ve kendi IBAN'larınızı yazarsınız. IBAN'lar, kendi hesaplarınız arasındaki aktarımın gider sayılmaması içindir</td></tr>
 </tbody>
 </table>
 
-<p>Çıktıda hangisinin devreye girdiğini görürsünüz:</p>
+<h2>8. Klasörü kendiliğinden izletme</h2>
 
-<pre><code>[=] vakif_2026_03.csv  okunan=0 eklenen=0 — Bu dosya daha önce işlendi
-[+] mart_duzeltilmis.csv  okunan=47 eklenen=1 atlanan=46 (MUTABAKAT_GEREKLI)</code></pre>
+<p>Ekstrelerinizi hep aynı klasöre indiriyorsanız programa o klasörü
+izletebilirsiniz. Klasör yolunu ve <b>web'deki kullanıcı adınızı</b> verin:</p>
 
-<div class="not">
-<b>MUTABAKAT_GEREKLI ne demek?</b> Banka aynı dönem için düzeltilmiş bir
-ekstre yollamış ve içinde yeni işlem var demektir. Program yeni olanı ekler,
-aynı olanları atlar ve durumu size bildirir.
-</div>
+<pre><code>python web.py --izle C:/ekstreler --kullanici ahmet</code></pre>
 
-<p>
-Gerçekten yeniden işlemek isterseniz (ör. dosyayı siz düzelttiyseniz):
-</p>
+<ul>
+  <li>Klasöre düşen CSV ve PDF birkaç saniye içinde hesabınıza yüklenir.</li>
+  <li>Klasördeki asıl dosyaya dokunulmaz; kopyası alınır.</li>
+  <li>Daha önce yüklenmiş dosya yeniden işlenmez.</li>
+</ul>
 
-<pre><code>python -m finans_ajani.arayuz.cli.ana iceaktar dosya.csv --hesap ev --zorla</code></pre>
+<h2>9. Yapay zekâ (Ollama)</h2>
 
-<h2 class="yeni-sayfa">10. Bütçe ve kurallar</h2>
+<p>Bilinen işyerlerini kurallar tanır. Kalanlar kendiliğinden yerel modele
+sorulur. Bunun için bir kez Ollama'yı kurup modeli indirin:</p>
 
-<p>Tanımlı bütçe kalemlerini görmek için:</p>
+<pre><code>ollama pull qwen2.5:7b</code></pre>
 
-<pre><code>python -m finans_ajani.arayuz.cli.ana butce</code></pre>
+<p>İlk yanıt modelin belleğe yüklenmesi nedeniyle 20 saniyeyi aşabilir;
+sonrakiler hızlıdır. Model o sırada kapalıysa kalan işlemler, Ollama açıkken
+bir sonraki girişinizde tamamlanır.</p>
 
-<p>Sınıflandırma kurallarını görmek için:</p>
+<h2>10. Gizlilik</h2>
 
-<pre><code>python -m finans_ajani.arayuz.cli.ana kurallar</code></pre>
+<p>İşlem modele sorulmadan önce IBAN, TC kimlik, kart ve telefon numaraları
+silinip yerlerine yer tutucu konur:</p>
 
-<p>
-İkisi de düz metin dosyalarıdır, elinizle düzenleyebilirsiniz:
-<code>veri/butce.json</code> ve <code>veri/kurallar.json</code>.
-Programı yeniden kurmanız gerekmez, bir sonraki çalıştırmada okunur.
-</p>
+<pre><code>EFT GONDERIM TR3300061005…   →   EFT GONDERIM &lt;IBAN&gt;</code></pre>
 
-<h2>11. Gizlilik</h2>
-
-<p>
-Yapay zekâ kullanıldığında, işlem bilgisi modele gitmeden önce bir
-maskeleme katmanından geçer. IBAN, T.C. kimlik numarası, kart numarası,
-telefon ve karşı taraf adı yer tutucuya çevrilir:
-</p>
-
-<pre><code>HAVALE MEHMET DEMIR          →  HAVALE &lt;KISI&gt;
-EFT GONDERIM TR3300061005…   →  EFT GONDERIM &lt;IBAN&gt;</code></pre>
+<p>Bu adım herhangi bir nedenle başarısız olursa işlem modele
+<b>gönderilmez</b>.</p>
 
 <div class="uyari">
-<b>Maskeleme tek yönlüdür.</b> Hangi yer tutucunun hangi kişiye karşılık
-geldiğini saklayan bir tablo <b>tutulmaz</b>. Yani maskelenmiş veriden
-geri dönülemez — bu bilinçli bir tasarım kararıdır.
+<b>Kişi adları her zaman silinemez.</b> Banka karşı tarafın adını ayrı bir
+alanda veriyorsa ad da maskelenir. Ad yalnızca açıklama yazısının içindeyse
+modele olduğu gibi gidebilir. Model kendi bilgisayarınızda çalıştığı için bu
+bilgi yine dışarı çıkmaz.
 </div>
 
-<p>
-Maskeleme bir güvenlik ağıyla korunur: maskeleme herhangi bir sebeple
-başarısız olursa, işlem modele <b>gönderilmez</b>. Açıkta veri gitmesindense
-o işlemin sınıflandırılmaması tercih edilir.
-</p>
+<p>Veriler <code>veri/kullanicilar/</code> altında durur. Diskte
+<b>şifrelenmez</b>; bilgisayarınızı başkasıyla paylaşıyorsanız bunu göz önünde
+bulundurun.</p>
 
-<h2>12. Sorun giderme</h2>
-
-<table>
-<thead><tr><th>Belirti</th><th>Sebebi ve çözümü</th></tr></thead>
-<tbody>
-<tr>
-  <td><i>"Dosya adı, dizin adı veya birim etiketi sözdizimi hatalı"</i></td>
-  <td>PowerShell komutunu Komut İstemi'nde yazdınız. <code>powershell</code>
-      yazıp Enter'a basın, sonra tekrar deneyin. (Bkz. bölüm 2.)</td>
-</tr>
-<tr>
-  <td><code>'function' is not recognized…</code></td>
-  <td>Aynı sebep: cmd.exe'desiniz. cmd.exe'de takma ad için
-      <code>doskey</code> kullanılır.</td>
-</tr>
-<tr>
-  <td><code>ModuleNotFoundError: finans_ajani</code></td>
-  <td>İki olası sebep: (1) <code>$env:PYTHONPATH="src"</code> çalıştırılmamış;
-      (2) <b>proje kökünde değilsiniz</b> — <code>src</code> klasörünün
-      içindeyseniz <code>cd ..</code> ile çıkın. <code>dir README.md</code>
-      ile doğrulayın.</td>
-</tr>
-<tr>
-  <td>Rapor boş çıkıyor</td>
-  <td>İstenen dönemde işlem yok. Ekstrenizin ayını verin:
-      <code>rapor --donem 2026-03</code></td>
-</tr>
-<tr>
-  <td>Çok sayıda işlem sınıflandırılmamış</td>
-  <td>Kural tabanlı sınıflandırıcı emin olamamıştır. <code>--dizilim hibrit</code>
-      deneyin ya da <code>veri/kurallar.json</code>'a kendi anahtar
-      kelimenizi ekleyin.</td>
-</tr>
-<tr>
-  <td>"Bu dosya daha önce işlendi"</td>
-  <td>Beklenen davranış — mükerrer kayıt önlendi. Gerçekten gerekliyse
-      <code>--zorla</code> kullanın.</td>
-</tr>
-<tr>
-  <td>PDF okunmuyor</td>
-  <td>Metin katmanı olmayan taranmış PDF'ler desteklenmez. Bankanızdan
-      metin tabanlı PDF ya da CSV isteyin.</td>
-</tr>
-<tr>
-  <td>Model yanıt vermiyor / çok yavaş</td>
-  <td>İlk çağrı modeli belleğe yükler ve 20 saniyeyi aşabilir. Sunucuyu
-      açık tutun: ikinci çağrıdan sonra ~3 saniyeye iner.</td>
-</tr>
-<tr>
-  <td>Hangi biçimler destekleniyor?</td>
-  <td><code>bicimler</code> komutu listeler.</td>
-</tr>
-</tbody>
-</table>
-
-<h2>13. Komut özeti</h2>
-
-<p>
-Hepsi <code>python -m finans_ajani.arayuz.cli.ana</code> önekiyle
-çalışır. Genel seçenekler (<code>--profil</code>,
-<code>--veritabani</code>) komuttan <b>önce</b> yazılır.
-</p>
+<h2>11. Sorun giderme</h2>
 
 <table class="uzun">
-<thead><tr><th>Komut</th><th>Ne yapar</th><th>Size ne gösterir</th></tr></thead>
+<thead><tr><th style="width:36%">Belirti</th><th>Çözüm</th></tr></thead>
 <tbody>
-<tr><td><code>iceaktar &lt;dosya&gt; --hesap &lt;ad&gt;</code></td><td>Ekstreyi okuyup veritabanına alır. Mükerrer kayıtları kendisi eler</td><td>Tanınan biçim, okunan / eklenen / atlanan sayıları</td></tr>
-<tr><td><code>siniflandir [--dizilim kural|llm|hibrit] [--istemci ollama|sahte]</code></td><td>Kategorisi olmayan işlemleri kategorilere yerleştirir. Elle düzelttiklerinize dokunmaz</td><td>Takılı zincir, aday / sınıflandırılan / karar verilemeyen sayıları, ortalama güven</td></tr>
-<tr><td><code>listele [--siniflandirilmamis] [--adet N]</code></td><td>İşlemleri gösterir. Düzeltme için gereken sekiz karakterlik anahtar buradadır</td><td>Anahtar, tarih, tutar, kategori, kaynak, açıklama</td></tr>
-<tr><td><code>rapor [--donem …] [--hesap …] [--pdf DOSYA]</code></td><td>Dönem raporu ve bütçe durumu. <code>--pdf</code> ile ayrıca dosyaya yazar</td><td>Kategori dağılımı, gider/gelir/net, bütçe çubukları, aşımlar</td></tr>
-<tr><td><code>butce</code></td><td>Tanımlı bütçe kalemlerini ve her birinin neyi kapsadığını döker</td><td>Kalem adı, dönem türü, limit, kapsam kuralı</td></tr>
-<tr><td><code>kurallar</code></td><td>Sınıflandırma kurallarını öncelik sırasıyla döker</td><td>Kural adı, kategori, güven, eşleşme koşulu</td></tr>
-<tr><td><code>duzelt &lt;anahtar&gt; &lt;KATEGORİ&gt;</code></td><td>Bir işlemin kategorisini elle değiştirir</td><td>Eski &rarr; yeni kategori ve geçmiş durumu</td></tr>
-<tr><td><code>geri-al</code> / <code>yinele</code></td><td>Son düzeltmeyi geri alır / yeniden uygular</td><td>Geri alınan değişiklik ve yeni geçmiş durumu</td></tr>
-<tr><td><code>gecmis</code></td><td>Yapılan düzeltmeleri sırayla gösterir</td><td>Sıra no, durum, hedef işlem, değişim</td></tr>
-<tr><td><code>izle &lt;klasör&gt;</code></td><td>Klasörü sürekli izler; yeni ekstre düşünce hattı kendiliğinden çalıştırır</td><td>Her yeni dosya için içe aktarma + sınıflandırma + rapor özeti</td></tr>
-<tr><td><code>profil olustur|listele|goster|sil</code></td><td>Kişi profillerini yönetir. Her profilin kendi veritabanı ve klasörü olur</td><td>Profil adı, klasörü, veritabanı yolu</td></tr>
-<tr><td><code>analiz-et &lt;profil&gt;</code></td><td>Profilin klasöründeki her dosyayı sırayla içe aktarır, sınıflandırır ve raporlar</td><td>Dosya dosya hat geçmişi</td></tr>
-<tr><td><code>bicimler</code></td><td>Programın tanıdığı ekstre biçimlerini listeler</td><td>Biçim adları (ör. <code>vakif-csv</code>)</td></tr>
+<tr><td><code>can't open file 'web.py'</code></td><td>Proje klasöründe değilsiniz. <code>cd</code> ile o klasöre geçin.</td></tr>
+<tr><td>Kapı kullanımda hatası</td><td>Program zaten açık olabilir. Değilse başka kapı verin: <code>python web.py --kapi 8080</code></td></tr>
+<tr><td>Ekran eski görünüyor</td><td>Programı kapatıp açın, sonra tarayıcıda <code>Ctrl+F5</code> yapın.</td></tr>
+<tr><td>PDF okunamadı</td><td>Taranmış ya da şifreli olabilir. Bankadan metin içeren PDF veya CSV isteyin.</td></tr>
+<tr><td>"zaten kayıtlı" diyor</td><td>Beklenen davranış: o işlemler daha önce yüklenmiş.</td></tr>
+<tr><td>Çok işlem sınıflandırılmamış</td><td>Ollama açık mı bakın. Kalanları İşlemler sayfasında elle düzeltin.</td></tr>
+<tr><td>"Trend görmek için en az iki ay" yazıyor</td><td>İkinci bir ayın ekstresini yükleyin.</td></tr>
+<tr><td>Şifremi unuttum</td><td>Giriş ekranında kurtarma kodunuzla yeni şifre belirleyin.</td></tr>
 </tbody>
 </table>
 
-<div class="ipucu">
-<b>Her komut kendi yardımını taşır.</b> Bir komutun seçeneklerini
-unutursanız sonuna <code>--help</code> ekleyin:
-<br><code>python -m finans_ajani.arayuz.cli.ana rapor --help</code>
-</div>
-
-<h2 class="yeni-sayfa">14. Örnek komutlar</h2>
-
-<p>
-Bu bölümdeki komutların <b>hepsi çalıştırıldı</b>; altlarındaki çıktılar
-gerçek çıktılardır, kısaltılmışlardır ama uydurulmamışlardır. Hepsinin
-başında <code>$env:PYTHONPATH="src"</code> satırının bir kez
-çalıştırılmış olduğu varsayılır (bkz. bölüm 2).
-</p>
-
-<p>
-Kısaltmak için komutlar <code>finans</code> diye yazılmıştır. Siz
-yazarken bunun yerine tam hâlini kullanın:
-</p>
-<pre><code>python -m finans_ajani.arayuz.cli.ana</code></pre>
-
-<h3>14.1 — "Ekstre geldi, ne harcamışım?"</h3>
-
-<p>En sık yapılacak iş budur: üç komut.</p>
-
-<pre><code>finans iceaktar veri/gelen/vakif_2026_03.csv --hesap vakif
-finans siniflandir
-finans rapor --donem 2026-03</code></pre>
-
-<p>Birinci komutun çıktısı:</p>
-<pre><code>[+] vakif_2026_03.csv  profil=vakif-csv  okunan=47  eklenen=47  atlanan(ref=0, grup=0)</code></pre>
-
-<div class="not">
-<b><code>--hesap</code> neden zorunlu?</b> Program hangi hesabın ekstresi
-olduğunu tahmin etmez. Bu ad mükerrer kayıt denetiminin parçasıdır: aynı
-tutardaki iki işlem farklı hesaplardaysa ikisi de tutulur. İstediğiniz
-adı verebilirsiniz (<code>vakif</code>, <code>ev</code>,
-<code>kredi-karti</code>), yeter ki <b>aynı hesap için hep aynısını</b>
-kullanın.
-</div>
-
-<h3>14.2 — Birden çok dosyayı birden yüklemek</h3>
-
-<p>
-Dosya adlarını yan yana yazabilirsiniz:
-</p>
-<pre><code>finans iceaktar veri/gelen/is_2026_03.csv veri/gelen/akdeniz_2026_03.pdf --hesap diger</code></pre>
-
-<div class="uyari">
-<b>PowerShell'de <code>*.csv</code> doğrudan çalışmaz.</b> Linux kabuğunun
-aksine PowerShell joker karakteri programa <i>genişletmez</i>; yıldızı
-olduğu gibi gönderir ve program şunu der:
-<br><code>[!] veri\gelen\*.csv: dosya bulunamadı</code>
-<br>Doğrusu — dosyaları PowerShell'e saydırın:
-</div>
-
-<pre><code>finans iceaktar (Get-ChildItem veri\gelen\*.csv) --hesap vakif</code></pre>
-
-<p>Beş dosyalık bir klasörde çıktı şöyle oldu:</p>
-<pre><code>[+] is_2026_03.csv               okunan=47  eklenen=47  atlanan(ref=0, grup=0)
-[+] vakif_2026_02_03.csv         okunan=79  eklenen=32  atlanan(ref=0, grup=47)
-[+] vakif_2026_03.csv            okunan=47  eklenen=0   atlanan(ref=0, grup=47)
-[~] vakif_2026_03_duzeltilmis.csv okunan=47 eklenen=1   atlanan(ref=0, grup=46)
-      Dönem mutabakatı tutmuyor: fark -782,13 TL. Hiçbir satır silinmedi.
-[=] vakif_2026_03_kopya.csv      okunan=0   eklenen=0   atlanan(ref=0, grup=0)</code></pre>
-
-<p>
-Bu beş satır, mükerrer korumasının üç seviyesini birden gösteriyor —
-tek tek okumaya değer:
-</p>
+<h2>12. Bütün komutlar</h2>
 
 <table class="uzun">
-<thead><tr><th style="width:30%">Satır</th><th>Ne oldu</th></tr></thead>
+<thead><tr><th style="width:55%">Komut</th><th>Ne yapar</th></tr></thead>
 <tbody>
-<tr><td><code>vakif_2026_02_03</code><br><span class="kucuk">okunan 79, eklenen 32</span></td><td>Şubat–Mart ekstresi. Mart kısmı zaten yüklüydü; <b>47 satır atlandı</b>, yalnızca Şubat eklendi</td></tr>
-<tr><td><code>vakif_2026_03</code><br><span class="kucuk">eklenen 0</span></td><td>Tamamı zaten vardı. Dosya <i>okundu</i> ama hiçbir şey eklenmedi</td></tr>
-<tr><td><code>..._duzeltilmis</code><br><span class="kucuk">eklenen 1</span></td><td>Bankanın düzeltilmiş sürümü. 46 satır aynı, <b>bir satır farklı</b> — yalnızca o eklendi</td></tr>
-<tr><td><code>..._kopya</code><br><span class="kucuk">okunan 0</span></td><td><code>[=]</code> işareti: dosyanın <b>özeti</b> daha önce görülmüş. Dosya hiç açılmadı bile</td></tr>
+<tr><td><code>python web.py</code></td><td>Programı başlatır ve sayfayı açar</td></tr>
+<tr><td><code>python web.py --kapi 8080</code></td><td>Başka bir kapıda başlatır</td></tr>
+<tr><td><code>python web.py --tarayici-acma</code></td><td>Tarayıcıyı kendiliğinden açmaz</td></tr>
+<tr><td><code>python web.py --ollama-acma</code></td><td>Ollama'yı kendiliğinden başlatmaz</td></tr>
+<tr><td><code>python web.py --izle C:/ekstreler --kullanici ahmet</code></td><td>Klasörü izler (bölüm 8)</td></tr>
+<tr><td><code>python araclar/demo.py</code></td><td>Dokuz adımlık gösteri; verinize dokunmaz</td></tr>
+<tr><td><code>python araclar/dogruluk_olc.py --bolum degerlendirme</code></td><td>Kural ve yapay zekânın doğruluğunu karşılaştırır</td></tr>
+<tr><td><code>python araclar/web_dogruluk.py --istemci ollama</code></td><td>Web'in kullandığı zincirin doğruluğunu ölçer</td></tr>
+<tr><td><code>python -m pytest -q</code></td><td>Bütün testleri koşar</td></tr>
 </tbody>
 </table>
-
-<p>
-<code>[~]</code> işareti bir uyarıdır, hata değildir: ekstrenin kendi
-toplamı ile satırların toplamı tutmuyor. Satırlar yine de alınır — program
-veri silmez, yalnızca haber verir.
-</p>
-
-<h3 class="yeni-sayfa">14.3 — Döneme göre filtreleme</h3>
-
-<p><code>--donem</code> dört biçim kabul eder:</p>
-
-<table class="uzun">
-<thead><tr><th style="width:26%">Komut</th><th>Hangi aralık</th></tr></thead>
-<tbody>
-<tr><td><code>finans rapor --donem 2026-03</code></td><td>01.03.2026 – 31.03.2026 (bir ay)</td></tr>
-<tr><td><code>finans rapor --donem 2026-H12</code></td><td>16.03.2026 – 22.03.2026 (yılın 12. ISO haftası)</td></tr>
-<tr><td><code>finans rapor --donem bu-ay</code></td><td>İçinde bulunduğunuz ay — <b>varsayılan</b>, yazmasanız da bu</td></tr>
-<tr><td><code>finans rapor --donem bu-hafta</code></td><td>İçinde bulunduğunuz ISO haftası (pazartesi başlar)</td></tr>
-</tbody>
-</table>
-
-<p>Hafta raporunun ilk satırları aralığı açıkça yazar:</p>
-<pre><code>DÖNEM RAPORU — 2026-H12 (16.03.2026 - 22.03.2026)
-36 işlem</code></pre>
-
-<div class="ipucu">
-<b>Yanlış yazarsanız yığın izi görmezsiniz.</b> Program tek satır hata
-verip 2 koduyla çıkar:
-<br><code>finans rapor --donem 2026-13</code>
-<br><code>[!] ay 1-12 arasında olmalı, '13' verildi</code>
-</div>
-
-<h3>14.4 — Hesaba göre filtreleme</h3>
-
-<p>
-Birden çok hesabınız varsa raporu tek hesaba daraltabilirsiniz:
-</p>
-<pre><code>finans rapor --donem 2026-03 --hesap vakif</code></pre>
-<pre><code>DÖNEM RAPORU — 2026-03 (01.03.2026 - 31.03.2026)
-Hesap: vakif
-47 işlem</code></pre>
-
-<p>
-Sınıflandırma da hesaba göre daraltılabilir — büyük bir veritabanında
-yalnızca yeni gelen hesabı işlemek için:
-</p>
-<pre><code>finans siniflandir --hesap vakif</code></pre>
-
-<h3>14.5 — Sınıflandırmanın üç yolu</h3>
-
-<p>
-<code>--dizilim</code> hangi sınıflandırıcının takılacağını seçer.
-Çağıran kod değişmez; yalnızca takılan parça değişir.
-</p>
-
-<table class="uzun">
-<thead><tr><th style="width:38%">Komut</th><th>Ne zaman</th></tr></thead>
-<tbody>
-<tr><td><code>finans siniflandir</code><br><span class="kucuk">= <code>--dizilim kural</code></span></td><td><b>Varsayılan.</b> Hızlı, ağsız, kesin. Tanıdığına doğru cevap verir, tanımadığına cevap vermez</td></tr>
-<tr><td><code>finans siniflandir --dizilim llm</code></td><td>Yalnızca modele sorar. Ollama çalışıyor olmalı</td></tr>
-<tr><td><code>finans siniflandir --dizilim hibrit</code></td><td>Önce kural, kural bilemezse model, o da bilemezse <code>DIGER</code>. <b>Ölçümde en iyi sonucu veren budur</b></td></tr>
-</tbody>
-</table>
-
-<p>
-14.1'deki 47 işlemlik dosyada kural dizilimi şunu verdi:
-</p>
-<pre><code>Takılı sınıflandırıcı: zincir(kural-tabanli -&gt; varsayilan)
-  aday=47  sınıflandırılan=45  karar verilemeyen=2  hatalı=0
-  ortalama güven: 0.91
-  kaynak dağılımı: KURAL=45, VARSAYILAN=2</code></pre>
-
-<p>Kalan ikisini görmek için:</p>
-<pre><code>finans listele --siniflandirilmamis</code></pre>
-<pre><code>Sınıflandırılmamış 2 işlem. İlk 5:
-ANAHTAR    TARIH              TUTAR KATEGORI  KAYNAK     AÇIKLAMA
-7ab43661   2026-03-16     73,00 TRY -         -          (boş)
-4d2e486e   2026-03-17    159,00 TRY -         -          ODEME XXXXXXXXXXXXXXXXXXXXXXXXXXXX</code></pre>
-
-<p>
-Bunlar kuralın <b>bilerek</b> cevapsız bıraktığı satırlardır: biri boş
-açıklamalı, diğeri anlamsız. Kural tahmin etmez — işte
-<code>--dizilim hibrit</code> tam burada devreye girer ve bu ikisini
-modele sorar.
-</p>
-
-<div class="not">
-<b>Ollama kurulu değilse.</b> <code>--istemci sahte</code> ağa hiç
-çıkmayan bir sahte model takar. Hat baştan sona çalışır, yalnızca
-cevaplar gerçek değildir — demo ve sınama içindir:
-<br><code>finans siniflandir --dizilim hibrit --istemci sahte</code>
-<br>Üçüncü bir seçenek <code>--istemci kaotik</code>, bilerek bozuk
-cevaplar üretir; programın bozuk cevap karşısında çökmediğini görmek
-içindir.
-</div>
-
-<h3 class="yeni-sayfa">14.6 — Düzeltmek, geri almak</h3>
-
-<p>
-Anahtar <code>listele</code> çıktısının ilk sütunundadır; sekiz karakter
-yeter.
-</p>
-
-<p>
-14.5'te kalan boş açıklamalı satırı elle yerleştirelim:
-</p>
-<pre><code>finans duzelt 7ab43661 YEMEK</code></pre>
-<pre><code>[+] 7ab43661: (yok) -&gt; YEMEK
-    geçmiş durumu: GERI_ALINABILIR</code></pre>
-
-<p>Ne yaptığınızı görmek:</p>
-<pre><code>finans gecmis</code></pre>
-<pre><code>Geçmiş durumu: GERI_ALINABILIR
-  ID  DURUM        HEDEF      DEĞİŞİM
-   1  UYGULANDI    7ab43661   (yok) -&gt; YEMEK</code></pre>
-
-<p>Vazgeçmek, sonra yine vazgeçmek:</p>
-<pre><code>finans geri-al
-finans yinele</code></pre>
-<pre><code>[&lt;] geri alındı: 7ab43661: (yok) -&gt; YEMEK
-    geçmiş durumu: YINELENEBILIR
-[&gt;] yinelendi: 7ab43661: (yok) -&gt; YEMEK
-    geçmiş durumu: GERI_ALINABILIR</code></pre>
-
-<p>
-Kategori adları büyük harfle yazılır ve kapalı bir listedir:
-<code>MARKET</code>, <code>ULASIM</code>, <code>FATURA</code>,
-<code>EGLENCE</code>, <code>SAGLIK</code>, <code>GIYIM</code>,
-<code>EGITIM</code>, <code>YEMEK</code>, <code>KIRA</code>,
-<code>GELIR</code>, <code>TRANSFER</code>, <code>DIGER</code>.
-</p>
-
-<div class="ipucu">
-<b>Elle düzelttiğiniz kaybolmaz.</b> <code>siniflandir</code> komutunu
-tekrar çalıştırsanız bile elle verdiğiniz kategoriye dokunulmaz.
-Yalnızca kategorisi olmayanlar işlenir.
-</div>
-
-<h3>14.7 — Raporu dosyaya almak</h3>
-
-<pre><code>finans rapor --donem 2026-03 --pdf ciktilar\mart.pdf</code></pre>
-<pre><code>PDF yazıldı: C:\...\ciktilar\mart.pdf</code></pre>
-
-<p>
-Rapor yine ekrana da basılır; <code>--pdf</code> ekrana basılanı
-<b>ayrıca</b> dosyaya yazar. Klasör yoksa önce oluşturun.
-</p>
-
-<h3 class="yeni-sayfa">14.8 — "Bu program neyi tanıyor?" — keşif komutları</h3>
-
-<table class="uzun">
-<thead><tr><th style="width:22%">Komut</th><th>Cevapladığı soru</th></tr></thead>
-<tbody>
-<tr><td><code>finans bicimler</code></td><td>Hangi ekstre biçimlerini okuyabiliyor? (<code>vakif-csv</code>, <code>is-csv</code>, <code>akdeniz-pdf</code>)</td></tr>
-<tr><td><code>finans butce</code></td><td>Hangi bütçe kalemleri tanımlı, limitleri ne, neyi kapsıyorlar?</td></tr>
-<tr><td><code>finans kurallar</code></td><td>Sınıflandırma kuralları neler, hangi sırayla deneniyor?</td></tr>
-<tr><td><code>finans listele --adet 100</code></td><td>Veritabanında ne var?</td></tr>
-</tbody>
-</table>
-
-<p>
-<code>butce</code> her kalemin <b>kapsam kuralını</b> da yazar — bir
-harcamanın neden o kaleme sayıldığını buradan görürsünüz:
-</p>
-<pre><code>Eğlence (abonelikler hariç)  [AYLIK]  limit 800,00 TRY
-    kapsam: (kategori = EGLENCE VE DEĞİL açıklama 'abonelik' içerir)</code></pre>
-
-<h3>14.9 — Klasörü otomatik izlemek</h3>
-
-<p>
-Sürekli izlemek için (durdurmak: <kbd>Ctrl-C</kbd>):
-</p>
-<pre><code>finans izle veri\gelen</code></pre>
-
-<p>
-Sonsuza kadar beklemesini istemiyorsanız — betikten çağırmak ya da
-denemek için — tur sayısı verin:
-</p>
-<pre><code>finans izle veri\gelen --tur 2 --aralik 0.5</code></pre>
-<pre><code>İzleniyor: ...\veri\gelen  (her 0.5sn, durulma 2.0sn) — durdurmak için Ctrl-C
-2 tur tarandı, 0 dosya işlendi.</code></pre>
-
-<p>
-Klasörde <b>zaten duran</b> dosyaları da işlemesi için
-<code>--bastan</code> ekleyin; yoksa yalnızca izleme başladıktan
-<i>sonra</i> düşen dosyalara bakar.
-</p>
-
-<div class="not">
-<b><code>--durulma</code> ne işe yarar?</b> Büyük bir dosya kopyalanırken
-yarısı diske yazılmış olabilir. İzleyici dosyanın boyutu bu süre boyunca
-değişmediğini görmeden onu açmaz. Varsayılan 2 saniyedir; ağ sürücüsünde
-artırın.
-</div>
-
-<h3>14.10 — Profil ile çalışmak</h3>
-
-<p>
-Birden çok kişinin verisini ayrı tutmak için (ayrıntı: bölüm 5):
-</p>
-
-<pre><code>finans profil olustur ahmet
-finans profil listele
-finans profil goster ahmet</code></pre>
-
-<p>
-Profil oluştuktan sonra <code>--profil</code> <b>komuttan önce</b> yazılır:
-</p>
-<pre><code>finans --profil ahmet iceaktar veri\profiller\ahmet\gelen\mart.csv --hesap ev
-finans --profil ahmet siniflandir --dizilim hibrit
-finans --profil ahmet rapor --donem 2026-03</code></pre>
-
-<p>
-Hepsini tek komutta yapmak için — klasördeki her dosyayı sırayla içe
-aktarır, sınıflandırır ve raporlar:
-</p>
-<pre><code>finans analiz-et ahmet --hesap ev --donem 2026-03</code></pre>
-
-<div class="uyari">
-<b>Profil silmek geri alınamaz.</b> O profilin veritabanı ve klasörü
-tümüyle gider. Program bu yüzden açık onay ister:
-<br><code>finans profil sil ahmet --onayla</code>
-<br><code>--onayla</code> yazılmazsa hiçbir şey silinmez.
-</div>
-
-<h3>14.11 — Betiklerden çağırmak</h3>
-
-<p>Program çıkış kodu döndürür; bir betikte güvenle zincirlenebilir:</p>
-
-<table class="uzun">
-<thead><tr><th style="width:14%">Kod</th><th>Anlamı</th></tr></thead>
-<tbody>
-<tr><td><code>0</code></td><td>Başarılı</td></tr>
-<tr><td><code>1</code></td><td>İş hatası — örneğin içe aktarılacak dosya bulunamadı ya da okunamadı</td></tr>
-<tr><td><code>2</code></td><td>Kullanım hatası — geçersiz <code>--donem</code>, olmayan profil. Tek satır ileti basılır, yığın izi basılmaz</td></tr>
-</tbody>
-</table>
-
-<pre><code>finans iceaktar veri\gelen\mart.csv --hesap ev
-if ($LASTEXITCODE -eq 0) { finans siniflandir; finans rapor }</code></pre>
-
-<div class="ipucu">
-<b>Bir seçeneği unuttuysanız sormayın, sorun.</b> Her komut kendi
-yardımını taşır:
-<br><code>finans rapor --help</code> &middot;
-<code>finans profil sil --help</code> &middot;
-<code>finans izle --help</code>
-</div>
-
-<p class="kucuk" style="margin-top:18px">
-Her komut <code>--help</code> kabul eder. Çıkış kodları: başarıda 0,
-iş hatasında 1, kullanım hatasında 2 — betiklerden çağırmak güvenlidir.
-</p>
 
 </body>
 </html>

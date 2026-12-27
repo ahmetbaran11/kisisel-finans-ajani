@@ -61,7 +61,7 @@ class HatSonucu:
 
         Başarısızlığın iki ayrı kaynağı var: hattın fırlattığı istisna
         (`hata`) ve içe aktarmanın kendi raporu (karantina, mutabakat).
-        Çağıranın hangisine bakacağını bilmek zorunda kalması, CLI ile
+        Çağıranın hangisine bakacağını bilmek zorunda kalması, arayüz ile
         testlerin farklı yerlere bakmasına ve birinin sessiz kalmasına
         yol açardı.
         """
@@ -72,7 +72,7 @@ class HatSonucu:
 
 @dataclass
 class HatGecmisi:
-    """Dinleyici olarak gelen olayların kaydı — CLI ve testler okur."""
+    """Dinleyici olarak gelen olayların kaydı; testler ve demo okur."""
 
     sonuclar: list[HatSonucu] = field(default_factory=list)
 
@@ -97,12 +97,15 @@ class FinansAjani:
         self.gecmis = HatGecmisi()
 
     def dosyayi_isle(
-        self, yol: Path, hesap_id: str | None = None, rapor_ver: bool = True
+        self, yol: Path, hesap_id: str | None = None, rapor_ver: bool = True,
+        zorla: bool = False,
     ) -> HatSonucu:
         """İçe aktar -> sınıflandır -> raporla. Her adım kendi sınıfında."""
         hesap = hesap_id or self._hesap_id
         try:
-            ice_aktarma = self._ice_aktar.calistir(yol, hesap_id=hesap)
+            ice_aktarma = self._ice_aktar.calistir(
+                yol, hesap_id=hesap, zorla=zorla
+            )
         except EkstreOkumaHatasi as hata:
             return self._kaydet(HatSonucu(dosya=yol.name, hata=str(hata)))
 

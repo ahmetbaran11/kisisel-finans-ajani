@@ -1,60 +1,16 @@
-"""`araclar/demo.py` yardımcılarının testleri.
-
-NEDEN VAR. Demo, hocanın teslim maddelerinden biri: "yazılım çalışır
-halde" gösterilecek. Demo koşarken sessizce bozulursa bu sunum
-sırasında anlaşılır — düzeltmek için en kötü an orasıdır.
-
-Burada demonun tamamı koşturulmaz (dosya üretir, PDF yazar, dakikalar
-sürer). Koşturulan şey, demonun KIRILGAN yeri: CLI çıktısından işlem
-anahtarını ayıklayan ayrıştırıcı. 8. adım bu anahtarla `duzelt` ve
-`geri-al` komutlarını gerçekten çağırıyor; ayrıştırıcı yanılırsa adım
-sessizce atlanır ve demo "çalışır halde" olmayı bırakır.
-"""
+"""demo.py canlı sunumda koşar; uçtan uca gerçekten çalışmalı."""
 from __future__ import annotations
 
-import pytest
-
-from araclar.demo import ilk_anahtar
-
-# `listele` komutunun gerçek çıktısı (demo koşusundan alınmıştır).
-GERCEK_CIKTI = """Toplam 47 işlem. İlk 1:
-ANAHTAR    TARIH              TUTAR KATEGORI  KAYNAK     AÇIKLAMA
-0fb8c236   2026-03-01     81,89 TRY EGITIM    KURAL      KIRTASIYE AS TERM 2698 ****1727
-"""
+from araclar import demo
 
 
-class TestIlkAnahtar:
-    def test_gercek_ciktidan_okunur(self) -> None:
-        assert ilk_anahtar(GERCEK_CIKTI) == "0fb8c236"
-
-    def test_basliklar_anahtar_sanilmaz(self) -> None:
-        """'ANAHTAR' başlığı sekiz harf ama onaltılık değil."""
-        yalniz_baslik = (
-            "Toplam 0 işlem. İlk 1:\n"
-            "ANAHTAR    TARIH              TUTAR KATEGORI\n"
-        )
-        assert ilk_anahtar(yalniz_baslik) is None
-
-    def test_ilk_satir_alinir(self) -> None:
-        cok = GERCEK_CIKTI + (
-            "7ab43661   2026-03-16     73,00 TRY -         -\n"
-        )
-        assert ilk_anahtar(cok) == "0fb8c236"
-
-    def test_bos_cikti_cokmez(self) -> None:
-        assert ilk_anahtar("") is None
-
-    @pytest.mark.parametrize(
-        "satir",
-        [
-            "0fb8c23    2026-03-01",      # yedi hane
-            "0fb8c2360  2026-03-01",      # dokuz hane
-            "0FB8C236   2026-03-01",      # büyük harf
-            "0fb8c23g   2026-03-01",      # onaltılık olmayan harf
-        ],
-    )
-    def test_bicime_uymayan_reddedilir(self, satir: str) -> None:
-        assert ilk_anahtar(satir) is None
+def test_demo_uctan_uca_kosar(tmp_path, monkeypatch, capsys) -> None:
+    monkeypatch.setattr(demo, "CIKTI_KLASORU", tmp_path)
+    monkeypatch.setattr(demo, "ADIM", 0)
+    assert demo.main_demo() == 0
+    cikti = capsys.readouterr().out
+    assert "ATLANDI" in cikti and "geri alınca" in cikti
+    assert (tmp_path / "demo-rapor-2026-03.pdf").read_bytes()[:4] == b"%PDF"
 
 
 class TestDemoAdimlari:

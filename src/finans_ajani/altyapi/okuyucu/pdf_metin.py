@@ -22,16 +22,23 @@ class PdfOkunamadi(ValueError):
     """Bu PDF desteklenen biçimde değil ya da metin katmanı yok."""
 
 
+def pdf_denetle(ham: bytes) -> None:
+    if not ham.startswith(b"%PDF"):
+        raise PdfOkunamadi("dosya geçerli bir PDF değil")
+    if b"/Encrypt" in ham:
+        raise PdfOkunamadi(
+            "PDF şifreli ya da korumalı. Dosyayı tarayıcıda açın, Yazdır > "
+            "'PDF olarak kaydet' ile kopyasını alıp onu yükleyin"
+        )
+
+
 def metni_cikar(ham: bytes, sayfa_basliklari: bool = False) -> str:
     """PDF baytlarından düz metin.
 
     `sayfa_basliklari=False` (varsayılan) ekstre ayrıştırıcısı içindir:
     "===== SAYFA 2 =====" satırları işlem satırı sanılmamalıdır.
     """
-    if not ham.startswith(b"%PDF"):
-        raise PdfOkunamadi("dosya %PDF ile başlamıyor")
-    if b"/Encrypt" in ham:
-        raise PdfOkunamadi("şifreli PDF desteklenmiyor")
+    pdf_denetle(ham)
     try:
         metin = extract(ham)
     except PdfOkunamadi:

@@ -67,6 +67,32 @@ CREATE TABLE IF NOT EXISTS komut_gunlugu (
     durum    TEXT NOT NULL CHECK (durum IN ('UYGULANDI','GERI_ALINDI','IPTAL'))
 );
 
+-- Kullanıcının elle girdikleri (web arayüzü). ay='' her ay için geçerli
+-- varsayılan maaştır.
+CREATE TABLE IF NOT EXISTS maas (
+    ay             TEXT PRIMARY KEY,
+    tutar_kurus    INTEGER NOT NULL CHECK (tutar_kurus >= 0),
+    islem_anahtari TEXT
+);
+
+CREATE TABLE IF NOT EXISTS butce_limiti (
+    kategori    TEXT PRIMARY KEY,
+    limit_kurus INTEGER NOT NULL CHECK (limit_kurus > 0)
+);
+
+CREATE TABLE IF NOT EXISTS hedef (
+    hedef_id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    ad            TEXT NOT NULL,
+    tutar_kurus   INTEGER NOT NULL CHECK (tutar_kurus > 0),
+    biriken_kurus INTEGER NOT NULL DEFAULT 0 CHECK (biriken_kurus >= 0),
+    son_tarih     TEXT
+);
+
+CREATE TABLE IF NOT EXISTS ayar (
+    ad    TEXT PRIMARY KEY,
+    deger TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS ix_gunluk_durum ON komut_gunlugu (durum, kayit_id);
 
 CREATE INDEX IF NOT EXISTS ix_islem_grup  ON islem (grup_anahtari);

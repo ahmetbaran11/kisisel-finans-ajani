@@ -13,15 +13,14 @@ uygulama hem altyapı katmanını birlikte import edebilir.
 """
 from __future__ import annotations
 
-import json
 import sqlite3
 from datetime import date
+from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 
-from finans_ajani.alan.kurallar.belirtim import Belirtim, KendiHesabina
 from finans_ajani.altyapi.yazici.pdf_yazici import PdfRaporYazari
 from finans_ajani.altyapi.butce.butce_okuyucu import butce_oku
 from finans_ajani.uygulama.kullanim_durumlari.butce_raporu_uret import (
@@ -37,6 +36,12 @@ from finans_ajani.altyapi.depo.sqlite_depolar import (
 )
 from finans_ajani.altyapi.depo.sqlite_komut_gunlugu import SqliteKomutGunlugu
 from finans_ajani.altyapi.okuyucu.is_csv import IsCsvOkuyucu
+from finans_ajani.altyapi.okuyucu.hesap_ozeti_pdf import (
+    HesapOzetiPdfOkuyucu,
+)
+from finans_ajani.altyapi.okuyucu.kredi_karti_pdf import (
+    KrediKartiPdfOkuyucu,
+)
 from finans_ajani.altyapi.okuyucu.pdf_ekstre import PdfEkstreOkuyucu
 from finans_ajani.altyapi.okuyucu.secici import OkuyucuSecici
 from finans_ajani.altyapi.okuyucu.vakif_csv import VakifCsvOkuyucu
@@ -75,7 +80,7 @@ from finans_ajani.uygulama.portlar.siniflandirici import Siniflandirici
 # bu sabitleri taşıyan tek kapıdır.
 __all__ = [
     "VARSAYILAN_VERITABANI", "VARSAYILAN_KURALLAR", "VARSAYILAN_MODEL",
-    "VARSAYILAN_BUTCE", "VARSAYILAN_PROFIL", "profil_oku",
+    "VARSAYILAN_BUTCE",
     "Dizilim", "IstemciTuru", "Konteyner", "konteyner_kur",
     "siniflandirici_kur", "llm_halkasi_kur", "llm_istemcisi_kur",
 ]
@@ -83,9 +88,6 @@ __all__ = [
 VARSAYILAN_VERITABANI = Path("veri/finans.db")
 VARSAYILAN_KURALLAR = Path("veri/kurallar.json")
 VARSAYILAN_BUTCE = Path("veri/butce.json")
-# Kişisel: kendi IBAN ve adınız. Yoksa kendi-hesap ayıklaması KAPALIDIR
-# ve rapor bunu açıkça söyler (sessizce yanlış toplam vermez).
-VARSAYILAN_PROFIL = Path("veri/profil.json")
 
 
 class Dizilim(Enum):
@@ -120,7 +122,7 @@ def llm_halkasi_kur(
 
     `maskele=False` YALNIZCA ölçüm içindir: maskelemenin doğruluğa etkisini
     sayabilmek için maskesiz kol da çalıştırılabilmelidir. Üretim yolunda
-    (CLI, konteyner_kur) bu değer her zaman True'dur.
+    (konteyner_kur) bu değer her zaman True'dur.
     """
     cekirdek = LlmSiniflandirici(
         llm_istemcisi_kur(tur, model), sure_butcesi_sn=sure_butcesi_sn
@@ -175,7 +177,6 @@ class Konteyner:
     gecmis: KomutGecmisi
     butce_raporu: ButceRaporuUret
     ajan: FinansAjani
-    profil_var_mi: bool
     saat: Saat
     rapor_yazari: RaporYazari
     transaction: object
@@ -186,51 +187,11 @@ class Konteyner:
     def bugun(self) -> date:
         """Bugünün tarihi — DAİMA saat portundan.
 
-        CLI'ın `date.today()` çağırması raporu test edilemez yapardı:
+        Sunum katmanının `date.today()` çağırması raporu test edilemez yapardı:
         "bu-ay" dönemi makinenin takvimine bağlı olurdu. SabitSaat ile
         test edilebilir kalması için tek kapı budur.
         """
         return self.saat.simdi().date()
-
-    def kural_dokumu(self) -> list[str]:
-        """Takılı dizilimdeki kuralları insan okunur satırlara çevirir.
-
-        Bu metot BURADA durur, sunum katmanında değil: CLI'ın
-        `KuralTabanliSiniflandirici` gibi somut bir altyapı sınıfını tanıması
-        bağımlılık kuralını çiğnerdi ve `tests/mimari` bunu yakalar.
-        """
-        satirlar: list[str] = []
-        for halka in getattr(self.siniflandirici, "halkalar", ()):
-            kurallar = getattr(halka, "kurallar", None)
-            if kurallar is None:
-                continue
-            satirlar.append(f"{len(kurallar)} kural (öncelik sırasıyla):")
-            for kural in kurallar:
-                satirlar.append(
-                    f"  [{kural.oncelik:>3}] {kural.ad:<22} -> "
-                    f"{kural.kategori.value:<9} güven={kural.guven}"
-                )
-                satirlar.append(f"        {kural.belirtim.metin()[:100]}")
-        return satirlar or ["Takılı dizilimde kural tabanlı halka yok."]
-
-
-def profil_oku(yol: Path = VARSAYILAN_PROFIL) -> Belirtim | None:
-    """Kendi hesaplarını tanıyan Belirtim; profil yoksa None.
-
-    None dönmek "hata" değil "bilgi yok" demektir. Rapor bunu görünce
-    kendi-hesap ayıklamasını yapmaz ve bunu kullanıcıya SÖYLER. Sessizce
-    sıfır varsaymak, 2 dekonttan 1'inin yanlış sayılması demekti.
-    """
-    if not yol.exists():
-        return None
-    try:
-        veri = json.loads(yol.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return None
-    adlar = [veri.get("hesap_sahibi") or "", *(veri.get("diger_adlarim") or ())]
-    ibanlar = veri.get("kendi_ibanlarim") or ()
-    belirtim = KendiHesabina(ibanlar=ibanlar, adlar=[a for a in adlar if a])
-    return belirtim if (belirtim.ibanlar or belirtim.adlar) else None
 
 
 def konteyner_kur(
@@ -242,7 +203,7 @@ def konteyner_kur(
     istemci_turu: IstemciTuru = IstemciTuru.OLLAMA,
     model: str = VARSAYILAN_MODEL,
     butce: Path = VARSAYILAN_BUTCE,
-    profil: Path = VARSAYILAN_PROFIL,
+    halkalari_kur: Callable[[SqliteIslemDeposu], list] | None = None,
 ) -> Konteyner:
     baglanti = baglanti_ac(veritabani)
     saat = saat or SistemSaati()
@@ -251,15 +212,17 @@ def konteyner_kur(
     ekstre_deposu = SqliteEkstreDeposu(baglanti)
     komut_gunlugu = SqliteKomutGunlugu(baglanti)
     secici = OkuyucuSecici(
-        [VakifCsvOkuyucu(), IsCsvOkuyucu(), PdfEkstreOkuyucu()]
+        [VakifCsvOkuyucu(), IsCsvOkuyucu(), PdfEkstreOkuyucu(),
+         KrediKartiPdfOkuyucu(), HesapOzetiPdfOkuyucu()]
     )
-    siniflandirici = siniflandirici_kur(
-        dizilim, kurallar, llm_halkasi, istemci_turu, model
+    # Hafıza halkası depoya bağlıdır; bu yüzden halkaları depo kurulunca
+    # kuran bir işlev de verilebilir.
+    siniflandirici = (
+        ZincirSiniflandirici(halkalari_kur(islem_deposu), esik=0.0)
+        if halkalari_kur else siniflandirici_kur(
+            dizilim, kurallar, llm_halkasi, istemci_turu, model)
     )
-    kendi_hesabi = profil_oku(profil)
-    butce_raporu = ButceRaporuUret(
-        islem_deposu, butce_oku(butce), kendi_hesabi
-    )
+    butce_raporu = ButceRaporuUret(islem_deposu, butce_oku(butce))
 
     @contextmanager
     def islem_sinirlari():
@@ -292,7 +255,6 @@ def konteyner_kur(
         gecmis=KomutGecmisi(komut_gunlugu, islem_deposu, saat),
         butce_raporu=butce_raporu,
         ajan=ajan,
-        profil_var_mi=kendi_hesabi is not None,
         saat=saat,
         rapor_yazari=PdfRaporYazari(),
         transaction=islem_sinirlari,

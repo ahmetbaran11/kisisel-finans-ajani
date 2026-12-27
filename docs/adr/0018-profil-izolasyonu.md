@@ -1,7 +1,10 @@
 # ADR-0018 — Kişi profilleri: profil başına ayrı veritabanı
 
 ## Durum
-**Kabul edildi** · 2026-12-16
+**Yerini ADR-0024'e bıraktı** (2026-12-27) · ilk kabul 2026-12-16
+
+Kişi başına ayrı veritabanı fikri yaşıyor, ama artık profille değil web
+kullanıcısıyla (ADR-0021). Aşağısı kararın alındığı günkü hâlidir.
 
 ## Bağlam
 Sistem tek kullanıcı varsayımıyla yazıldı. Birden çok kişinin (ya da
@@ -76,9 +79,6 @@ profil adı yazılamıyor. Bedeli bilinçli: `..` gibi bir adın dosya
 sistemini profil kökünün dışına taşımasını önlüyor.
 
 ## Kanıt
-`src/finans_ajani/kurulum/profil.py` ·
-`tests/profil/test_profil_izolasyonu.py`
-(`test_bir_profil_digerinin_islemlerini_GOREMEZ` izolasyonu davranış
-olarak sorar; `test_AYNI_dosya_iki_profile_de_yuklenebilir` yukarıdaki
-1 numaralı kusurun gerileme testidir) ·
-`tests/birim/test_cli.py::TestProfilKomutlari`
+Profil kodu ve testleri ADR-0024 ile kaldırıldı; git geçmişinde `a184740`
+kaydında duruyor. Aynı değişmezleri bugün web kullanıcıları için
+`tests/web/` denetliyor.

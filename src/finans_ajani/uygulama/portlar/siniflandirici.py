@@ -61,6 +61,7 @@ class SiniflandiriciErisimHatasi(SiniflandirmaHatasi):
 class SiniflandiriciKaynagi(Enum):
     KURAL = "KURAL"
     LLM = "LLM"
+    HAFIZA = "HAFIZA"           # aynı işyeri daha önce sınıflandırılmıştı
     VARSAYILAN = "VARSAYILAN"   # "karar veremedim"
 
     def __str__(self) -> str:

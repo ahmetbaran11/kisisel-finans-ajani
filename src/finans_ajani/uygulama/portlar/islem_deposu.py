@@ -73,6 +73,21 @@ class IslemDeposu(Protocol):
         """Henüz kategorisi olmayan işlemler."""
         ...
 
+    def ekstre_islemleri(self, icerik_ozeti: str) -> list[Islem]:
+        """Tek bir belgeden gelen işlemler."""
+        ...
+
+    def kaynaktan_siniflandirilanlar(self, kaynak: str) -> list[Islem]:
+        """Kategorisi verilen kaynaktan gelen işlemler, eskiden yeniye."""
+        ...
+
+    def tumu(self) -> list[Islem]:
+        ...
+
+    def sil(self, islem_anahtarlari: Iterable[str]) -> int:
+        """İşlemleri siler. YALNIZCA kullanıcı onaylayınca çağrılır."""
+        ...
+
     def kategori_guncelle(
         self,
         islem_anahtari: str,

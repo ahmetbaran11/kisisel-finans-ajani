@@ -13,6 +13,9 @@ from finans_ajani.alan.deger_nesneleri.islem_yonu import IslemYonu
 from finans_ajani.alan.deger_nesneleri.kategori_kodu import KategoriKodu
 from finans_ajani.alan.deger_nesneleri.para import Para
 
+# Kart özetinden gelen işlemlerin kanalı.
+KREDI_KARTI = "KREDI_KARTI"
+
 
 @dataclass(frozen=True, slots=True)
 class Islem:
@@ -37,6 +40,15 @@ class Islem:
     @property
     def siniflandirildi(self) -> bool:
         return self.kategori is not None
+
+    @property
+    def gelirdir(self) -> bool:
+        """Hesaba giren her para gelir DEĞİLDİR.
+
+        Kart özetindeki alacak satırı ya borcun ödenmesidir ya da iadedir;
+        gelir sayılırsa kartını ödeyen kişi zenginleşmiş görünür.
+        """
+        return not self.yon.giderdir and self.kanal != KREDI_KARTI
 
     @property
     def tutar_kurus(self) -> int:

@@ -1,4 +1,4 @@
-# C3 — Bileşen diyagramı (CLI konteynerinin içi)
+# C3 — Bileşen diyagramı (web sunucusunun içi)
 
 Soru: **Süreç içinde hangi bileşenler var ve bağımlılık hangi yöne akıyor?**
 
@@ -14,7 +14,7 @@ Oklar use-case'ten *porta*, adaptörden *porta* gider.
 ```mermaid
 graph TB
     subgraph arayuz ["arayuz/ — sunum"]
-        cli["CLI<br/><i>ana.py</i>"]
+        web["Web<br/><i>WSGI</i>"]
         izleyici["KlasorIzleyici<br/><i>Observer öznesi</i>"]
     end
 
@@ -53,7 +53,7 @@ graph TB
 
     kok["kurulum/konteyner.py<br/><b>Bileşim kökü</b><br/><i>her şeyi tanıyan tek yer</i>"]
 
-    cli --> ajan
+    web --> ajan
     izleyici -.->|"bildirir"| ajan
     ajan --> ua
     ajan --> us

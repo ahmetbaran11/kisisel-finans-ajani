@@ -20,7 +20,10 @@ import re
 
 from finans_ajani.alan.deger_nesneleri.guven_skoru import GuvenSkoru
 from finans_ajani.alan.deger_nesneleri.kategori_kodu import KategoriKodu
-from finans_ajani.alan.deger_nesneleri.normalizasyon import katla
+from finans_ajani.alan.deger_nesneleri.normalizasyon import (
+    isyeri_anahtari,
+    katla,
+)
 from finans_ajani.uygulama.portlar.llm_istemcisi import (
     LlmIstemcisi,
     LlmYanitHatasi,
@@ -52,15 +55,58 @@ JSON biçimi:
 {{"kategori": "<liste_elemani>", "guven": <0.0-1.0 arası sayı>, "gerekce": "<kısa>"}}
 """
 
+# Web'in istemi. Yukarıdaki istem doğruluk ölçümünün parçasıdır ve
+# DEĞİŞTİRİLMEZ; yoksa belgelerdeki sayılar geçersiz kalır. Üç farkı var:
+# model önce işyerinin ne sattığını yazar, bilmiyorsa bunu söyleyebilir ve
+# yalnızca işyeri adını görür (şehir, terminal no ve tutar onu şaşırtıyordu:
+# 193 TL'lik bir market harcamasına KIRA demişti).
+ISYERI_ISTEMI = """Türkiye'deki bir işyerini sınıflandır. Ad, kart ekstresinden alındı ve Türkçe harfler eksik olabilir (SOK = ŞOK).
+
+Kategoriler:
+- MARKET: süpermarket zinciri, bakkal, manav, kasap, şarküteri, su bayii
+- YEMEK: restoran, kafe, fast food, fırın, pastane, tatlıcı, çay evi, bar, paket yemek
+- ULASIM: akaryakıt, toplu taşıma, taksi, otopark, otobüs firması, havayolu, oto servis, araç kiralama
+- FATURA: elektrik, su, doğalgaz, telefon, internet
+- EGLENCE: sinema, oyun, müzik ve video üyeliği, spor salonu, park, konser
+- SAGLIK: eczane, hastane, doktor, diş, optik, psikolog
+- GIYIM: giysi, ayakkabı, çanta, kumaş, terzi
+- EGITIM: okul, kurs, akademi, kitapçı, kırtasiye
+- DIGER: kozmetik, elektronik, mobilya, yapı market, her şeyi satan internet sitesi, çiçekçi, kuaför, otel, inşaat, tamirci, hizmet ve danışmanlık, bilinmeyen
+
+İşyeri adı: {isyeri}
+
+Önce bu işyerinin ne sattığını yaz: adı bir marka olarak tanıyorsan ya da adın içindeki bir sözcük işi anlatıyorsa onu kullan. İkisi de yoksa "bilinmiyor" yaz ve DIGER seç.
+Yalnızca JSON döndür: {{"is": "<en çok 4 kelime>", "kategori": "<listeden biri>", "guven": <0.0-1.0>}}
+
+Örnekler:
+THY -> {{"is": "havayolu", "kategori": "ULASIM", "guven": 0.95}}
+MAVI JEANS -> {{"is": "giysi mağazası", "kategori": "GIYIM", "guven": 0.95}}
+VATAN BILGISAYAR -> {{"is": "elektronik mağazası", "kategori": "DIGER", "guven": 0.95}}
+NETFLIX COM -> {{"is": "video üyeliği", "kategori": "EGLENCE", "guven": 0.95}}
+BALIKCI KEMAL -> {{"is": "balık restoranı", "kategori": "YEMEK", "guven": 0.8}}
+OZTURK TICARET -> {{"is": "bilinmiyor", "kategori": "DIGER", "guven": 0.2}}
+"""
+
 _JSON_BLOGU = re.compile(r"\{.*\}", re.DOTALL)
+
+
+# Sonradan eklendiler ve modele SUNULMAZLAR: ikisini de ancak satırın kendi
+# metni ya da kullanıcı söyler. İstem böylece ölçümdekiyle aynı kalır.
+_MODELE_SUNULMAYAN = frozenset({KategoriKodu.KANTIN, KategoriKodu.TAKSIT})
+
+
+def _sunulan(istek: SiniflandirmaIstegi) -> list[KategoriKodu]:
+    return [k for k in istek.sozluk if k not in _MODELE_SUNULMAYAN]
 
 
 class LlmSiniflandirici:
     def __init__(
-        self, istemci: LlmIstemcisi, sure_butcesi_sn: float = 20.0
+        self, istemci: LlmIstemcisi, sure_butcesi_sn: float = 20.0,
+        sablon: str = ISTEM_SABLONU,
     ) -> None:
         self._istemci = istemci
         self._butce = sure_butcesi_sn
+        self._sablon = sablon
 
     @property
     def ad(self) -> str:
@@ -81,11 +127,11 @@ class LlmSiniflandirici:
         return self._yaniti_coz(ham, istek)
 
     # ------------------------------------------------------------------
-    @staticmethod
-    def _istem_kur(istek: SiniflandirmaIstegi) -> str:
-        return ISTEM_SABLONU.format(
-            sozluk=", ".join(k.value for k in istek.sozluk),
+    def _istem_kur(self, istek: SiniflandirmaIstegi) -> str:
+        return self._sablon.format(
+            sozluk=", ".join(k.value for k in _sunulan(istek)),
             aciklama=(istek.aciklama or "(boş)")[:300],
+            isyeri=isyeri_anahtari(istek.aciklama)[:100].upper() or "(boş)",
             tutar=f"{istek.tutar_kurus // 100},{istek.tutar_kurus % 100:02d}",
             yon=istek.yon.value,
             kanal=istek.kanal or "(bilinmiyor)",
@@ -113,7 +159,7 @@ class LlmSiniflandirici:
             kategori=kategori,
             guven=self._guveni_coz(veri.get("guven")),
             kaynak=SiniflandiriciKaynagi.LLM,
-            gerekce=str(veri.get("gerekce", ""))[:200],
+            gerekce=str(veri.get("gerekce") or veri.get("is") or "")[:200],
         )
 
     @staticmethod
@@ -127,12 +173,12 @@ class LlmSiniflandirici:
         if not isinstance(ham, str) or not ham.strip():
             raise LlmYanitHatasi(f"Kategori alanı yok veya boş: {ham!r}")
         aranan = katla(ham.strip())
-        for kod in istek.sozluk:
+        for kod in _sunulan(istek):
             if katla(kod.value) == aranan:
                 return kod
         raise LlmYanitHatasi(
             f"Model sözlük dışı kategori uydurdu: {ham!r}. "
-            f"Sözlük: {[k.value for k in istek.sozluk]}"
+            f"Sözlük: {[k.value for k in _sunulan(istek)]}"
         )
 
     @staticmethod

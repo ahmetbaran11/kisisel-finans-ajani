@@ -19,6 +19,12 @@ veri/profil.json
 # Gerçek kişilerin banka verisi burada durur; asla sürüm kontrolüne girmez.
 veri/profiller/
 
+# WEB KULLANICILARI — hesaplar, yüklenen ekstreler, kişi başına veritabanı.
+veri/kullanicilar/
+
+# Kişisel işyeri kuralları (kişi ve yer adı içerebilir) — KİŞİSEL VERİ.
+veri/kisisel-kurallar.json
+
 # İZLENEN KLASÖR — buraya GERÇEK banka ekstresi bırakılır (belgeler öyle
 # diyor: `izle veri/gelen`). İçindekiler asla sürüm kontrolüne girmez.
 # Klasörün kendisi .gitkeep ile korunur ki komut kutudan çıktığı gibi
@@ -36,3 +42,6 @@ ciktilar/
 
 # PyCharm/IntelliJ ayarları — projeye değil, editöre ait
 .idea/
+
+# Yerel düzenleyici/önizleme ayarı
+.claude/

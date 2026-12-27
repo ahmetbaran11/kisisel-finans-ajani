@@ -1,5 +1,8 @@
 # +1 Senaryolar görünümü
 
+Bu belge çekirdeğin senaryolarını anlatır. Kayıt, giriş, ekstre yükleme ve
+maaş girişi için: [08-web.md](08-web.md).
+
 ## Kullanım durumu diyagramı
 
 ![Senaryolar — kullanım durumu diyagramı](gorseller/05-senaryolar.svg)
@@ -95,14 +98,13 @@ farklıdır (1 ve 2). Dosyada 2, veritabanında 0 → **ikisi de eklenir**.
 
 | # | Adım | Sistem ne yapar |
 |---|---|---|
-| 1 | `rapor` komutunda `EGLENCE` altında olmaması gereken bir satır görülür | — |
-| 2 | `duzelt 8cc07a64 EGITIM` | `KategoriDuzelt` komutu oluşturulur |
+| 1 | İşlemler sayfasında `EGLENCE` altında olmaması gereken bir satır görülür | — |
+| 2 | Satırın kategorisini listeden `EGITIM` yapar | `KategoriDuzelt` komutu oluşturulur |
 | 3 | — | Eski kategori günlüğe yazılır, yeni kategori uygulanır, `kategori_kaynagi = ELLE` |
-| 4 | Kullanıcı fikir değiştirir: `geri-al` | Günlükten son komut okunur, eski kategori geri yazılır |
-| 5 | `yinele` | Düzeltme yeniden uygulanır |
+| 4 | Kullanıcı fikir değiştirir: **Geri al** | Günlükten son komut okunur, eski kategori geri yazılır |
 
-**Neden diskte günlük?** CLI her çağrıda yeni bir süreçtir; bellekteki
-komut yığını iki komut arasında yaşamaz
+**Neden diskte günlük?** Bellekteki komut yığını sunucu yeniden
+başlatıldığında kaybolurdu
 ([ADR-0008](../adr/0008-command.md)).
 
 **Neden `ELLE` damgası?** Yeniden sınıflandırma kullanıcı kararını

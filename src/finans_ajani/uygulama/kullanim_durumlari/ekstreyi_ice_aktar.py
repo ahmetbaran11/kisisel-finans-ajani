@@ -1,6 +1,6 @@
 """EkstreyiIceAktar — İster 3'ün kalbi: idempotent içe aktarma.
 
-ÜÇ SEVİYELİ SAVUNMA (ADR-0009):
+DÖRT SEVİYELİ SAVUNMA (ADR-0009, ADR-0023):
 
   Seviye 1 — Dosya içerik özeti (SHA-256)
       Aynı dosya ikinci kez görülürse hiç açılmaz. Dosya ADI kimlik değildir;
@@ -15,8 +15,12 @@
       "Bu grup dosyada 2 kez geçiyor, veritabanında 1 kez var -> 1 tane ekle."
       Aynı gün aynı tutardaki iki gerçek işlem bu sayede korunur.
 
+  Seviye 4 — Başka HESAPTAKİ aynı ekstre
+      İlk üçü tek hesabın içindedir. Aynı ekstre başka bir hesap adıyla
+      gelirse satırların çoğu orada zaten vardır; yalnızca eksikler eklenir.
+
 Seviye 1 ve 2 "tek bir satırı" elemek için, Seviye 3 "kaç tane eksik" sorusunu
-cevaplamak içindir. Üçü birbirinin yerine geçmez.
+cevaplamak içindir. Hiçbiri diğerinin yerine geçmez.
 
 İçe aktarma SINIFLANDIRMA YAPMAZ. Boru hattının adımları ayrıdır (İster 3);
 sınıflandırma ayrı bir kullanım durumudur (A5).
@@ -36,6 +40,10 @@ from finans_ajani.alan.deger_nesneleri.dogal_anahtar import (
     islem_anahtari_uret,
 )
 from finans_ajani.alan.deger_nesneleri.normalizasyon import ANAHTAR_SURUMU
+from finans_ajani.alan.mukerrer import (
+    baska_hesaptakileri_ayikla,
+    ikinci_kopyayi_ayikla,
+)
 from finans_ajani.alan.varliklar.ekstre import Ekstre
 from finans_ajani.alan.varliklar.ekstre_durumu import Durum, Karar
 from finans_ajani.alan.varliklar.islem import Islem
@@ -65,6 +73,7 @@ class IceAktarmaSonucu:
     eklenen: int = 0
     atlanan_ref: int = 0
     atlanan_grup: int = 0
+    atlanan_mukerrer: int = 0
     mutabakat_farki_kurus: int = 0
     mesaj: str = ""
     # Ekstrenin KAPSADIĞI dönem (ilk ve son işlem tarihi). Çağıran, içe
@@ -166,6 +175,20 @@ class EkstreyiIceAktar:
         self._isleniyor_isaretle(yol, ozet, hesap_id, okuyucu.profil_adi,
                                  onceki, simdi, satirlar)
 
+        baslangic = min(s.tarih for s in satirlar)
+        bitis = max(s.tarih for s in satirlar)
+        okunan = len(satirlar)
+
+        # --- SEVİYE 4 -------------------------------------------------
+        # Tamamlanmış belgeyi zorlamak, "bunlar gerçekten ayrı" demektir.
+        mukerrer = 0
+        if not (zorla and onceki and onceki.durum is Durum.TAMAMLANDI):
+            satirlar, kopya = ikinci_kopyayi_ayikla(satirlar)
+            satirlar, baska = baska_hesaptakileri_ayikla(satirlar, [
+                i for i in self._islemler.donem_islemleri(baslangic, bitis)
+                if i.hesap_id != hesap_id])
+            mukerrer = kopya + baska
+
         # --- SEVİYE 2 + 3 ---------------------------------------------
         adaylar = [
             _Aday(
@@ -189,12 +212,14 @@ class EkstreyiIceAktar:
             for aday, ordinal in eklenecekler
         ]
 
-        baslangic = min(s.tarih for s in satirlar)
-        bitis = max(s.tarih for s in satirlar)
+        not_metni = (f"{okunan} işlemin {mukerrer} tanesi zaten kayıtlı; "
+                     "iki kez sayılmadı." if mukerrer else "")
 
         with self._transaction():
             eklenen = self._islemler.ekle_toplu(islemler)
-            fark = self._mutabakat(hesap_id, baslangic, bitis, satirlar)
+            # Atlanan satırlar başka hesapta: bu hesabın toplamı tutmaz.
+            fark = 0 if mukerrer else self._mutabakat(
+                hesap_id, baslangic, bitis, satirlar)
             durum = (
                 Durum.MUTABAKAT_GEREKLI if fark else Durum.TAMAMLANDI
             )
@@ -205,7 +230,7 @@ class EkstreyiIceAktar:
                     f"Dönem mutabakatı tutmuyor: fark {fark} kuruş. "
                     "Düzeltilmiş ekstre veya mükerrer kayıt olabilir; "
                     "hiçbir satır otomatik silinmedi."
-                    if fark else ""
+                    if fark else not_metni
                 ),
             )
 
@@ -217,10 +242,12 @@ class EkstreyiIceAktar:
             dosya=yol.name,
             icerik_ozeti=ozet,
             profil=okuyucu.profil_adi,
-            okunan=len(satirlar),
+            okunan=okunan,
             eklenen=eklenen,
             atlanan_ref=atlanan_ref,
             atlanan_grup=atlanan_grup,
+            atlanan_mukerrer=mukerrer,
+            mesaj=not_metni,
             mutabakat_farki_kurus=fark,
             donem_baslangic=baslangic,
             donem_bitis=bitis,

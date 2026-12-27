@@ -1,6 +1,6 @@
 """Dönem raporu ve bütçe değerlendirmesi — use-case katmanı.
 
-Bu sınıf SQLite'ı, CLI'ı, dosya biçimlerini BİLMEZ. Yalnızca IslemDeposu
+Bu sınıf SQLite'ı, arayüzü, dosya biçimlerini BİLMEZ. Yalnızca IslemDeposu
 portunu ve alan nesnelerini tanır.
 
 RAPORUN DÜRÜSTLÜK KURALI
@@ -89,6 +89,14 @@ class ButceRaporuUret:
         self._kendi_hesabi = kendi_hesabi or ~Dogru()
         self._harcama_disi = KategoriIcinde(HARCAMA_DISI)
 
+    def harcama_mi(self, islem: Islem) -> bool:
+        """Gider toplamına giriyor mu? (sınıflandırılmamışlar DAHİL)"""
+        return (
+            islem.yon.giderdir
+            and not self._kendi_hesabi.saglar(islem)
+            and not self._harcama_disi.saglar(islem)
+        )
+
     def calistir(
         self, donem: Donem, hesap_id: str | None = None
     ) -> DonemRaporu:
@@ -119,7 +127,8 @@ class ButceRaporuUret:
                 kendi_adet += 1
                 continue
             if not islem.yon.giderdir:
-                gelir += islem.tutar.kurus
+                if islem.gelirdir:
+                    gelir += islem.tutar.kurus
                 continue
             if islem.kategori is None:
                 bilinmeyen += islem.tutar.kurus

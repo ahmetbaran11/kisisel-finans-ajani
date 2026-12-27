@@ -75,10 +75,10 @@ için orantısız.
 çıkarsa, karar yazı tipi gömme lehine değişmelidir.
 
 ## Mimari sonuç
-İlk gerçeklemede CLI, PDF yazıcıyı **doğrudan** import etti.
+İlk gerçeklemede (sonradan kaldırılan) CLI, PDF yazıcıyı **doğrudan** import etti.
 `tests/mimari` bunu yakaladı: `arayuz -> altyapi` yasaktır. Bunun
 üzerine `RaporYazari` portu (Y1-Y3 sözleşmesi) eklendi, gerçeklemeyi
-bileşim kökü takıyor. CLI artık somut PDF kodunu tanımıyor.
+bileşim kökü takıyor. Arayüz somut PDF kodunu tanımıyor.
 
 Bu, mimari testinin kâğıt üzerinde kalmadığının kanıtıdır: kuralı
 çiğneyen kod yazıldı ve test onu geçirmedi.

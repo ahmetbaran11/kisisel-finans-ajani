@@ -147,8 +147,8 @@ edilebilir olması**: boş yığında `geri_al()` çağrısının hata vermesi,
 düzeltme sonrası tam bir kez geçerli olması, yeni komutun yineleme
 dalını kesmesi — hepsi `GecmisDurumu` üzerinden sorulabiliyor.
 
-Geçmiş **bellekte değil diskte** (`komut_gunlugu` tablosu), çünkü CLI
-her çağrıda yeni bir süreçtir.
+Geçmiş **bellekte değil diskte** (`komut_gunlugu` tablosu): sunucu
+yeniden başlatılsa da son düzeltme geri alınabilir.
 
 ## Kanıt
 

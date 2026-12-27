@@ -42,8 +42,8 @@ KOK ..> ZINCIR : olusturur
 KOK ..> UC     : enjekte eder
 
 note bottom of ZINCIR
-  Dizilim bir CLI parametresidir:
-  --dizilim kural | llm | hibrit
+  Dizilim bilesim kokunde secilir:
+  kural | llm | hibrit
   Use-case degismez.
 end note
 

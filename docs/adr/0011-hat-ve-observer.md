@@ -34,8 +34,8 @@ dokunmaz, Facade testleri izleyiciyi hiç çalıştırmaz.
 **Kötü (T-5).** Akışı uçtan uca izlemek zorlaşır; `HatGecmisi` bunu
 hafifletir — ama ancak **gösterildiği ölçüde**. Geçmiş bir süre toplanıp
 hiç basılmıyordu: kullanıcı dosyanın geldiğini görüyor, ne olduğunu
-göremiyordu. `izle` artık her dosyanın içe aktarma, sınıflandırma ve
-rapor adımlarını tek tek yazar. Bir ADR'nin "şu bunu hafifletir" cümlesi,
+göremiyordu. Bugün klasörden gelen dosya da web'deki ilerleme penceresine
+düşer (ADR-0024). Bir ADR'nin "şu bunu hafifletir" cümlesi,
 hafifletmenin kullanıcıya ulaştığı yer gösterilmeden tamamlanmış
 sayılmamalı.
 **Kötü.** Yoklama anlıktan yavaştır (varsayılan 1 sn + 2 sn durulma).
